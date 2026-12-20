@@ -6,8 +6,28 @@
     'contactPhone', 'contactEmail', 'footerAbout', 'homepageAnnouncement',
     'seoDefaultTitle', 'seoDefaultDescription', 'whatsappUrl', 'telegramUrl',
     'youtubeUrl', 'facebookUrl', 'instagramUrl', 'adsEnabled',
-    'adHeaderCode', 'adInArticleCode', 'driveFolderId'
+    'adHeaderCode', 'adInArticleCode', 'driveFolderId', 'colorTheme'
   ];
+
+  function renderPalettePicker(activeId) {
+    var grid = document.getElementById('palette-grid');
+    if (!grid || !window.DSThemes) return;
+    var input = document.getElementById('set-colorTheme');
+    var current = activeId || window.DSThemes.getSavedTheme();
+    if (input) input.value = current;
+
+    grid.innerHTML = window.DSThemes.PALETTES.map(function (p) {
+      return '<button type="button" class="palette-card ' + (p.id === current ? 'active' : '') + '" data-theme-id="' + p.id + '">' +
+        '<div class="palette-swatches">' +
+          '<span style="background:' + p.primary + ';"></span>' +
+          '<span style="background:' + p.accent + ';"></span>' +
+          '<span style="background:' + p.bg + ';"></span>' +
+        '</div>' +
+        '<strong>' + p.name + (p.id === current ? ' &#10003;' : '') + '</strong>' +
+        '<small>' + p.description + '</small>' +
+      '</button>';
+    }).join('');
+  }
 
   function loadSettings() {
     window.DSAdminApi.call('getAdminSettings', {})
@@ -17,12 +37,30 @@
           var el = document.getElementById('set-' + k);
           if (el && s[k] !== undefined) el.value = s[k];
         });
+        if (window.DSThemes) {
+          var theme = s.colorTheme || window.DSThemes.getSavedTheme();
+          window.DSThemes.applyTheme(theme, true);
+          renderPalettePicker(theme);
+        }
       })
       .catch(function (err) { window.DSAdminUI.toast(err.message, 'error'); });
   }
 
   document.addEventListener('DOMContentLoaded', function () {
     window.DSAdminUI.mountShell('settings', 'Website Settings & Security');
+
+    renderPalettePicker(window.DSThemes ? window.DSThemes.getSavedTheme() : 'royal-saffron');
+    var pGrid = document.getElementById('palette-grid');
+    if (pGrid) {
+      pGrid.addEventListener('click', function (e) {
+        var card = e.target.closest('button[data-theme-id]');
+        if (!card) return;
+        var themeId = card.getAttribute('data-theme-id');
+        window.DSThemes.applyTheme(themeId, true);
+        renderPalettePicker(themeId);
+        window.DSAdminUI.toast('Theme preview applied! Click "Save All Settings" to publish.', 'success');
+      });
+    }
 
     document.getElementById('settings-form').addEventListener('submit', function (e) {
       e.preventDefault();

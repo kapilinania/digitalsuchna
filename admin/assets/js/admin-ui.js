@@ -19,6 +19,7 @@
   ];
 
   function mountShell(activeKey, pageTitle) {
+    if (window.DSThemes) window.DSThemes.applyTheme(window.DSThemes.getSavedTheme(), false);
     var sidebar = document.getElementById('ds-admin-sidebar');
     if (sidebar) {
       var navHtml = NAV.map(function (it) {

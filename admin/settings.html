@@ -20,6 +20,17 @@
 
         <form id="settings-form">
           <div class="card">
+            <div class="card-header">
+              <h2><i class="fa-solid fa-palette"></i> Website Color Theme (6 Solid Palettes)</h2>
+            </div>
+            <div class="card-body">
+              <p class="form-hint" style="margin:0 0 10px;">Click any palette below to preview it instantly, then click <strong>Save All Settings</strong> to apply it across the live website and admin panel.</p>
+              <input type="hidden" id="set-colorTheme" value="royal-saffron">
+              <div class="palette-grid" id="palette-grid"></div>
+            </div>
+          </div>
+
+          <div class="card">
             <div class="card-header"><h2>Branding &amp; Contact Information</h2></div>
             <div class="card-body">
               <div class="form-grid-2">
@@ -83,7 +94,7 @@
       </main>
     </div>
   </div>
-  <script src="../assets/js/config.js"></script><script src="../assets/js/sanitize.js"></script>
+  <script src="../assets/js/config.js"></script><script src="../assets/js/themes.js"></script><script src="../assets/js/sanitize.js"></script>
   <script src="assets/js/admin-api.js"></script><script src="assets/js/admin-auth.js"></script><script src="assets/js/admin-ui.js"></script><script src="assets/js/settings.js"></script>
 </body>
 </html>

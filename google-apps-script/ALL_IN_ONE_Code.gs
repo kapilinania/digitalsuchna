@@ -218,7 +218,7 @@ function saveSettingsMap_(updates) {
     'contactPhone', 'contactEmail', 'footerAbout', 'homepageAnnouncement',
     'seoDefaultTitle', 'seoDefaultDescription', 'whatsappUrl', 'telegramUrl',
     'youtubeUrl', 'facebookUrl', 'instagramUrl', 'adsEnabled',
-    'adHeaderCode', 'adInArticleCode', 'driveFolderId'
+    'adHeaderCode', 'adInArticleCode', 'driveFolderId', 'colorTheme'
   ];
   Object.keys(updates || {}).forEach(function (k) {
     if (allowedKeys.indexOf(k) === -1) return;

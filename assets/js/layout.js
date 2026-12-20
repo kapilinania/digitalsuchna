@@ -228,6 +228,9 @@
     renderFooter(null);
     return window.DSApi.fetchBootstrap()
       .then(function (data) {
+        if (window.DSThemes && data.settings && data.settings.colorTheme) {
+          window.DSThemes.applyTheme(data.settings.colorTheme, true);
+        }
         renderHeader(data.settings, data.announcements, data.categories, data.isDemo);
         renderFooter(data.settings);
         applyAdSlots(data.settings);

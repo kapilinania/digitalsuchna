@@ -276,10 +276,11 @@ function runTests() {
     assert.equal(upd.data.message.status, 'Read');
   });
 
-  check('settings hide private driveFolderId from public bootstrap', () => {
-    env.post({ action: 'saveSettings', token, data: { settings: { driveFolderId: 'SECRET_FOLDER_ID', contactPhone: '9772395237' } } });
+  check('settings hide private driveFolderId and allow colorTheme updates', () => {
+    env.post({ action: 'saveSettings', token, data: { settings: { driveFolderId: 'SECRET_FOLDER_ID', contactPhone: '9772395237', colorTheme: 'emerald-gold' } } });
     assert.equal(env.post({ action: 'getAdminSettings', token }).data.settings.driveFolderId, 'SECRET_FOLDER_ID');
     assert.equal(env.get({ action: 'getSettings' }).data.settings.driveFolderId, undefined);
+    assert.equal(env.get({ action: 'getSettings' }).data.settings.colorTheme, 'emerald-gold');
   });
 
   check('dashboard stats & dynamic XML sitemap include published records', () => {
