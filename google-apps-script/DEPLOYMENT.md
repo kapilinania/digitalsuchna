@@ -7,15 +7,14 @@ Follow these steps to connect your live **Google Sheets** database and **Google 
 2. Rename it to **`Digital Suchna Database`**.
 3. Copy the **Spreadsheet ID** from the URL (`https://docs.google.com/spreadsheets/d/THIS_PART/edit`) if you want to reference it explicitly (optional for bound scripts).
 
-## Step 2: Add the Apps Script Files
+## Step 2: Add the Apps Script Code (Easiest: Single File)
 1. Inside the Google Sheet, click **Extensions → Apps Script**.
-2. Delete the default `Code.gs` contents and paste the contents of:
-   - `google-apps-script/Database.gs` → create script file named `Database`
-   - `google-apps-script/Auth.gs` → create script file named `Auth`
-   - `google-apps-script/Code.gs` → replace `Code`
-   - `google-apps-script/Setup.gs` → create script file named `Setup`
-3. Open **Project Settings** (gear icon) and enable **"Show 'appsscript.json' manifest file in editor"**, then replace it with `google-apps-script/appsscript.json`.
-4. Click **Save** (`Ctrl+S`).
+2. Delete everything inside the default `Code.gs`.
+3. Copy and paste the **entire** contents of **`google-apps-script/ALL_IN_ONE_Code.gs`** into `Code.gs`.
+   - *(This avoids `ReferenceError: DS_SHEETS is not defined` because it already combines `Database.gs`, `Auth.gs`, `Code.gs`, and `Setup.gs` in one file.)*
+   - *(Alternative: if you prefer separate files, you must add ALL FOUR files — `Database`, `Auth`, `Code`, and `Setup` — using the **+** button next to Files in Apps Script.)*
+4. *(Optional)* Open **Project Settings** (gear icon), enable **"Show 'appsscript.json' manifest file in editor"**, and replace it with `google-apps-script/appsscript.json`.
+5. Click **Save** (`Ctrl+S`).
 
 ## Step 3: Initialize All 13 Worksheets
 1. In the Apps Script toolbar, select **`initializeDatabase`** from the function dropdown.
