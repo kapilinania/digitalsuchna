@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search | Digital Suchna</title>
+  <meta name="description" content="Search government jobs, results, admit cards, answer keys, admissions, syllabus and education updates on Digital Suchna.">
+  <link rel="icon" type="image/webp" href="assets/logo/logo.webp">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body>
+  <div id="ds-header"></div>
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <h1><i class="fa-solid fa-magnifying-glass"></i> Search Digital Suchna</h1>
+        <p>Find government recruitment notifications, exam results, admit cards, answer keys, syllabus guides, and schemes.</p>
+      </div>
+    </section>
+    <div class="container">
+      <form id="ds-search-page-form" class="filter-bar">
+        <input id="ds-search-page-input" type="search" class="form-control" style="flex:1;min-width:220px;" placeholder="Type keyword (e.g. Rajasthan, result, syllabus, scheme)...">
+        <button class="btn btn-primary" type="submit"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
+      </form>
+      <p id="ds-search-summary" class="text-muted mb-3"></p>
+      <div id="ds-search-results"></div>
+    </div>
+  </main>
+  <div id="ds-footer"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/sanitize.js"></script>
+  <script src="assets/js/demo-data.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/seo.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script src="assets/js/search.js"></script>
+</body>
+</html>

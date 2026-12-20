@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Manage Articles | Digital Suchna Admin</title>
+  <link rel="icon" type="image/webp" href="../assets/logo/logo.webp">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="admin-sidebar" id="ds-admin-sidebar"></aside>
+    <div class="admin-main">
+      <header class="admin-topbar" id="ds-admin-topbar"></header>
+      <main class="admin-content">
+        <div id="admin-config-warning" class="alert alert-warning" hidden>
+          <strong>API Not Connected:</strong> Set <code>API_URL</code> in <code>assets/js/config.js</code> to manage live Google Sheets articles.
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>All Articles</h2>
+            <a class="btn btn-primary btn-sm" href="add-article.html"><i class="fa-solid fa-plus"></i> Add New Article</a>
+          </div>
+          <div class="card-body" style="display:flex;flex-wrap:wrap;gap:10px;border-bottom:1px solid var(--ad-border);">
+            <input id="art-search" type="search" class="form-control" style="flex:1;min-width:200px;" placeholder="Search by title, slug, or tag...">
+            <select id="art-cat-filter" class="form-control" style="width:auto;min-width:170px;"><option value="all">All Categories</option></select>
+            <select id="art-status-filter" class="form-control" style="width:auto;min-width:140px;">
+              <option value="all">All Status</option>
+              <option value="Published">Published</option>
+              <option value="Draft">Draft</option>
+              <option value="Scheduled">Scheduled</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table class="ad-table">
+              <thead><tr><th>Title &amp; Slug</th><th>Category</th><th>Status</th><th>Flags</th><th>Updated</th><th>Actions</th></tr></thead>
+              <tbody id="articles-tbody"><tr><td colspan="6" style="text-align:center;padding:24px;color:#64748b;">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../assets/js/config.js"></script><script src="../assets/js/sanitize.js"></script>
+  <script src="assets/js/admin-api.js"></script><script src="assets/js/admin-auth.js"></script><script src="assets/js/admin-ui.js"></script><script src="assets/js/articles.js"></script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Results, Admit Cards &amp; Alerts | Digital Suchna Admin</title>
+  <link rel="icon" type="image/webp" href="../assets/logo/logo.webp">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="admin-sidebar" id="ds-admin-sidebar"></aside>
+    <div class="admin-main">
+      <header class="admin-topbar" id="ds-admin-topbar"></header>
+      <main class="admin-content">
+        <div id="admin-config-warning" class="alert alert-warning" hidden><strong>API Not Connected:</strong> Set <code>API_URL</code> in <code>assets/js/config.js</code> first.</div>
+
+        <div class="tabs-bar">
+          <button type="button" class="tab-btn active" data-sheet="Results">Results</button>
+          <button type="button" class="tab-btn" data-sheet="AdmitCards">Admit Cards</button>
+          <button type="button" class="tab-btn" data-sheet="AnswerKeys">Answer Keys</button>
+          <button type="button" class="tab-btn" data-sheet="Admissions">Admissions</button>
+          <button type="button" class="tab-btn" data-sheet="Announcements">Announcements Ticker</button>
+          <button type="button" class="tab-btn" data-sheet="ContactMessages">Contact Messages</button>
+        </div>
+
+        <div class="card" id="simple-form-card">
+          <div class="card-header"><h2 id="simple-form-title">Add / Edit Results</h2></div>
+          <div class="card-body">
+            <form id="simple-form">
+              <input type="hidden" id="item-id">
+              <div class="form-grid-2">
+                <div class="form-group"><label class="form-label" for="item-title">Title *</label><input id="item-title" class="form-control" required></div>
+                <div class="form-group"><label class="form-label" for="item-status">Status</label><select id="item-status" class="form-control"><option value="Published">Published</option><option value="Draft">Draft</option></select></div>
+              </div>
+              <div id="org-fields-group">
+                <div class="form-grid-2">
+                  <div class="form-group"><label class="form-label" for="item-org">Organization / Board</label><input id="item-org" class="form-control"></div>
+                  <div class="form-group"><label class="form-label" for="item-officialUrl">Official URL</label><input id="item-officialUrl" type="url" class="form-control" placeholder="https://..."></div>
+                </div>
+                <div class="form-grid-2">
+                  <div class="form-group"><label class="form-label" id="date1-label" for="item-date1">Exam Date</label><input id="item-date1" class="form-control" placeholder="e.g. 2026-12-25 or TBD"></div>
+                  <div class="form-group"><label class="form-label" id="date2-label" for="item-date2">Result Date</label><input id="item-date2" type="date" class="form-control"></div>
+                </div>
+                <div class="form-group"><label class="form-label" for="item-notes">Notes (Optional)</label><input id="item-notes" class="form-control"></div>
+              </div>
+              <div id="ann-fields-group" hidden>
+                <div class="form-grid-2">
+                  <div class="form-group"><label class="form-label" for="item-linkUrl">Link URL (Optional)</label><input id="item-linkUrl" class="form-control" placeholder="jobs/ or https://..."></div>
+                  <div class="form-group"><label class="form-label" for="item-priority">Priority</label><select id="item-priority" class="form-control"><option value="Normal">Normal</option><option value="High">High</option></select></div>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Entry</button>
+              <button type="button" class="btn btn-outline" id="simple-reset-btn">Reset</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table class="ad-table">
+              <thead id="simple-thead"></thead>
+              <tbody id="simple-tbody"><tr><td colspan="5" style="text-align:center;padding:22px;color:#64748b;">Select a tab above.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../assets/js/config.js"></script><script src="../assets/js/sanitize.js"></script>
+  <script src="assets/js/admin-api.js"></script><script src="assets/js/admin-auth.js"></script><script src="assets/js/admin-ui.js"></script><script src="assets/js/notifications.js"></script>
+</body>
+</html>

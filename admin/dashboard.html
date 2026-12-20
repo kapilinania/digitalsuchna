@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Dashboard | Digital Suchna Admin</title>
+  <link rel="icon" type="image/webp" href="../assets/logo/logo.webp">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="admin-sidebar" id="ds-admin-sidebar"></aside>
+    <div class="admin-main">
+      <header class="admin-topbar" id="ds-admin-topbar"></header>
+      <main class="admin-content">
+        <div id="admin-config-warning" class="alert alert-warning" hidden>
+          <strong>API Not Connected:</strong> Set <code>API_URL</code> in <code>assets/js/config.js</code> after deploying Google Apps Script. See <code>google-apps-script/DEPLOYMENT.md</code>.
+        </div>
+
+        <section class="stats-grid">
+          <div class="stat-card"><div><div class="stat-label">Total Articles</div><div class="stat-value" id="st-total-articles">—</div></div><div class="stat-icon"><i class="fa-solid fa-newspaper"></i></div></div>
+          <div class="stat-card"><div><div class="stat-label">Published</div><div class="stat-value" id="st-published">—</div></div><div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div></div>
+          <div class="stat-card"><div><div class="stat-label">Drafts</div><div class="stat-value" id="st-drafts">—</div></div><div class="stat-icon amber"><i class="fa-solid fa-file-pen"></i></div></div>
+          <div class="stat-card"><div><div class="stat-label">Latest Jobs</div><div class="stat-value" id="st-jobs">—</div></div><div class="stat-icon orange"><i class="fa-solid fa-briefcase"></i></div></div>
+          <div class="stat-card"><div><div class="stat-label">Results</div><div class="stat-value" id="st-results">—</div></div><div class="stat-icon orange"><i class="fa-solid fa-square-poll-vertical"></i></div></div>
+          <div class="stat-card"><div><div class="stat-label">Admit Cards</div><div class="stat-value" id="st-admits">—</div></div><div class="stat-icon"><i class="fa-solid fa-id-card"></i></div></div>
+          <div class="stat-card"><div><div class="stat-label">Categories</div><div class="stat-value" id="st-categories">—</div></div><div class="stat-icon green"><i class="fa-solid fa-tags"></i></div></div>
+          <div class="stat-card"><div><div class="stat-label">Unread Messages</div><div class="stat-value" id="st-messages">—</div></div><div class="stat-icon amber"><i class="fa-solid fa-envelope"></i></div></div>
+        </section>
+
+        <div class="card">
+          <div class="card-header">
+            <h2><i class="fa-solid fa-bolt"></i> Quick Actions</h2>
+          </div>
+          <div class="card-body" style="display:flex;flex-wrap:wrap;gap:10px;">
+            <a class="btn btn-primary" href="add-article.html"><i class="fa-solid fa-plus"></i> Write New Article</a>
+            <a class="btn btn-navy" href="jobs.html"><i class="fa-solid fa-briefcase"></i> Post Job Notification</a>
+            <a class="btn btn-outline" href="notifications.html"><i class="fa-solid fa-bell"></i> Manage Results / Admit Cards</a>
+            <a class="btn btn-outline" href="categories.html"><i class="fa-solid fa-tags"></i> Manage Categories</a>
+            <button type="button" class="btn btn-outline" id="btn-export-sitemap"><i class="fa-solid fa-sitemap"></i> Export sitemap.xml</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2><i class="fa-solid fa-clock-rotate-left"></i> Recent Activity</h2></div>
+          <div class="table-wrap">
+            <table class="ad-table">
+              <thead><tr><th>Admin</th><th>Action</th><th>Details</th><th>Date</th></tr></thead>
+              <tbody id="recent-activity-body"><tr><td colspan="4" style="text-align:center;padding:20px;color:#64748b;">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../assets/js/config.js"></script><script src="../assets/js/sanitize.js"></script>
+  <script src="assets/js/admin-api.js"></script><script src="assets/js/admin-auth.js"></script><script src="assets/js/admin-ui.js"></script><script src="assets/js/dashboard.js"></script>
+</body>
+</html>

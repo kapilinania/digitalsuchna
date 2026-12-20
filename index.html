@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Suchna – Government Jobs, Results, Admit Cards &amp; Education Updates</title>
+  <meta name="description" content="Digital Suchna (digitalsuchna.com) brings fast, organized updates on Indian Government Jobs, Rajasthan &amp; Central Recruitments, Results, Admit Cards, Answer Keys, Admissions, Syllabus, and Government Schemes.">
+  <meta name="keywords" content="Digital Suchna, government jobs, sarkari job updates, results, admit cards, answer keys, admissions, syllabus, government schemes, Rajasthan jobs">
+  <link rel="canonical" href="https://digitalsuchna.com/">
+  <link rel="icon" type="image/webp" href="assets/logo/logo.webp">
+  <meta property="og:title" content="Digital Suchna – Government Jobs, Results &amp; Education Updates">
+  <meta property="og:description" content="Organized portal for Indian government jobs, results, admit cards, answer keys, admissions, syllabus, and schemes.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://digitalsuchna.com/">
+  <meta property="og:image" content="https://digitalsuchna.com/assets/logo/logo.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body>
+  <div id="ds-header"></div>
+
+  <main>
+    <!-- Hero Intro & Quick Counters -->
+    <section class="portal-hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="hero-eyebrow"><i class="fa-solid fa-shield-check"></i> Trusted Public Information Portal</span>
+          <h1>Fast Updates for <span>Government Jobs</span>, Results &amp; Exams</h1>
+          <p class="hero-subtitle">Digital Suchna organizes Indian recruitment notifications, admit cards, answer keys, university admissions, syllabus guides, and government schemes in one clean place.</p>
+          <div class="hero-cta-row">
+            <a class="btn btn-primary" href="jobs/"><i class="fa-solid fa-briefcase"></i> Browse Latest Jobs</a>
+            <a class="btn btn-outline-light" href="results/"><i class="fa-solid fa-square-poll-vertical"></i> Check Results</a>
+            <a class="btn btn-outline-light" href="schemes/"><i class="fa-solid fa-hand-holding-heart"></i> Govt. Schemes</a>
+          </div>
+        </div>
+        <div class="hero-quick-stats" aria-label="Portal Overview">
+          <a class="hero-stat-card" href="jobs/">
+            <span class="hero-stat-value" id="stat-jobs">—</span>
+            <span class="hero-stat-label"><i class="fa-solid fa-briefcase"></i> Job Notifications</span>
+          </a>
+          <a class="hero-stat-card" href="results/">
+            <span class="hero-stat-value" id="stat-results">—</span>
+            <span class="hero-stat-label"><i class="fa-solid fa-square-poll-vertical"></i> Declared Results</span>
+          </a>
+          <a class="hero-stat-card" href="admit-cards/">
+            <span class="hero-stat-value" id="stat-admits">—</span>
+            <span class="hero-stat-label"><i class="fa-solid fa-id-card"></i> Admit Cards</span>
+          </a>
+          <a class="hero-stat-card" href="news/">
+            <span class="hero-stat-value" id="stat-articles">—</span>
+            <span class="hero-stat-label"><i class="fa-solid fa-newspaper"></i> Guides &amp; Updates</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <div class="container">
+      <div id="ds-api-error" class="alert alert-danger" hidden></div>
+
+      <!-- Future Ad Slot (Hidden unless enabled in Admin Settings) -->
+      <div class="ad-slot" data-ad-key="adHeaderCode" hidden></div>
+
+      <!-- Quick Highlight Pills (Sarkari-style instant scannability, modern UI) -->
+      <section class="section" aria-label="Highlighted Updates">
+        <div class="quick-highlights-grid" id="ds-highlights"></div>
+      </section>
+
+      <!-- Important Categories -->
+      <section class="section" aria-labelledby="heading-categories">
+        <div class="section-header">
+          <h2 class="section-title" id="heading-categories"><i class="fa-solid fa-grid-2"></i> Important Categories</h2>
+          <a class="section-link" href="news/">View All Updates <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        <div class="categories-grid" id="ds-categories-grid">
+          <div class="category-card"><div class="skeleton-line" style="width:100%;"></div></div>
+          <div class="category-card"><div class="skeleton-line" style="width:100%;"></div></div>
+          <div class="category-card"><div class="skeleton-line" style="width:100%;"></div></div>
+          <div class="category-card"><div class="skeleton-line" style="width:100%;"></div></div>
+        </div>
+      </section>
+
+      <!-- Latest Jobs Structured Table -->
+      <section class="section" aria-labelledby="heading-jobs">
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title" id="heading-jobs"><i class="fa-solid fa-briefcase"></i> Latest Government Jobs</h2>
+            <a class="panel-more" href="jobs/">View All Jobs &rarr;</a>
+          </div>
+          <div class="table-responsive">
+            <table class="ds-table">
+              <thead>
+                <tr>
+                  <th>Organization Name</th>
+                  <th>Post Name</th>
+                  <th>Total Vacancies</th>
+                  <th>Qualification</th>
+                  <th>Last Date</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="ds-jobs-tbody">
+                <tr><td colspan="6"><div class="skeleton-line"></div><div class="skeleton-line"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Results | Admit Cards | Answer Keys (Classic 3-Column Portal Grid) -->
+      <section class="section" aria-label="Exam Results, Admit Cards and Answer Keys">
+        <div class="portal-columns-3">
+          <div class="panel">
+            <div class="panel-header accent-orange">
+              <h2 class="panel-title"><i class="fa-solid fa-square-poll-vertical"></i> Results</h2>
+              <a class="panel-more" href="results/">All &rarr;</a>
+            </div>
+            <ul class="update-list" id="ds-results-list"><li class="text-muted">Loading...</li></ul>
+            <div class="panel-footer"><a class="btn btn-outline btn-sm" href="results/">View All Results</a></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header accent-teal">
+              <h2 class="panel-title"><i class="fa-solid fa-id-card"></i> Admit Cards</h2>
+              <a class="panel-more" href="admit-cards/">All &rarr;</a>
+            </div>
+            <ul class="update-list" id="ds-admits-list"><li class="text-muted">Loading...</li></ul>
+            <div class="panel-footer"><a class="btn btn-outline btn-sm" href="admit-cards/">View All Admit Cards</a></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header accent-indigo">
+              <h2 class="panel-title"><i class="fa-solid fa-key"></i> Answer Keys</h2>
+              <a class="panel-more" href="answer-keys/">All &rarr;</a>
+            </div>
+            <ul class="update-list" id="ds-keys-list"><li class="text-muted">Loading...</li></ul>
+            <div class="panel-footer"><a class="btn btn-outline btn-sm" href="answer-keys/">View All Answer Keys</a></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Admissions | Important Notifications & Schemes -->
+      <section class="section" aria-label="Admissions and Government Schemes">
+        <div class="portal-columns-2">
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title"><i class="fa-solid fa-graduation-cap"></i> Admissions</h2>
+              <a class="panel-more" href="admissions/">View All &rarr;</a>
+            </div>
+            <ul class="update-list" id="ds-admissions-list"><li class="text-muted">Loading...</li></ul>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header accent-orange">
+              <h2 class="panel-title"><i class="fa-solid fa-hand-holding-heart"></i> Schemes &amp; Key Alerts</h2>
+              <a class="panel-more" href="schemes/">View All &rarr;</a>
+            </div>
+            <ul class="update-list" id="ds-schemes-list"><li class="text-muted">Loading...</li></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Important Updates & Education Articles -->
+      <section class="section" aria-labelledby="heading-news">
+        <div class="section-header">
+          <h2 class="section-title" id="heading-news"><i class="fa-solid fa-newspaper"></i> Important Updates &amp; Guides</h2>
+          <a class="section-link" href="news/">All Articles <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        <div class="news-grid" id="ds-news-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="ds-footer"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/sanitize.js"></script>
+  <script src="assets/js/demo-data.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/seo.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script src="assets/js/home.js"></script>
+</body>
+</html>

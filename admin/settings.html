@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Settings | Digital Suchna Admin</title>
+  <link rel="icon" type="image/webp" href="../assets/logo/logo.webp">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="admin-sidebar" id="ds-admin-sidebar"></aside>
+    <div class="admin-main">
+      <header class="admin-topbar" id="ds-admin-topbar"></header>
+      <main class="admin-content">
+        <div id="admin-config-warning" class="alert alert-warning" hidden><strong>API Not Connected:</strong> Set <code>API_URL</code> in <code>assets/js/config.js</code> first.</div>
+
+        <form id="settings-form">
+          <div class="card">
+            <div class="card-header"><h2>Branding &amp; Contact Information</h2></div>
+            <div class="card-body">
+              <div class="form-grid-2">
+                <div class="form-group"><label class="form-label" for="set-siteName">Website Name</label><input id="set-siteName" class="form-control" placeholder="Digital Suchna"></div>
+                <div class="form-group"><label class="form-label" for="set-siteUrl">Domain URL</label><input id="set-siteUrl" class="form-control" placeholder="https://digitalsuchna.com"></div>
+                <div class="form-group"><label class="form-label" for="set-siteTagline">Tagline</label><input id="set-siteTagline" class="form-control"></div>
+                <div class="form-group"><label class="form-label" for="set-contactPhone">Contact Number</label><input id="set-contactPhone" class="form-control" placeholder="9772395237"></div>
+                <div class="form-group"><label class="form-label" for="set-contactEmail">Contact Email</label><input id="set-contactEmail" type="email" class="form-control" placeholder="Jmdemitra2022@gmail.com"></div>
+                <div class="form-group"><label class="form-label" for="set-driveFolderId">Google Drive Folder ID (Uploads)</label><input id="set-driveFolderId" class="form-control" placeholder="Optional private setting"></div>
+                <div class="form-group"><label class="form-label" for="set-logoUrl">Logo URL / Path</label><input id="set-logoUrl" class="form-control" placeholder="assets/logo/logo.webp"></div>
+                <div class="form-group"><label class="form-label" for="set-faviconUrl">Favicon URL / Path</label><input id="set-faviconUrl" class="form-control" placeholder="assets/logo/logo.webp"></div>
+              </div>
+              <div class="form-group"><label class="form-label" for="set-homepageAnnouncement">Default Homepage Announcement</label><input id="set-homepageAnnouncement" class="form-control"></div>
+              <div class="form-group"><label class="form-label" for="set-footerAbout">Footer About Description</label><textarea id="set-footerAbout" rows="2" class="form-control"></textarea></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2>SEO Defaults &amp; Social Media</h2></div>
+            <div class="card-body">
+              <div class="form-group"><label class="form-label" for="set-seoDefaultTitle">Default SEO Title</label><input id="set-seoDefaultTitle" class="form-control"></div>
+              <div class="form-group"><label class="form-label" for="set-seoDefaultDescription">Default SEO Description</label><textarea id="set-seoDefaultDescription" rows="2" class="form-control"></textarea></div>
+              <div class="form-grid-3">
+                <div class="form-group"><label class="form-label" for="set-whatsappUrl">WhatsApp Channel URL</label><input id="set-whatsappUrl" class="form-control" placeholder="https://whatsapp.com/channel/..."></div>
+                <div class="form-group"><label class="form-label" for="set-telegramUrl">Telegram Channel URL</label><input id="set-telegramUrl" class="form-control" placeholder="https://t.me/..."></div>
+                <div class="form-group"><label class="form-label" for="set-youtubeUrl">YouTube URL</label><input id="set-youtubeUrl" class="form-control"></div>
+                <div class="form-group"><label class="form-label" for="set-facebookUrl">Facebook URL</label><input id="set-facebookUrl" class="form-control"></div>
+                <div class="form-group"><label class="form-label" for="set-instagramUrl">Instagram URL</label><input id="set-instagramUrl" class="form-control"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2>Advertisement Placement Settings (Future-Ready)</h2></div>
+            <div class="card-body">
+              <div class="form-group" style="max-width:240px;">
+                <label class="form-label" for="set-adsEnabled">Enable Ad Slots</label>
+                <select id="set-adsEnabled" class="form-control"><option value="false">Disabled</option><option value="true">Enabled</option></select>
+              </div>
+              <div class="form-group"><label class="form-label" for="set-adHeaderCode">Header Banner Ad Snippet</label><textarea id="set-adHeaderCode" rows="2" class="form-control" placeholder="Paste Google AdSense unit HTML later"></textarea></div>
+              <div class="form-group"><label class="form-label" for="set-adInArticleCode">In-Article / Sidebar Ad Snippet</label><textarea id="set-adInArticleCode" rows="2" class="form-control"></textarea></div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save All Settings</button>
+                <button type="button" class="btn btn-outline" id="btn-gen-sitemap"><i class="fa-solid fa-sitemap"></i> Download Live sitemap.xml</button>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <div class="card">
+          <div class="card-header"><h2><i class="fa-solid fa-key"></i> Change Admin Password</h2></div>
+          <div class="card-body">
+            <form id="password-form" class="form-grid-3" style="align-items:end;">
+              <div class="form-group"><label class="form-label" for="pw-current">Current Password</label><input id="pw-current" type="password" class="form-control" required></div>
+              <div class="form-group"><label class="form-label" for="pw-new">New Password (min 8 chars)</label><input id="pw-new" type="password" minlength="8" class="form-control" required></div>
+              <div class="form-group"><label class="form-label" for="pw-confirm">Confirm New Password</label><input id="pw-confirm" type="password" minlength="8" class="form-control" required></div>
+              <div><button type="submit" class="btn btn-navy"><i class="fa-solid fa-shield-halved"></i> Update Password</button></div>
+            </form>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../assets/js/config.js"></script><script src="../assets/js/sanitize.js"></script>
+  <script src="assets/js/admin-api.js"></script><script src="assets/js/admin-auth.js"></script><script src="assets/js/admin-ui.js"></script><script src="assets/js/settings.js"></script>
+</body>
+</html>

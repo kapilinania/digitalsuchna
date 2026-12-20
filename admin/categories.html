@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Categories | Digital Suchna Admin</title>
+  <link rel="icon" type="image/webp" href="../assets/logo/logo.webp">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="admin-sidebar" id="ds-admin-sidebar"></aside>
+    <div class="admin-main">
+      <header class="admin-topbar" id="ds-admin-topbar"></header>
+      <main class="admin-content">
+        <div id="admin-config-warning" class="alert alert-warning" hidden><strong>API Not Connected:</strong> Set <code>API_URL</code> in <code>assets/js/config.js</code> first.</div>
+
+        <div class="card">
+          <div class="card-header"><h2 id="cat-form-title">Add New Category</h2></div>
+          <div class="card-body">
+            <form id="cat-form">
+              <input type="hidden" id="cat-id">
+              <div class="form-grid-3">
+                <div class="form-group"><label class="form-label" for="cat-name">Category Name *</label><input id="cat-name" class="form-control" required placeholder="e.g. Railway Jobs"></div>
+                <div class="form-group"><label class="form-label" for="cat-slug">Slug</label><input id="cat-slug" class="form-control" placeholder="railway-jobs"></div>
+                <div class="form-group"><label class="form-label" for="cat-page-url">Custom Page URL (optional)</label><input id="cat-page-url" class="form-control" placeholder="jobs/?filter=railway"></div>
+              </div>
+              <div class="form-grid-3">
+                <div class="form-group"><label class="form-label" for="cat-icon">Font Awesome Icon</label><input id="cat-icon" class="form-control" value="fa-folder" placeholder="fa-briefcase"></div>
+                <div class="form-group"><label class="form-label" for="cat-order">Sort Order</label><input id="cat-order" type="number" class="form-control" value="20"></div>
+                <div class="form-group"><label class="form-label" for="cat-desc">Short Description</label><input id="cat-desc" class="form-control" placeholder="Shown on homepage card"></div>
+              </div>
+              <div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:12px;">
+                <label class="checkbox-row"><input id="cat-nav" type="checkbox"> Show in Header Navigation</label>
+                <label class="checkbox-row"><input id="cat-home" type="checkbox" checked> Show on Homepage Cards</label>
+              </div>
+              <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Category</button>
+              <button type="button" class="btn btn-outline" id="cat-reset-btn">Reset</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2>Existing Categories</h2></div>
+          <div class="table-wrap">
+            <table class="ad-table">
+              <thead><tr><th>Category &amp; Slug</th><th>Page Route</th><th>Visibility</th><th>Order</th><th>Actions</th></tr></thead>
+              <tbody id="cats-tbody"><tr><td colspan="5" style="text-align:center;padding:22px;color:#64748b;">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../assets/js/config.js"></script><script src="../assets/js/sanitize.js"></script>
+  <script src="assets/js/admin-api.js"></script><script src="assets/js/admin-auth.js"></script><script src="assets/js/admin-ui.js"></script><script src="assets/js/categories.js"></script>
+</body>
+</html>

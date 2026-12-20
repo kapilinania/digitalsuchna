@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us | Digital Suchna</title>
+  <meta name="description" content="Contact Digital Suchna for support, corrections, or inquiries regarding government job updates, results, admit cards, and education news.">
+  <link rel="canonical" href="https://digitalsuchna.com/contact.html">
+  <link rel="icon" type="image/webp" href="assets/logo/logo.webp">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body>
+  <div id="ds-header"></div>
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <h1>Contact Us</h1>
+        <p>Reach out to the Digital Suchna team for queries, feedback, link corrections, or editorial suggestions.</p>
+      </div>
+    </section>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="./">Home</a><span class="sep">/</span><span>Contact Us</span></nav>
+      <div class="contact-cards-grid">
+        <div class="contact-info-card">
+          <i class="fa-solid fa-phone-volume"></i>
+          <h3>Phone Support</h3>
+          <p><a id="ds-contact-phone" href="tel:+919772395237">+91 9772395237</a></p>
+        </div>
+        <div class="contact-info-card">
+          <i class="fa-solid fa-envelope-open-text"></i>
+          <h3>Email</h3>
+          <p><a id="ds-contact-email" href="mailto:Jmdemitra2022@gmail.com">Jmdemitra2022@gmail.com</a></p>
+        </div>
+        <div class="contact-info-card">
+          <i class="fa-solid fa-globe"></i>
+          <h3>Website</h3>
+          <p><a href="https://digitalsuchna.com">https://digitalsuchna.com</a></p>
+        </div>
+      </div>
+
+      <div class="legal-card">
+        <h2 class="mt-0">Send Us a Message</h2>
+        <div id="ds-contact-feedback"></div>
+        <form id="ds-contact-form">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="c-name">Full Name *</label>
+              <input id="c-name" name="name" class="form-control" required maxlength="120" placeholder="Enter your name">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="c-email">Email Address *</label>
+              <input id="c-email" name="email" type="email" class="form-control" required maxlength="160" placeholder="you@example.com">
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="c-phone">Phone / WhatsApp (Optional)</label>
+              <input id="c-phone" name="phone" class="form-control" maxlength="20" placeholder="+91">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="c-subject">Subject</label>
+              <input id="c-subject" name="subject" class="form-control" maxlength="160" placeholder="e.g. Link Correction / Suggestion">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="c-message">Message *</label>
+            <textarea id="c-message" name="message" rows="5" class="form-control" required maxlength="2500" placeholder="Write your message here..."></textarea>
+          </div>
+          <button class="btn btn-primary" type="submit"><i class="fa-solid fa-paper-plane"></i> Send Message</button>
+        </form>
+      </div>
+    </div>
+  </main>
+  <div id="ds-footer"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/sanitize.js"></script>
+  <script src="assets/js/demo-data.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/seo.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script src="assets/js/contact.js"></script>
+</body>
+</html>

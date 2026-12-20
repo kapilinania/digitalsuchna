@@ -1,0 +1,41 @@
+name: Build & Deploy Digital Suchna (Static SEO)
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Automatically rebuild static SEO article pages & sitemap every 6 hours
+    - cron: '0 */6 * * *'
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Generate static SEO article pages & sitemap.xml
+        env:
+          # Add DS_API_URL in GitHub Repo Settings -> Secrets and variables -> Actions
+          DS_API_URL: ${{ secrets.DS_API_URL }}
+        run: node scripts/generate-static-site.mjs
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
