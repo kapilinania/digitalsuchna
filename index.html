@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Digital Suchna – Government Jobs, Results, Admit Cards &amp; Education Updates</title>
-  <meta name="description" content="Digital Suchna (digitalsuchna.com) brings fast, organized updates on Indian Government Jobs, Rajasthan &amp; Central Recruitments, Results, Admit Cards, Answer Keys, Admissions, Syllabus, and Government Schemes.">
-  <meta name="keywords" content="Digital Suchna, government jobs, sarkari job updates, results, admit cards, answer keys, admissions, syllabus, government schemes, Rajasthan jobs">
+  <title>Digital Suchna – Central &amp; All-India State Government Jobs, Results &amp; Admit Cards</title>
+  <meta name="description" content="Search Central Government and all 28 States + 8 Union Territories government jobs, live state-wise job counts, results, admit cards, answer keys, admissions, syllabus, and schemes.">
+  <meta name="keywords" content="Digital Suchna, central government jobs, state wise govt jobs, Rajasthan jobs, UP jobs, results, admit cards, answer keys, government schemes">
   <link rel="canonical" href="https://digitalsuchna.com/">
   <link rel="icon" type="image/webp" href="assets/logo/logo.webp">
-  <meta property="og:title" content="Digital Suchna – Government Jobs, Results &amp; Education Updates">
-  <meta property="og:description" content="Organized portal for Indian government jobs, results, admit cards, answer keys, admissions, syllabus, and schemes.">
+  <meta property="og:title" content="Digital Suchna – Central &amp; State-wise Government Jobs Portal">
+  <meta property="og:description" content="Clean, fast portal to search Central Govt and State-wise jobs across India with live counts, results, admit cards, and schemes.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://digitalsuchna.com/">
   <meta property="og:image" content="https://digitalsuchna.com/assets/logo/logo.webp">
@@ -24,149 +24,239 @@
   <div id="ds-header"></div>
 
   <main>
-    <!-- Hero Intro & Quick Counters -->
-    <section class="portal-hero">
-      <div class="container hero-grid">
-        <div>
-          <span class="hero-eyebrow"><i class="fa-solid fa-shield-check"></i> Trusted Public Information Portal</span>
-          <h1>Fast Updates for <span>Government Jobs</span>, Results &amp; Exams</h1>
-          <p class="hero-subtitle">Digital Suchna organizes Indian recruitment notifications, admit cards, answer keys, university admissions, syllabus guides, and government schemes in one clean place.</p>
-          <div class="hero-cta-row">
-            <a class="btn btn-primary" href="jobs/"><i class="fa-solid fa-briefcase"></i> Browse Latest Jobs</a>
-            <a class="btn btn-outline-light" href="results/"><i class="fa-solid fa-square-poll-vertical"></i> Check Results</a>
-            <a class="btn btn-outline-light" href="schemes/"><i class="fa-solid fa-hand-holding-heart"></i> Govt. Schemes</a>
+    <!-- Clean, Focused Hero with Central & All-State Job Search -->
+    <section class="hero-section">
+      <div class="container hero-inner">
+        <span class="hero-eyebrow"><i class="fa-solid fa-landmark"></i> All-India Central &amp; State Jobs Directory</span>
+        <h1>Find <span>Government Jobs</span> Across India</h1>
+        <p class="hero-subtitle">Search Central Govt recruitments or browse live job counts for all 28 States &amp; 8 Union Territories — clear, fast, and mobile-friendly.</p>
+
+        <form class="hero-search-card" id="ds-hero-search-form" action="jobs/" method="get" role="search">
+          <div class="hero-search-field">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <label class="sr-only" for="hero-q">Search job, department, or exam</label>
+            <input id="hero-q" name="q" type="search" placeholder="Search job, post, department (e.g. Clerk, Police, SSC)...">
           </div>
+          <div class="hero-search-field">
+            <i class="fa-solid fa-location-dot"></i>
+            <label class="sr-only" for="hero-location">Choose Central or State</label>
+            <select id="hero-location" name="location">
+              <option value="all">All India (Central + States)</option>
+              <option value="central">Central Govt Jobs (All India)</option>
+              <optgroup label="States &amp; Union Territories" id="hero-states-optgroup"></optgroup>
+            </select>
+          </div>
+          <button class="hero-search-btn" type="submit">
+            <i class="fa-solid fa-arrow-right"></i> Search Jobs
+          </button>
+        </form>
+
+        <div class="hero-quick-chips">
+          <span class="hero-chip-label">Popular:</span>
+          <a class="hero-chip" href="jobs/?scope=Central">Central Govt</a>
+          <a class="hero-chip" href="jobs/?state=rajasthan">Rajasthan</a>
+          <a class="hero-chip" href="jobs/?state=uttar-pradesh">Uttar Pradesh</a>
+          <a class="hero-chip" href="jobs/?state=bihar">Bihar</a>
+          <a class="hero-chip" href="jobs/?state=madhya-pradesh">Madhya Pradesh</a>
+          <a class="hero-chip" href="jobs/?state=delhi">Delhi</a>
+          <a class="hero-chip" href="jobs/?state=maharashtra">Maharashtra</a>
         </div>
-        <div class="hero-quick-stats" aria-label="Portal Overview">
-          <a class="hero-stat-card" href="jobs/">
-            <span class="hero-stat-value" id="stat-jobs">—</span>
-            <span class="hero-stat-label"><i class="fa-solid fa-briefcase"></i> Job Notifications</span>
+
+        <div class="hero-metrics" aria-label="Portal Live Counts">
+          <a class="hero-metric" href="jobs/">
+            <strong id="stat-total-jobs">0</strong>
+            <span>Total Jobs</span>
           </a>
-          <a class="hero-stat-card" href="results/">
-            <span class="hero-stat-value" id="stat-results">—</span>
-            <span class="hero-stat-label"><i class="fa-solid fa-square-poll-vertical"></i> Declared Results</span>
+          <a class="hero-metric" href="jobs/?scope=Central">
+            <strong id="stat-central-jobs">0</strong>
+            <span>Central Govt Jobs</span>
           </a>
-          <a class="hero-stat-card" href="admit-cards/">
-            <span class="hero-stat-value" id="stat-admits">—</span>
-            <span class="hero-stat-label"><i class="fa-solid fa-id-card"></i> Admit Cards</span>
+          <a class="hero-metric" href="#state-jobs-directory">
+            <strong id="stat-active-states">0</strong>
+            <span>Active States / UTs</span>
           </a>
-          <a class="hero-stat-card" href="news/">
-            <span class="hero-stat-value" id="stat-articles">—</span>
-            <span class="hero-stat-label"><i class="fa-solid fa-newspaper"></i> Guides &amp; Updates</span>
+          <a class="hero-metric" href="results/">
+            <strong id="stat-results-admits">0</strong>
+            <span>Results &amp; Admit Cards</span>
           </a>
         </div>
       </div>
     </section>
 
     <div class="container">
-      <div id="ds-api-error" class="alert alert-danger" hidden></div>
-
-      <!-- Future Ad Slot (Hidden unless enabled in Admin Settings) -->
+      <div id="ds-api-error" class="alert alert-danger" style="margin-top:16px;" hidden></div>
       <div class="ad-slot" data-ad-key="adHeaderCode" hidden></div>
 
-      <!-- Quick Highlight Pills (Sarkari-style instant scannability, modern UI) -->
-      <section class="section" aria-label="Highlighted Updates">
-        <div class="quick-highlights-grid" id="ds-highlights"></div>
-      </section>
-
-      <!-- Important Categories -->
-      <section class="section" aria-labelledby="heading-categories">
+      <!-- Central & State-Wise Jobs Directory (All 28 States + 8 UTs with Live Counts) -->
+      <section class="section-lg" id="state-jobs-directory" aria-labelledby="heading-directory">
         <div class="section-header">
-          <h2 class="section-title" id="heading-categories"><i class="fa-solid fa-grid-2"></i> Important Categories</h2>
-          <a class="section-link" href="news/">View All Updates <i class="fa-solid fa-arrow-right"></i></a>
+          <div>
+            <h2 class="section-title" id="heading-directory">
+              <span class="section-title-icon"><i class="fa-solid fa-map-location-dot"></i></span>
+              Central &amp; State-wise Jobs
+            </h2>
+            <p class="section-subtitle">Click Central Govt or any Indian State / UT below to view matching vacancies.</p>
+          </div>
+          <a class="section-link" href="jobs/">View All Jobs <i class="fa-solid fa-arrow-right"></i></a>
         </div>
-        <div class="categories-grid" id="ds-categories-grid">
-          <div class="category-card"><div class="skeleton-line" style="width:100%;"></div></div>
-          <div class="category-card"><div class="skeleton-line" style="width:100%;"></div></div>
-          <div class="category-card"><div class="skeleton-line" style="width:100%;"></div></div>
-          <div class="category-card"><div class="skeleton-line" style="width:100%;"></div></div>
+
+        <div class="directory-card">
+          <div class="scope-cards-row">
+            <a class="scope-feature-card central" href="jobs/?scope=Central">
+              <div class="scope-feature-left">
+                <span class="scope-feature-icon"><i class="fa-solid fa-landmark"></i></span>
+                <div>
+                  <h3>Central Government Jobs</h3>
+                  <p>All-India SSC, Railways, UPSC, Banking, Defence &amp; PSUs</p>
+                </div>
+              </div>
+              <span class="scope-count-badge" id="count-central-card">0 Jobs</span>
+            </a>
+
+            <a class="scope-feature-card" href="jobs/?scope=State">
+              <div class="scope-feature-left">
+                <span class="scope-feature-icon"><i class="fa-solid fa-building-columns"></i></span>
+                <div>
+                  <h3>All State Government Jobs</h3>
+                  <p>Browse vacancies across 28 Indian States &amp; 8 UTs</p>
+                </div>
+              </div>
+              <span class="scope-count-badge" id="count-state-card">0 Jobs</span>
+            </a>
+          </div>
+
+          <div class="state-toolbar">
+            <div class="segmented" role="tablist" aria-label="Filter States">
+              <button type="button" class="seg-btn active" data-state-tab="popular">Popular States</button>
+              <button type="button" class="seg-btn" data-state-tab="active">With Jobs</button>
+              <button type="button" class="seg-btn" data-state-tab="all">All 36 States &amp; UTs</button>
+            </div>
+            <div class="state-search-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <label class="sr-only" for="state-quick-search">Find a state</label>
+              <input id="state-quick-search" type="search" placeholder="Find a state (e.g. Rajasthan)...">
+            </div>
+          </div>
+
+          <div class="states-grid" id="ds-states-grid"></div>
+
+          <div class="states-expand-row">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-toggle-all-states">
+              <i class="fa-solid fa-chevron-down"></i> Show All 28 States &amp; 8 UTs
+            </button>
+          </div>
         </div>
       </section>
 
-      <!-- Latest Jobs Structured Table -->
-      <section class="section" aria-labelledby="heading-jobs">
-        <div class="panel">
-          <div class="panel-header">
-            <h2 class="panel-title" id="heading-jobs"><i class="fa-solid fa-briefcase"></i> Latest Government Jobs</h2>
-            <a class="panel-more" href="jobs/">View All Jobs &rarr;</a>
+      <!-- Latest Government Jobs (Desktop Table + Mobile Stacked Cards) -->
+      <section class="section-lg" aria-labelledby="heading-jobs">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" id="heading-jobs">
+              <span class="section-title-icon"><i class="fa-solid fa-briefcase"></i></span>
+              Latest Government Jobs
+            </h2>
+            <p class="section-subtitle">Switch easily between All Jobs, Central Govt, and State Govt notifications.</p>
           </div>
-          <div class="table-responsive">
-            <table class="ds-table">
-              <thead>
-                <tr>
-                  <th>Organization Name</th>
-                  <th>Post Name</th>
-                  <th>Total Vacancies</th>
-                  <th>Qualification</th>
-                  <th>Last Date</th>
-                  <th>Details</th>
-                </tr>
-              </thead>
-              <tbody id="ds-jobs-tbody">
-                <tr><td colspan="6"><div class="skeleton-line"></div><div class="skeleton-line"></div></td></tr>
-              </tbody>
-            </table>
+          <a class="section-link" href="jobs/">Open Full Directory <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+
+        <div class="job-list-card">
+          <div class="job-list-toolbar">
+            <div class="segmented" role="tablist" aria-label="Filter Jobs">
+              <button type="button" class="seg-btn active" data-job-tab="all">All Jobs</button>
+              <button type="button" class="seg-btn" data-job-tab="Central">Central Govt</button>
+              <button type="button" class="seg-btn" data-job-tab="State">State Govt</button>
+            </div>
+            <span class="text-muted" id="jobs-showing-label" style="font-size:13px;font-weight:600;">Loading...</span>
+          </div>
+
+          <div class="job-row job-row-head" aria-hidden="true">
+            <span>Organization &amp; Post</span>
+            <span>Vacancies</span>
+            <span>Qualification</span>
+            <span>Last Date</span>
+            <span>Action</span>
+          </div>
+
+          <div id="ds-jobs-list">
+            <div style="padding:20px;"><div class="skeleton-line"></div><div class="skeleton-line"></div></div>
           </div>
         </div>
       </section>
 
-      <!-- Results | Admit Cards | Answer Keys (Classic 3-Column Portal Grid) -->
-      <section class="section" aria-label="Exam Results, Admit Cards and Answer Keys">
+      <!-- Results | Admit Cards | Answer Keys (Clean Calm Cards) -->
+      <section class="section-lg" aria-label="Exam Results, Admit Cards and Answer Keys">
         <div class="portal-columns-3">
           <div class="panel">
-            <div class="panel-header accent-orange">
-              <h2 class="panel-title"><i class="fa-solid fa-square-poll-vertical"></i> Results</h2>
+            <div class="panel-header">
+              <h2 class="panel-title"><span class="panel-title-dot accent"><i class="fa-solid fa-square-poll-vertical"></i></span> Results</h2>
               <a class="panel-more" href="results/">All &rarr;</a>
             </div>
-            <ul class="update-list" id="ds-results-list"><li class="text-muted">Loading...</li></ul>
+            <ul class="update-list" id="ds-results-list"><li class="update-item-link text-muted">Loading...</li></ul>
             <div class="panel-footer"><a class="btn btn-outline btn-sm" href="results/">View All Results</a></div>
           </div>
 
           <div class="panel">
-            <div class="panel-header accent-teal">
-              <h2 class="panel-title"><i class="fa-solid fa-id-card"></i> Admit Cards</h2>
+            <div class="panel-header">
+              <h2 class="panel-title"><span class="panel-title-dot"><i class="fa-solid fa-id-card"></i></span> Admit Cards</h2>
               <a class="panel-more" href="admit-cards/">All &rarr;</a>
             </div>
-            <ul class="update-list" id="ds-admits-list"><li class="text-muted">Loading...</li></ul>
+            <ul class="update-list" id="ds-admits-list"><li class="update-item-link text-muted">Loading...</li></ul>
             <div class="panel-footer"><a class="btn btn-outline btn-sm" href="admit-cards/">View All Admit Cards</a></div>
           </div>
 
           <div class="panel">
-            <div class="panel-header accent-indigo">
-              <h2 class="panel-title"><i class="fa-solid fa-key"></i> Answer Keys</h2>
+            <div class="panel-header">
+              <h2 class="panel-title"><span class="panel-title-dot emerald"><i class="fa-solid fa-key"></i></span> Answer Keys</h2>
               <a class="panel-more" href="answer-keys/">All &rarr;</a>
             </div>
-            <ul class="update-list" id="ds-keys-list"><li class="text-muted">Loading...</li></ul>
+            <ul class="update-list" id="ds-keys-list"><li class="update-item-link text-muted">Loading...</li></ul>
             <div class="panel-footer"><a class="btn btn-outline btn-sm" href="answer-keys/">View All Answer Keys</a></div>
           </div>
         </div>
       </section>
 
-      <!-- Admissions | Important Notifications & Schemes -->
-      <section class="section" aria-label="Admissions and Government Schemes">
+      <!-- Admissions | Schemes & Key Alerts -->
+      <section class="section-lg" aria-label="Admissions and Government Schemes">
         <div class="portal-columns-2">
           <div class="panel">
             <div class="panel-header">
-              <h2 class="panel-title"><i class="fa-solid fa-graduation-cap"></i> Admissions</h2>
+              <h2 class="panel-title"><span class="panel-title-dot"><i class="fa-solid fa-graduation-cap"></i></span> Admissions</h2>
               <a class="panel-more" href="admissions/">View All &rarr;</a>
             </div>
-            <ul class="update-list" id="ds-admissions-list"><li class="text-muted">Loading...</li></ul>
+            <ul class="update-list" id="ds-admissions-list"><li class="update-item-link text-muted">Loading...</li></ul>
           </div>
 
           <div class="panel">
-            <div class="panel-header accent-orange">
-              <h2 class="panel-title"><i class="fa-solid fa-hand-holding-heart"></i> Schemes &amp; Key Alerts</h2>
+            <div class="panel-header">
+              <h2 class="panel-title"><span class="panel-title-dot accent"><i class="fa-solid fa-hand-holding-heart"></i></span> Schemes &amp; Key Alerts</h2>
               <a class="panel-more" href="schemes/">View All &rarr;</a>
             </div>
-            <ul class="update-list" id="ds-schemes-list"><li class="text-muted">Loading...</li></ul>
+            <ul class="update-list" id="ds-schemes-list"><li class="update-item-link text-muted">Loading...</li></ul>
           </div>
         </div>
       </section>
 
-      <!-- Important Updates & Education Articles -->
-      <section class="section" aria-labelledby="heading-news">
+      <!-- Browse by Category (Clean Uniform Grid) -->
+      <section class="section-lg" aria-labelledby="heading-categories">
         <div class="section-header">
-          <h2 class="section-title" id="heading-news"><i class="fa-solid fa-newspaper"></i> Important Updates &amp; Guides</h2>
+          <h2 class="section-title" id="heading-categories">
+            <span class="section-title-icon"><i class="fa-solid fa-grid-2"></i></span>
+            Browse Categories
+          </h2>
+          <a class="section-link" href="news/">All Updates <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        <div class="categories-grid" id="ds-categories-grid"></div>
+      </section>
+
+      <!-- Guides & Education News -->
+      <section class="section-lg" aria-labelledby="heading-news">
+        <div class="section-header">
+          <h2 class="section-title" id="heading-news">
+            <span class="section-title-icon"><i class="fa-solid fa-newspaper"></i></span>
+            Guides &amp; Education News
+          </h2>
           <a class="section-link" href="news/">All Articles <i class="fa-solid fa-arrow-right"></i></a>
         </div>
         <div class="news-grid" id="ds-news-grid"></div>
@@ -177,6 +267,7 @@
   <div id="ds-footer"></div>
 
   <script src="assets/js/config.js"></script>
+  <script src="assets/js/india-states.js"></script>
   <script src="assets/js/sanitize.js"></script>
   <script src="assets/js/demo-data.js"></script>
   <script src="assets/js/api.js"></script>

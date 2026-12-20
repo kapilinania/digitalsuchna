@@ -81,13 +81,13 @@ function searchPublic_(query) {
   var out = [];
 
   readAllRows_('JobNotifications').filter(isPubliclyVisible_).forEach(function (j) {
-    var hay = [j.organizationName, j.recruitmentName, j.postName, j.qualification, j.categorySlug].join(' ').toLowerCase();
+    var hay = [j.organizationName, j.recruitmentName, j.postName, j.qualification, j.categorySlug, j.jobScope, j.state].join(' ').toLowerCase();
     if (hay.indexOf(q) !== -1) {
       out.push({
         type: 'Job',
         title: j.recruitmentName || j.postName,
-        subtitle: j.organizationName,
-        category: 'Latest Jobs',
+        subtitle: j.organizationName + (j.state ? ' • ' + j.state : ''),
+        category: j.jobScope === 'Central' ? 'Central Govt' : (j.state || 'Latest Jobs'),
         date: j.publishedAt,
         url: 'article-template/job-notification.html?slug=' + encodeURIComponent(j.slug)
       });
@@ -172,6 +172,14 @@ function doGet(e) {
         if (params.category) {
           var jf = String(params.category).toLowerCase();
           jobs = jobs.filter(function (j) { return String(j.categorySlug || '').toLowerCase() === jf; });
+        }
+        if (params.scope) {
+          var sc = String(params.scope).toLowerCase();
+          jobs = jobs.filter(function (j) { return String(j.jobScope || '').toLowerCase() === sc; });
+        }
+        if (params.state) {
+          var stf = String(params.state).toLowerCase();
+          jobs = jobs.filter(function (j) { return String(j.state || '').toLowerCase() === stf; });
         }
         return ok_({ jobs: jobs.map(stripInternal_) });
 
@@ -399,12 +407,17 @@ function doPost(e) {
         var jobSlug = makeUniqueSlug_('JobNotifications', data.slug || recName, jobId);
         var jobNow = new Date().toISOString();
         var jobStatus = ['Draft', 'Published'].indexOf(data.status) !== -1 ? data.status : 'Published';
+        var jobScope = String(data.jobScope || 'Central').trim();
+        if (['Central', 'State'].indexOf(jobScope) === -1) jobScope = 'Central';
+        var jobState = String(data.state || (jobScope === 'Central' ? 'All India' : '')).trim();
         var jobRec = upsertRow_('JobNotifications', 'id', {
           id: jobId,
           slug: jobSlug,
           organizationName: orgName,
           recruitmentName: recName,
           postName: String(data.postName || recName).trim(),
+          jobScope: jobScope,
+          state: jobState,
           totalVacancies: String(data.totalVacancies || '').trim(),
           qualification: String(data.qualification || '').trim(),
           applicationStartDate: String(data.applicationStartDate || '').trim(),

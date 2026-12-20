@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Latest Government Jobs | Digital Suchna</title>
-  <meta name="description" content="Latest Indian government job notifications, Rajasthan jobs, and central government recruitments with eligibility, fees, dates, and official links.">
+  <title>Latest Central &amp; State Government Jobs | Digital Suchna</title>
+  <meta name="description" content="Search Central Government and State-wise jobs across all 28 Indian States and 8 Union Territories with live counts, qualification, deadlines, and official links.">
   <link rel="canonical" href="https://digitalsuchna.com/jobs/">
   <link rel="icon" type="image/webp" href="../assets/logo/logo.webp">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -17,32 +17,58 @@
   <main>
     <section class="page-hero">
       <div class="container">
-        <h1><i class="fa-solid fa-briefcase"></i> Latest Government Jobs</h1>
-        <p>Organized recruitment notifications with total vacancies, qualification, application deadlines, and official portal links.</p>
+        <h1 id="jobs-page-heading"><i class="fa-solid fa-briefcase"></i> Central &amp; State Government Jobs</h1>
+        <p>Filter live notifications by Central Govt or any of India's 28 States &amp; 8 Union Territories.</p>
       </div>
     </section>
+
     <div class="container">
-      <nav class="breadcrumb"><a href="../">Home</a><span class="sep">/</span><span>Latest Jobs</span></nav>
+      <nav class="breadcrumb"><a href="../">Home</a><span class="sep">/</span><span>Jobs Directory</span></nav>
+
+      <!-- Quick Scope + State Chip Strip -->
+      <div class="state-chip-strip" id="jobs-chip-strip"></div>
+
+      <!-- Search & Filter Controls -->
       <div class="filter-bar">
-        <input id="ds-filter-input" type="search" class="form-control" style="flex:1;min-width:200px;" placeholder="Filter by organization, post, or qualification...">
-        <select id="ds-filter-select" class="form-control" style="width:auto;min-width:190px;">
-          <option value="all">All Categories</option>
-          <option value="rajasthan">Rajasthan Jobs</option>
-          <option value="central">Central Govt. Jobs</option>
-          <option value="latest">Latest Jobs</option>
+        <input id="ds-filter-input" type="search" class="form-control" style="flex:1.5;min-width:210px;" placeholder="Search post, department, or qualification...">
+        <select id="ds-scope-select" class="form-control" style="width:auto;min-width:170px;">
+          <option value="all">All India (Central + State)</option>
+          <option value="Central">Central Govt Only</option>
+          <option value="State">State Govt Only</option>
+        </select>
+        <select id="ds-state-select" class="form-control" style="width:auto;min-width:190px;">
+          <option value="all">All States &amp; UTs</option>
         </select>
       </div>
-      <div class="panel">
-        <div class="table-responsive">
-          <table class="ds-table">
-            <thead><tr><th>Organization Name</th><th>Post Name</th><th>Total Vacancies</th><th>Qualification</th><th>Last Date</th><th>Details</th></tr></thead>
-            <tbody id="ds-listing-body"><tr><td colspan="6" class="text-center text-muted" style="padding:24px;">Loading jobs...</td></tr></tbody>
-          </table>
+
+      <!-- Clean Responsive Job Rows (Table on Desktop, Stacked Cards on Mobile) -->
+      <div class="job-list-card">
+        <div class="job-list-toolbar">
+          <strong style="color:var(--ds-navy);font-size:14.5px;" id="jobs-count-label">Loading jobs...</strong>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-clear-job-filters">Clear Filters</button>
+        </div>
+        <div class="job-row job-row-head" aria-hidden="true">
+          <span>Organization &amp; Post</span>
+          <span>Vacancies</span>
+          <span>Qualification</span>
+          <span>Last Date</span>
+          <span>Action</span>
+        </div>
+        <div id="ds-listing-body">
+          <div style="padding:22px;"><div class="skeleton-line"></div><div class="skeleton-line"></div></div>
         </div>
       </div>
     </div>
   </main>
   <div id="ds-footer"></div>
-  <script src="../assets/js/config.js"></script><script src="../assets/js/sanitize.js"></script><script src="../assets/js/demo-data.js"></script><script src="../assets/js/api.js"></script><script src="../assets/js/seo.js"></script><script src="../assets/js/layout.js"></script><script src="../assets/js/category.js"></script>
+
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/india-states.js"></script>
+  <script src="../assets/js/sanitize.js"></script>
+  <script src="../assets/js/demo-data.js"></script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/seo.js"></script>
+  <script src="../assets/js/layout.js"></script>
+  <script src="../assets/js/category.js"></script>
 </body>
 </html>

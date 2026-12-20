@@ -24,6 +24,7 @@ var DS_SHEETS = {
   ],
   JobNotifications: [
     'id', 'slug', 'organizationName', 'recruitmentName', 'postName',
+    'jobScope', 'state',
     'totalVacancies', 'qualification', 'applicationStartDate',
     'applicationLastDate', 'applicationFee', 'ageLimit', 'selectionProcess',
     'salary', 'importantDates', 'vacancyDetails', 'howToApply',

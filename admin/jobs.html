@@ -34,8 +34,17 @@
                 <div class="form-group"><label class="form-label" for="job-qualification">Educational Qualification</label><input id="job-qualification" class="form-control" placeholder="e.g. 12th Pass / Graduate"></div>
               </div>
               <div class="form-grid-3">
-                <div class="form-group"><label class="form-label" for="job-applicationStartDate">Application Start Date</label><input id="job-applicationStartDate" type="date" class="form-control"></div>
-                <div class="form-group"><label class="form-label" for="job-applicationLastDate">Application Last Date</label><input id="job-applicationLastDate" type="date" class="form-control"></div>
+                <div class="form-group"><label class="form-label" for="job-jobScope">Job Scope (Central / State) *</label>
+                  <select id="job-jobScope" class="form-control">
+                    <option value="Central">Central Government (All India)</option>
+                    <option value="State">State Government</option>
+                  </select>
+                </div>
+                <div class="form-group"><label class="form-label" for="job-state">State / Union Territory</label>
+                  <select id="job-state" class="form-control">
+                    <option value="All India">All India</option>
+                  </select>
+                </div>
                 <div class="form-group"><label class="form-label" for="job-categorySlug">Category</label>
                   <select id="job-categorySlug" class="form-control">
                     <option value="latest-jobs">Latest Jobs</option>
@@ -44,6 +53,10 @@
                     <option value="government-jobs">Government Jobs</option>
                   </select>
                 </div>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-group"><label class="form-label" for="job-applicationStartDate">Application Start Date</label><input id="job-applicationStartDate" type="date" class="form-control"></div>
+                <div class="form-group"><label class="form-label" for="job-applicationLastDate">Application Last Date</label><input id="job-applicationLastDate" type="date" class="form-control"></div>
               </div>
               <div class="form-grid-2">
                 <div class="form-group"><label class="form-label" for="job-salary">Salary / Pay Scale</label><input id="job-salary" class="form-control" placeholder="As per Pay Matrix Level"></div>
@@ -96,7 +109,7 @@
       </main>
     </div>
   </div>
-  <script src="../assets/js/config.js"></script><script src="../assets/js/sanitize.js"></script>
+  <script src="../assets/js/config.js"></script><script src="../assets/js/india-states.js"></script><script src="../assets/js/sanitize.js"></script>
   <script src="assets/js/admin-api.js"></script><script src="assets/js/admin-auth.js"></script><script src="assets/js/admin-ui.js"></script><script src="assets/js/jobs.js"></script>
 </body>
 </html>

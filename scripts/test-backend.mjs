@@ -232,13 +232,15 @@ function runTests() {
     assert.equal(env.get({ action: 'getCategories' }).data.categories.length, 12);
   });
 
-  check('job notification CRUD & formula injection neutralization', () => {
+  check('job notification CRUD, scope/state filtering & formula injection neutralization', () => {
     const j = env.post({
       action: 'saveJob', token,
       data: {
         organizationName: 'Test Board',
         recruitmentName: 'Test Recruitment 2026',
         postName: '=SUM(A1:A5)',
+        jobScope: 'State',
+        state: 'Rajasthan',
         totalVacancies: '100',
         qualification: 'Graduate',
         applicationLastDate: '2026-12-31',
@@ -251,6 +253,9 @@ function runTests() {
     assert.ok(rawRow.includes("'=SUM(A1:A5)"), 'Formula injection must be neutralized with leading quote');
     const fetched = env.get({ action: 'getJob', slug: j.data.job.slug });
     assert.equal(fetched.data.job.organizationName, 'Test Board');
+    assert.equal(fetched.data.job.state, 'Rajasthan');
+    assert.equal(env.get({ action: 'getJobs', scope: 'State', state: 'Rajasthan' }).data.jobs.length, 1);
+    assert.equal(env.get({ action: 'getJobs', scope: 'Central' }).data.jobs.length, 0);
   });
 
   check('simple update modules (Results, AdmitCards, AnswerKeys, Admissions, Announcements)', () => {

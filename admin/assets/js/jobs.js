@@ -7,6 +7,7 @@
 
   var FIELDS = [
     'id', 'slug', 'organizationName', 'recruitmentName', 'postName',
+    'jobScope', 'state',
     'totalVacancies', 'qualification', 'applicationStartDate',
     'applicationLastDate', 'applicationFee', 'ageLimit', 'selectionProcess',
     'salary', 'importantDates', 'vacancyDetails', 'howToApply',
@@ -50,6 +51,22 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     window.DSAdminUI.mountShell('jobs', 'Government Job Notifications');
+
+    // Populate Indian States & UTs dropdown
+    var stateSel = document.getElementById('job-state');
+    if (stateSel && window.DSStates) {
+      stateSel.innerHTML = '<option value="All India">All India (Central)</option>' +
+        window.DSStates.STATES.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).map(function (s) {
+          return '<option value="' + esc(s.name) + '">' + esc(s.name) + ' (' + esc(s.type) + ')</option>';
+        }).join('');
+    }
+    var scopeSel = document.getElementById('job-jobScope');
+    if (scopeSel && stateSel) {
+      scopeSel.addEventListener('change', function () {
+        if (this.value === 'Central') stateSel.value = 'All India';
+        else if (stateSel.value === 'All India') stateSel.value = 'Rajasthan';
+      });
+    }
 
     document.getElementById('job-recruitmentName').addEventListener('input', function () {
       if (!document.getElementById('job-id').value) {

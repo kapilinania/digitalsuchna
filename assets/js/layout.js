@@ -1,5 +1,5 @@
 /**
- * Digital Suchna - Shared Layout Renderer (Header, Nav, Ticker, Footer)
+ * Digital Suchna - Clean Shared Header, Nav, Ticker & Footer Renderer
  */
 (function (window) {
   'use strict';
@@ -9,20 +9,22 @@
   var cfg = window.DS_CONFIG;
 
   var DEFAULT_NAV = [
-    { label: 'Home', href: '', icon: 'fa-house', key: 'home' },
-    { label: 'Latest Jobs', href: 'jobs/', icon: 'fa-briefcase', key: 'jobs' },
-    { label: 'Results', href: 'results/', icon: 'fa-square-poll-vertical', key: 'results' },
-    { label: 'Admit Cards', href: 'admit-cards/', icon: 'fa-id-card', key: 'admit-cards' },
-    { label: 'Answer Keys', href: 'answer-keys/', icon: 'fa-key', key: 'answer-keys' },
-    { label: 'Admissions', href: 'admissions/', icon: 'fa-graduation-cap', key: 'admissions' },
-    { label: 'Syllabus', href: 'syllabus/', icon: 'fa-book-open', key: 'syllabus' },
-    { label: 'Government Schemes', href: 'schemes/', icon: 'fa-hand-holding-heart', key: 'schemes' },
-    { label: 'Contact Us', href: 'contact.html', icon: 'fa-envelope', key: 'contact' }
+    { label: 'Home', href: '', key: 'home' },
+    { label: 'Jobs', href: 'jobs/', key: 'jobs' },
+    { label: 'State Jobs', href: 'jobs/?scope=State', key: 'state-jobs' },
+    { label: 'Results', href: 'results/', key: 'results' },
+    { label: 'Admit Cards', href: 'admit-cards/', key: 'admit-cards' },
+    { label: 'Answer Keys', href: 'answer-keys/', key: 'answer-keys' },
+    { label: 'Admissions', href: 'admissions/', key: 'admissions' },
+    { label: 'Schemes', href: 'schemes/', key: 'schemes' }
   ];
 
   function getActiveKey() {
     var path = (window.location.pathname || '').toLowerCase();
-    if (path.indexOf('/jobs/') !== -1) return 'jobs';
+    var qs = (window.location.search || '').toLowerCase();
+    if (path.indexOf('/jobs/') !== -1) {
+      return qs.indexOf('scope=state') !== -1 || qs.indexOf('state=') !== -1 ? 'state-jobs' : 'jobs';
+    }
     if (path.indexOf('/results/') !== -1) return 'results';
     if (path.indexOf('/admit-cards/') !== -1) return 'admit-cards';
     if (path.indexOf('/answer-keys/') !== -1) return 'answer-keys';
@@ -30,7 +32,6 @@
     if (path.indexOf('/syllabus/') !== -1) return 'syllabus';
     if (path.indexOf('/schemes/') !== -1) return 'schemes';
     if (path.indexOf('/news/') !== -1) return 'news';
-    if (path.indexOf('contact.html') !== -1) return 'contact';
     if (path.endsWith('/') || path.endsWith('/index.html')) {
       if (path.indexOf('/article-template/') === -1) return 'home';
     }
@@ -42,102 +43,77 @@
     if (!container) return;
 
     var siteName = (settings && settings.siteName) || cfg.SITE_NAME;
-    var tagline = (settings && settings.siteTagline) || cfg.SITE_TAGLINE;
-    var phone = (settings && settings.contactPhone) || cfg.CONTACT_PHONE;
+    var tagline = (settings && settings.siteTagline) || 'Central & State Jobs Portal';
     var logo = (settings && settings.logoUrl) ? safeUrl(cfg.url(settings.logoUrl)) : cfg.url(cfg.LOGO_PATH);
     var activeKey = getActiveKey();
 
     var annItems = (announcements || []).filter(function (a) { return a.status !== 'Draft'; });
-    if (!annItems.length && settings && settings.homepageAnnouncement) {
-      annItems = [{ title: settings.homepageAnnouncement, linkUrl: '' }];
+    var tickerBarHtml = '';
+    if (annItems.length) {
+      var tickerHtml = annItems.concat(annItems).map(function (a) {
+        var href = a.linkUrl ? safeUrl(cfg.url(a.linkUrl)) : '#';
+        return '<a class="announcement-item" href="' + href + '"><span class="announcement-dot"></span>' + esc(a.title) + '</a>';
+      }).join('');
+      tickerBarHtml =
+        '<div class="announcement-bar" role="region" aria-label="Latest Updates">' +
+          '<div class="container announcement-inner">' +
+            '<span class="announcement-badge"><i class="fa-solid fa-bolt"></i> Live</span>' +
+            '<div class="announcement-viewport"><div class="announcement-track">' + tickerHtml + '</div></div>' +
+          '</div>' +
+        '</div>';
     }
-    if (!annItems.length) {
-      annItems = [{ title: 'Welcome to Digital Suchna — Verify all notices on official government portals.', linkUrl: 'disclaimer.html' }];
-    }
-    var tickerHtml = annItems.concat(annItems).map(function (a) {
-      var href = a.linkUrl ? safeUrl(cfg.url(a.linkUrl)) : '#';
-      return '<a class="announcement-item" href="' + href + '"><span class="announcement-dot"></span>' + esc(a.title) + '</a>';
-    }).join('');
 
     var demoHtml = isDemo
-      ? '<div class="demo-banner"><div class="container"><span><i class="fa-solid fa-circle-info"></i> <strong>Preview Mode:</strong> Showing clearly labeled sample templates. Connect your Google Apps Script URL in <code>assets/js/config.js</code> to load live Google Sheets data.</span><a href="' + cfg.url('admin/') + '">Open Admin Panel &rarr;</a></div></div>'
+      ? '<div class="demo-banner"><div class="container"><span><i class="fa-solid fa-circle-info"></i> <strong>Preview Mode:</strong> Showing sample templates only. Connect your Google Sheet URL in <code>assets/js/config.js</code> for live data.</span><a href="' + cfg.url('admin/') + '">Open Admin &rarr;</a></div></div>'
       : '';
 
-    // Merge default nav + any custom categories marked showInNav from Google Sheets
     var navItems = DEFAULT_NAV.slice();
     var existingLabels = {};
     navItems.forEach(function (n) { existingLabels[n.label.toLowerCase()] = true; });
+    var skipDuplicates = { 'latest jobs': true, 'government schemes': true, 'syllabus': true };
     (categories || []).forEach(function (cat) {
       if (!cat.showInNav || String(cat.showInNav).toLowerCase() === 'false') return;
       var labelLower = String(cat.name || '').toLowerCase();
-      if (existingLabels[labelLower]) return;
+      if (existingLabels[labelLower] || skipDuplicates[labelLower]) return;
+      if (navItems.length >= 9) return; // keep header clean & uncluttered
       var target = cat.pageUrl ? cfg.url(cat.pageUrl) : cfg.url('news/?category=' + encodeURIComponent(cat.slug));
-      navItems.splice(navItems.length - 1, 0, {
-        label: cat.name,
-        href: target,
-        icon: cat.icon || 'fa-folder',
-        key: cat.slug,
-        absolute: true
-      });
+      navItems.push({ label: cat.name, href: target, key: cat.slug, absolute: true });
     });
 
     var navHtml = navItems.map(function (n) {
       var href = n.absolute ? safeUrl(n.href) : cfg.url(n.href);
       var activeClass = n.key === activeKey ? 'active' : '';
-      return '<li><a class="' + activeClass + '" href="' + href + '"><i class="fa-solid ' + esc(n.icon) + '"></i><span>' + esc(n.label) + '</span></a></li>';
+      return '<li><a class="' + activeClass + '" href="' + href + '">' + esc(n.label) + '</a></li>';
     }).join('');
 
-    var todayStr = new Date().toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
     var brandParts = siteName.split(' ');
     var brandDisplay = brandParts.length > 1
       ? esc(brandParts[0]) + ' <span>' + esc(brandParts.slice(1).join(' ')) + '</span>'
       : esc(siteName);
 
-    var searchAction = cfg.url('search.html');
-
     container.innerHTML =
       demoHtml +
-      '<div class="announcement-bar" role="region" aria-label="Breaking Updates">' +
-        '<div class="container announcement-inner">' +
-          '<span class="announcement-badge"><i class="fa-solid fa-bolt"></i> Updates</span>' +
-          '<div class="announcement-viewport"><div class="announcement-track">' + tickerHtml + '</div></div>' +
-          '<span class="announcement-date"><i class="fa-regular fa-calendar"></i> ' + esc(todayStr) + '</span>' +
-        '</div>' +
-      '</div>' +
+      tickerBarHtml +
       '<header class="site-header">' +
-        '<div class="header-main">' +
-          '<div class="container header-main-inner">' +
-            '<a class="brand" href="' + cfg.url('') + '">' +
-              '<span class="brand-logo-wrap"><img src="' + logo + '" alt="' + esc(siteName) + ' Logo" width="50" height="50"></span>' +
-              '<span class="brand-text">' +
-                '<span class="brand-name">' + brandDisplay + '</span>' +
-                '<span class="brand-tagline">' + esc(tagline) + '</span>' +
-              '</span>' +
-            '</a>' +
-            '<form class="header-search" action="' + searchAction + '" method="get" role="search">' +
-              '<label class="sr-only" for="ds-search-desktop">Search jobs, results, admit cards</label>' +
-              '<input id="ds-search-desktop" name="q" type="search" placeholder="Search Jobs, Results, Admit Cards, Schemes..." required>' +
-              '<button type="submit"><i class="fa-solid fa-magnifying-glass"></i> Search</button>' +
-            '</form>' +
-            '<div class="header-actions">' +
-              '<a class="header-contact-pill" href="tel:+91' + esc(phone) + '"><i class="fa-solid fa-phone"></i> ' + esc(phone) + '</a>' +
-              '<a class="header-admin-btn" href="' + cfg.url('admin/') + '" title="Admin Dashboard"><i class="fa-solid fa-lock"></i><span>Admin</span></a>' +
-              '<button class="mobile-menu-toggle" type="button" id="ds-mobile-toggle" aria-label="Toggle Menu" aria-expanded="false">' +
-                '<i class="fa-solid fa-bars"></i>' +
-              '</button>' +
-            '</div>' +
+        '<div class="container header-inner">' +
+          '<a class="brand" href="' + cfg.url('') + '">' +
+            '<span class="brand-logo-wrap"><img src="' + logo + '" alt="' + esc(siteName) + '" width="44" height="44"></span>' +
+            '<span>' +
+              '<span class="brand-name">' + brandDisplay + '</span>' +
+              '<span class="brand-tagline">' + esc(tagline.length > 40 ? 'Central & State Jobs Portal' : tagline) + '</span>' +
+            '</span>' +
+          '</a>' +
+          '<nav class="main-nav" id="ds-main-nav" aria-label="Primary Navigation">' +
+            '<ul class="nav-list">' + navHtml + '</ul>' +
+          '</nav>' +
+          '<div class="header-actions">' +
+            '<a class="header-icon-btn" href="' + cfg.url('search.html') + '" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></a>' +
+            '<a class="header-admin-btn" href="' + cfg.url('admin/') + '" title="Admin Panel"><i class="fa-solid fa-lock"></i><span>Admin</span></a>' +
+            '<button class="mobile-menu-toggle" type="button" id="ds-mobile-toggle" aria-label="Toggle Menu" aria-expanded="false">' +
+              '<i class="fa-solid fa-bars"></i>' +
+            '</button>' +
           '</div>' +
         '</div>' +
-        '<div class="mobile-search-wrap">' +
-          '<form class="header-search" action="' + searchAction + '" method="get" role="search">' +
-            '<label class="sr-only" for="ds-search-mobile">Search Digital Suchna</label>' +
-            '<input id="ds-search-mobile" name="q" type="search" placeholder="Search jobs, results, admit cards..." required>' +
-            '<button type="submit" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>' +
-          '</form>' +
-        '</div>' +
-        '<nav class="main-nav" id="ds-main-nav" aria-label="Primary Navigation">' +
-          '<div class="container"><ul class="nav-list">' + navHtml + '</ul></div>' +
-        '</nav>' +
       '</header>';
 
     var toggle = document.getElementById('ds-mobile-toggle');
@@ -185,33 +161,33 @@
           '<div class="footer-grid">' +
             '<div class="footer-col">' +
               '<div class="footer-brand">' +
-                '<img src="' + logo + '" alt="' + esc(siteName) + '" width="44" height="44" loading="lazy">' +
+                '<img src="' + logo + '" alt="' + esc(siteName) + '" width="42" height="42" loading="lazy">' +
                 '<div><strong>' + esc(siteName) + '</strong><small>digitalsuchna.com</small></div>' +
               '</div>' +
               '<p style="font-size:13.3px;line-height:1.55;">' + esc(aboutText) + '</p>' +
               '<div class="social-row">' + socialHtml + '</div>' +
             '</div>' +
             '<div class="footer-col">' +
-              '<h3>Quick Links</h3>' +
+              '<h3>Explore Jobs</h3>' +
               '<ul class="footer-links">' +
-                '<li><a href="' + cfg.url('jobs/') + '"><i class="fa-solid fa-angle-right"></i> Latest Jobs</a></li>' +
-                '<li><a href="' + cfg.url('results/') + '"><i class="fa-solid fa-angle-right"></i> Results</a></li>' +
-                '<li><a href="' + cfg.url('admit-cards/') + '"><i class="fa-solid fa-angle-right"></i> Admit Cards</a></li>' +
-                '<li><a href="' + cfg.url('answer-keys/') + '"><i class="fa-solid fa-angle-right"></i> Answer Keys</a></li>' +
-                '<li><a href="' + cfg.url('admissions/') + '"><i class="fa-solid fa-angle-right"></i> Admissions</a></li>' +
-                '<li><a href="' + cfg.url('syllabus/') + '"><i class="fa-solid fa-angle-right"></i> Syllabus</a></li>' +
-                '<li><a href="' + cfg.url('schemes/') + '"><i class="fa-solid fa-angle-right"></i> Government Schemes</a></li>' +
+                '<li><a href="' + cfg.url('jobs/') + '">All Latest Jobs</a></li>' +
+                '<li><a href="' + cfg.url('jobs/?scope=Central') + '">Central Govt Jobs</a></li>' +
+                '<li><a href="' + cfg.url('jobs/?scope=State') + '">State-wise Jobs</a></li>' +
+                '<li><a href="' + cfg.url('results/') + '">Results</a></li>' +
+                '<li><a href="' + cfg.url('admit-cards/') + '">Admit Cards</a></li>' +
+                '<li><a href="' + cfg.url('answer-keys/') + '">Answer Keys</a></li>' +
               '</ul>' +
             '</div>' +
             '<div class="footer-col">' +
               '<h3>Information</h3>' +
               '<ul class="footer-links">' +
-                '<li><a href="' + cfg.url('about.html') + '"><i class="fa-solid fa-angle-right"></i> About Digital Suchna</a></li>' +
-                '<li><a href="' + cfg.url('contact.html') + '"><i class="fa-solid fa-angle-right"></i> Contact Us</a></li>' +
-                '<li><a href="' + cfg.url('privacy-policy.html') + '"><i class="fa-solid fa-angle-right"></i> Privacy Policy</a></li>' +
-                '<li><a href="' + cfg.url('disclaimer.html') + '"><i class="fa-solid fa-angle-right"></i> Disclaimer</a></li>' +
-                '<li><a href="' + cfg.url('terms.html') + '"><i class="fa-solid fa-angle-right"></i> Terms &amp; Conditions</a></li>' +
-                '<li><a href="' + cfg.url('sitemap.xml') + '"><i class="fa-solid fa-angle-right"></i> XML Sitemap</a></li>' +
+                '<li><a href="' + cfg.url('admissions/') + '">Admissions</a></li>' +
+                '<li><a href="' + cfg.url('syllabus/') + '">Syllabus</a></li>' +
+                '<li><a href="' + cfg.url('schemes/') + '">Government Schemes</a></li>' +
+                '<li><a href="' + cfg.url('about.html') + '">About Us</a></li>' +
+                '<li><a href="' + cfg.url('privacy-policy.html') + '">Privacy Policy</a></li>' +
+                '<li><a href="' + cfg.url('disclaimer.html') + '">Disclaimer</a></li>' +
+                '<li><a href="' + cfg.url('terms.html') + '">Terms &amp; Conditions</a></li>' +
               '</ul>' +
             '</div>' +
             '<div class="footer-col">' +
@@ -219,20 +195,19 @@
               '<ul class="footer-links">' +
                 '<li><a href="tel:+91' + esc(phone) + '"><i class="fa-solid fa-phone"></i> +91 ' + esc(phone) + '</a></li>' +
                 '<li><a href="mailto:' + esc(email) + '"><i class="fa-solid fa-envelope"></i> ' + esc(email) + '</a></li>' +
-                '<li><a href="' + cfg.url('news/') + '"><i class="fa-solid fa-newspaper"></i> Education News</a></li>' +
+                '<li><a href="' + cfg.url('contact.html') + '"><i class="fa-solid fa-message"></i> Contact Form</a></li>' +
                 '<li><a href="' + cfg.url('admin/') + '"><i class="fa-solid fa-shield-halved"></i> Admin Dashboard</a></li>' +
               '</ul>' +
             '</div>' +
           '</div>' +
           '<div class="footer-disclaimer">' +
-            '<strong>Disclaimer:</strong> Digital Suchna is NOT a government website and is not affiliated with any central or state government department. ' +
-            'We share information compiled from official sources for student convenience. Always verify dates, fees, and eligibility on the official website before applying.' +
+            '<strong>Disclaimer:</strong> Digital Suchna is NOT a government website. Always verify dates, fees, and eligibility on the official department portal before applying.' +
           '</div>' +
         '</div>' +
         '<div class="footer-bottom">' +
           '<div class="container footer-bottom-inner">' +
-            '<span>&copy; ' + year + ' <strong>' + esc(siteName) + '</strong> (digitalsuchna.com). All rights reserved.</span>' +
-            '<span>Built for fast, accessible public information &bull; <a href="' + cfg.url('disclaimer.html') + '">Official Source Policy</a></span>' +
+            '<span>&copy; ' + year + ' <strong>' + esc(siteName) + '</strong>. All rights reserved.</span>' +
+            '<span><a href="' + cfg.url('sitemap.xml') + '">XML Sitemap</a> &bull; <a href="' + cfg.url('disclaimer.html') + '">Official Source Policy</a></span>' +
           '</div>' +
         '</div>' +
       '</footer>';
@@ -241,26 +216,16 @@
   function applyAdSlots(settings) {
     var enabled = settings && String(settings.adsEnabled).toLowerCase() === 'true';
     document.querySelectorAll('.ad-slot').forEach(function (slot) {
-      if (!enabled) {
-        slot.hidden = true;
-        return;
-      }
+      if (!enabled) { slot.hidden = true; return; }
       var codeKey = slot.getAttribute('data-ad-key');
       var adCode = codeKey && settings[codeKey];
-      if (adCode) {
-        slot.hidden = false;
-        slot.innerHTML = adCode;
-      } else {
-        slot.hidden = true;
-      }
+      if (adCode) { slot.hidden = false; slot.innerHTML = adCode; } else { slot.hidden = true; }
     });
   }
 
   function initLayout() {
-    // Immediate static chrome so there's zero blank header flash
     renderHeader(null, [], [], false);
     renderFooter(null);
-
     return window.DSApi.fetchBootstrap()
       .then(function (data) {
         renderHeader(data.settings, data.announcements, data.categories, data.isDemo);
