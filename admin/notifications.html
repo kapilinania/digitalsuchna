@@ -24,6 +24,8 @@
           <button type="button" class="tab-btn" data-sheet="AnswerKeys">Answer Keys</button>
           <button type="button" class="tab-btn" data-sheet="Admissions">Admissions</button>
           <button type="button" class="tab-btn" data-sheet="Announcements">Announcements Ticker</button>
+          <button type="button" class="tab-btn" data-sheet="Videos"><i class="fa-brands fa-youtube"></i> YouTube Videos</button>
+          <button type="button" class="tab-btn" data-sheet="Advertisements"><i class="fa-solid fa-bullhorn"></i> Advertisements</button>
           <button type="button" class="tab-btn" data-sheet="ContactMessages">Contact Messages</button>
         </div>
 
@@ -51,6 +53,45 @@
                 <div class="form-grid-2">
                   <div class="form-group"><label class="form-label" for="item-linkUrl">Link URL (Optional)</label><input id="item-linkUrl" class="form-control" placeholder="jobs/ or https://..."></div>
                   <div class="form-group"><label class="form-label" for="item-priority">Priority</label><select id="item-priority" class="form-control"><option value="Normal">Normal</option><option value="High">High</option></select></div>
+                </div>
+              </div>
+              <div id="video-fields-group" hidden>
+                <div class="form-grid-2">
+                  <div class="form-group"><label class="form-label" for="item-youtubeUrl">YouTube Video URL *</label><input id="item-youtubeUrl" type="url" class="form-control" placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..."></div>
+                  <div class="form-group"><label class="form-label" for="item-videoCategory">Category</label>
+                    <select id="item-videoCategory" class="form-control">
+                      <option value="Job Update">Job Update</option>
+                      <option value="Yojana Guide">Yojana Guide</option>
+                      <option value="Admission">Admission</option>
+                      <option value="Exam Prep">Exam Prep</option>
+                      <option value="How to Apply">How to Apply</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group"><label class="form-label" for="item-videoDesc">Short Description (Optional)</label><input id="item-videoDesc" class="form-control" placeholder="Brief summary shown under the video card"></div>
+              </div>
+              <div id="ad-fields-group" hidden>
+                <div class="form-grid-2">
+                  <div class="form-group"><label class="form-label" for="item-adLinkUrl">Destination Link URL *</label><input id="item-adLinkUrl" type="url" class="form-control" placeholder="https://example.com or WhatsApp/Telegram link"></div>
+                  <div class="form-group"><label class="form-label" for="item-adPlacement">Ad Placement</label>
+                    <select id="item-adPlacement" class="form-control">
+                      <option value="Home Top Banner">Home Top Banner</option>
+                      <option value="Home Middle Banner">Home Middle Banner</option>
+                      <option value="Sidebar / Article">Sidebar / Article</option>
+                      <option value="Footer Banner">Footer Banner</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-grid-2" style="align-items:end;">
+                  <div class="form-group"><label class="form-label" for="item-adImageUrl">Banner Image URL (Optional)</label><input id="item-adImageUrl" type="url" class="form-control" placeholder="https://... (Leave blank for clean text promo card)"></div>
+                  <div class="form-group" style="display:flex;gap:8px;align-items:center;">
+                    <input id="item-ad-file" type="file" accept="image/*" class="form-control">
+                    <button type="button" class="btn btn-outline btn-sm" id="btn-upload-ad-img"><i class="fa-solid fa-cloud-arrow-up"></i> Upload</button>
+                  </div>
+                </div>
+                <div class="form-grid-2">
+                  <div class="form-group"><label class="form-label" for="item-adButtonText">Button Text</label><input id="item-adButtonText" class="form-control" value="Learn More" placeholder="e.g. Visit Now / Join Channel"></div>
+                  <div class="form-group"><label class="form-label" for="item-adDesc">Short Description (Optional)</label><input id="item-adDesc" class="form-control" placeholder="Shown on text-based promo cards"></div>
                 </div>
               </div>
               <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Entry</button>

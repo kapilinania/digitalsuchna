@@ -69,7 +69,8 @@
   .job-cell-label { display: block; margin-bottom: 3px; }
 
   .states-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  .portal-columns-3, .news-grid { grid-template-columns: 1fr; }
+  .portal-columns-3, .news-grid, .videos-grid { grid-template-columns: 1fr; }
+  .promo-ad-card { flex-direction: column; align-items: flex-start; }
   .form-row-2 { grid-template-columns: 1fr; }
   .state-search-box { width: 100%; }
   .directory-card { padding: 16px; }

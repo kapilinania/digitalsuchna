@@ -140,9 +140,9 @@ function runTests() {
 
   const env = createMockGasEnv();
 
-  check('initializeDatabase creates all 13 worksheets, 12 categories, and default settings', () => {
+  check('initializeDatabase creates all 15 worksheets, 12 categories, and default settings', () => {
     env.sandbox.initializeDatabase();
-    assert.equal(env.sheets.size, 13);
+    assert.equal(env.sheets.size, 15);
     assert.equal(env.get({ action: 'getCategories' }).data.categories.length, 12);
     assert.equal(env.get({ action: 'getSettings' }).data.settings.siteName, 'Digital Suchna');
   });
@@ -258,13 +258,21 @@ function runTests() {
     assert.equal(env.get({ action: 'getJobs', scope: 'Central' }).data.jobs.length, 0);
   });
 
-  check('simple update modules (Results, AdmitCards, AnswerKeys, Admissions, Announcements)', () => {
+  check('simple update modules (Results, AdmitCards, AnswerKeys, Admissions, Announcements, Videos, Advertisements)', () => {
     for (const sheet of ['Results', 'AdmitCards', 'AnswerKeys', 'Admissions', 'Announcements']) {
       const saved = env.post({ action: 'saveSimpleItem', token, data: { sheet, title: `Test ${sheet}`, status: 'Published' } });
       assert.equal(saved.ok, true);
       const list = env.post({ action: 'listSimpleItems', token, data: { sheet } });
       assert.equal(list.data.items.length, 1);
     }
+    const vid = env.post({ action: 'saveSimpleItem', token, data: { sheet: 'Videos', title: 'RRB Guide Video', youtubeUrl: 'https://youtu.be/dQw4w9WgXcQ', category: 'Job Update', status: 'Published' } });
+    assert.equal(vid.ok, true);
+    assert.equal(env.get({ action: 'getVideos' }).data.videos.length, 1);
+    const ad = env.post({ action: 'saveSimpleItem', token, data: { sheet: 'Advertisements', title: 'Promo Banner', linkUrl: 'https://digitalsuchna.com', placement: 'Home Top Banner', buttonText: 'Open', status: 'Published' } });
+    assert.equal(ad.ok, true);
+    assert.equal(env.get({ action: 'getAdvertisements' }).data.advertisements.length, 1);
+    assert.equal(env.get({ action: 'getBootstrap' }).data.videos.length, 1);
+    assert.equal(env.get({ action: 'getBootstrap' }).data.advertisements.length, 1);
   });
 
   check('public contact submission & admin inbox management', () => {

@@ -1,7 +1,6 @@
 /**
- * Digital Suchna - Clean Homepage Controller
- * Powers: Unified Central/State Search, All-India 36 State/UT Live Count Grid,
- * Filterable Job Rows (Desktop Table / Mobile Card Stack), and Portal Feeds.
+ * Digital Suchna - Focused Homepage Controller
+ * Rajasthan + Central Jobs, Yojanas, Admissions, YouTube Videos, and Promo Ads.
  */
 (function () {
   'use strict';
@@ -13,24 +12,27 @@
   var statesApi = window.DSStates;
 
   var allJobs = [];
-  var counts = { total: 0, central: 0, stateTotal: 0, activeStates: 0, byState: {} };
-  var stateTab = 'popular';
   var jobTab = 'all';
 
   function sampleBadge(it) {
     return it && it.isSample ? ' <span class="badge badge-demo">Sample</span>' : '';
   }
 
-  function populateHeroStatesDropdown() {
-    var grp = document.getElementById('hero-states-optgroup');
-    if (!grp || !statesApi) return;
-    var sorted = statesApi.STATES.slice().sort(function (a, b) {
-      return a.name.localeCompare(b.name);
-    });
-    grp.innerHTML = sorted.map(function (s) {
-      var c = counts.byState[s.name] || 0;
-      return '<option value="state:' + esc(s.slug) + '">' + esc(s.name) + ' (' + c + ')</option>';
-    }).join('');
+  function extractYouTubeId(url) {
+    var s = String(url || '').trim();
+    if (!s) return '';
+    var m = s.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : '';
+  }
+
+  function isRajasthanJob(j) {
+    var st = String(j.state || '').toLowerCase();
+    var cat = String(j.categorySlug || '').toLowerCase();
+    return st.indexOf('rajasthan') !== -1 || cat.indexOf('rajasthan') !== -1;
+  }
+
+  function isCentralJob(j) {
+    return statesApi ? statesApi.inferJobScope(j) === 'Central' : String(j.jobScope || '').toLowerCase() === 'central';
   }
 
   function bindHeroSearch() {
@@ -39,70 +41,16 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var q = (document.getElementById('hero-q').value || '').trim();
-      var loc = (document.getElementById('hero-location').value || 'all');
+      var sc = (document.getElementById('hero-location').value || 'all');
+      if (sc === 'site') {
+        window.location.href = cfg.url('search.html' + (q ? '?q=' + encodeURIComponent(q) : ''));
+        return;
+      }
       var params = [];
       if (q) params.push('q=' + encodeURIComponent(q));
-      if (loc === 'central') {
-        params.push('scope=Central');
-      } else if (loc.indexOf('state:') === 0) {
-        params.push('state=' + encodeURIComponent(loc.slice(6)));
-      }
+      if (sc === 'Rajasthan' || sc === 'Central') params.push('scope=' + encodeURIComponent(sc));
       window.location.href = cfg.url('jobs/' + (params.length ? '?' + params.join('&') : ''));
     });
-  }
-
-  function renderStatesGrid() {
-    var grid = document.getElementById('ds-states-grid');
-    var toggleBtn = document.getElementById('btn-toggle-all-states');
-    if (!grid || !statesApi) return;
-
-    var q = ((document.getElementById('state-quick-search') || {}).value || '').trim().toLowerCase();
-    var list = statesApi.STATES.slice();
-
-    if (q) {
-      list = list.filter(function (s) {
-        return s.name.toLowerCase().indexOf(q) !== -1 || s.code.toLowerCase().indexOf(q) !== -1;
-      });
-    } else if (stateTab === 'active') {
-      list = list.filter(function (s) { return (counts.byState[s.name] || 0) > 0; });
-    } else if (stateTab === 'popular') {
-      list = list.filter(function (s) { return s.popular || (counts.byState[s.name] || 0) > 0; });
-    }
-
-    // Show states with active jobs first
-    list.sort(function (a, b) {
-      var ca = counts.byState[a.name] || 0;
-      var cb = counts.byState[b.name] || 0;
-      if (ca !== cb) return cb - ca;
-      return a.name.localeCompare(b.name);
-    });
-
-    if (!list.length) {
-      grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#64748b;padding:22px;">No matching states found. Try clearing the filter.</div>';
-    } else {
-      grid.innerHTML = list.map(function (s) {
-        var c = counts.byState[s.name] || 0;
-        var label = c === 1 ? '1 job' : c + ' jobs';
-        return '<a class="state-tile ' + (c > 0 ? 'has-jobs' : '') + '" href="' + cfg.url('jobs/?state=' + encodeURIComponent(s.slug)) + '">' +
-                 '<span class="state-tile-left">' +
-                   '<span class="state-code">' + esc(s.code) + '</span>' +
-                   '<span class="state-name">' + esc(s.name) + '</span>' +
-                 '</span>' +
-                 '<span class="state-count">' + label + '</span>' +
-               '</a>';
-      }).join('');
-    }
-
-    if (toggleBtn) {
-      if (q || stateTab === 'active') {
-        toggleBtn.hidden = true;
-      } else {
-        toggleBtn.hidden = false;
-        toggleBtn.innerHTML = stateTab === 'all'
-          ? '<i class="fa-solid fa-chevron-up"></i> Show Fewer States'
-          : '<i class="fa-solid fa-chevron-down"></i> Show All 28 States &amp; 8 UTs';
-      }
-    }
   }
 
   function renderJobsList() {
@@ -111,24 +59,24 @@
     if (!box) return;
 
     var filtered = allJobs.filter(function (j) {
-      if (jobTab === 'all') return true;
-      return statesApi.inferJobScope(j) === jobTab;
+      if (jobTab === 'Rajasthan') return isRajasthanJob(j);
+      if (jobTab === 'Central') return isCentralJob(j);
+      return true;
     });
 
     if (label) label.textContent = filtered.length + (filtered.length === 1 ? ' job available' : ' jobs available');
 
     if (!filtered.length) {
-      box.innerHTML = '<div class="state-box"><i class="fa-regular fa-folder-open"></i><p>No job notifications found under this filter yet.</p></div>';
+      box.innerHTML = '<div class="state-box"><i class="fa-regular fa-folder-open"></i><p>No job notifications posted yet under this filter. Add verified updates in <strong>Admin Panel &rarr; Job Notifications</strong>.</p></div>';
       return;
     }
 
-    box.innerHTML = filtered.slice(0, 8).map(function (j) {
+    box.innerHTML = filtered.slice(0, 10).map(function (j) {
       var link = cfg.articleUrl(j.slug, true);
-      var scope = statesApi.inferJobScope(j);
-      var stName = statesApi.inferJobState(j);
-      var locBadge = scope === 'Central'
-        ? '<span class="badge badge-central"><i class="fa-solid fa-landmark"></i> Central • All India</span>'
-        : '<span class="badge badge-state"><i class="fa-solid fa-location-dot"></i> ' + esc(stName || 'State Govt') + '</span>';
+      var rj = isRajasthanJob(j);
+      var locBadge = rj
+        ? '<span class="badge badge-state"><i class="fa-solid fa-location-dot"></i> Rajasthan</span>'
+        : '<span class="badge badge-central"><i class="fa-solid fa-landmark"></i> Central • All India</span>';
 
       return '<div class="job-row">' +
                '<div class="job-main">' +
@@ -166,43 +114,65 @@
     }).join('');
   }
 
-  function renderCategories(categories, data) {
-    var el = document.getElementById('ds-categories-grid');
-    if (!el) return;
-    var mapCounts = {
-      'latest-jobs': data.jobs.length,
-      'results': data.results.length,
-      'admit-cards': data.admitCards.length,
-      'answer-keys': data.answerKeys.length,
-      'admissions': data.admissions.length,
-      'syllabus': data.articles.filter(function (a) { return a.categorySlug === 'syllabus'; }).length,
-      'government-schemes': data.articles.filter(function (a) { return a.categorySlug === 'government-schemes'; }).length,
-      'education-news': data.articles.filter(function (a) { return a.categorySlug === 'education-news'; }).length
-    };
-    var shown = categories.filter(function (c) {
-      return c.showOnHome !== false && String(c.showOnHome).toLowerCase() !== 'false';
-    }).slice(0, 8);
+  function renderVideos(videos) {
+    var grid = document.getElementById('ds-videos-grid');
+    if (!grid) return;
+    var valid = (videos || []).filter(function (v) { return Boolean(extractYouTubeId(v.youtubeUrl)); });
+    if (!valid.length) {
+      grid.innerHTML = '<div class="panel state-box" style="grid-column:1/-1;padding:24px;"><i class="fa-brands fa-youtube" style="color:#dc2626;opacity:0.85;"></i><p style="margin:0;">No videos added yet. Paste any YouTube link in <strong>Admin Panel &rarr; YouTube Videos</strong> to display it here.</p></div>';
+      return;
+    }
 
-    el.innerHTML = shown.map(function (c) {
-      var target = c.pageUrl ? cfg.url(c.pageUrl) : cfg.url('news/?category=' + encodeURIComponent(c.slug));
-      var cnt = mapCounts[c.slug] !== undefined
-        ? mapCounts[c.slug]
-        : data.articles.filter(function (a) { return a.categorySlug === c.slug; }).length;
-      return '<a class="category-card" href="' + safeUrl(target) + '">' +
-               '<span class="category-icon"><i class="fa-solid ' + esc(c.icon || 'fa-folder') + '"></i></span>' +
-               '<span>' +
-                 '<span class="category-card-title">' + esc(c.name) + '</span>' +
-                 '<span class="category-card-count">' + cnt + (cnt === 1 ? ' Update' : ' Updates') + '</span>' +
-               '</span>' +
-             '</a>';
+    grid.innerHTML = valid.slice(0, 6).map(function (v) {
+      var vid = extractYouTubeId(v.youtubeUrl);
+      var thumb = 'https://img.youtube.com/vi/' + encodeURIComponent(vid) + '/hqdefault.jpg';
+      return '<article class="video-card">' +
+               '<button type="button" class="video-thumb-btn" data-yt-id="' + esc(vid) + '" data-yt-title="' + esc(v.title) + '" aria-label="Play ' + esc(v.title) + '">' +
+                 '<img src="' + thumb + '" alt="' + esc(v.title) + '" loading="lazy">' +
+                 '<span class="video-play-icon"><span class="video-play-circle"><i class="fa-solid fa-play"></i></span></span>' +
+               '</button>' +
+               '<div class="video-card-body">' +
+                 '<div><span class="badge badge-orange">' + esc(v.category || 'Video Guide') + '</span></div>' +
+                 '<h3>' + esc(v.title) + '</h3>' +
+                 (v.description ? '<p>' + esc(v.description) + '</p>' : '') +
+               '</div>' +
+             '</article>';
     }).join('');
+  }
+
+  function bindVideoModal() {
+    var modal = document.getElementById('ds-video-modal');
+    var frameWrap = document.getElementById('ds-video-frame-wrap');
+    var titleEl = document.getElementById('ds-video-modal-title');
+    var closeBtn = document.getElementById('ds-video-modal-close');
+    var grid = document.getElementById('ds-videos-grid');
+    if (!modal || !grid) return;
+
+    function close() {
+      modal.hidden = true;
+      frameWrap.innerHTML = '';
+    }
+
+    grid.addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-yt-id]');
+      if (!btn) return;
+      var id = btn.getAttribute('data-yt-id');
+      titleEl.textContent = btn.getAttribute('data-yt-title') || 'Video Guide';
+      frameWrap.innerHTML = '<iframe src="https://www.youtube.com/embed/' + encodeURIComponent(id) + '?autoplay=1&rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+      modal.hidden = false;
+    });
+
+    closeBtn.addEventListener('click', close);
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal) close();
+    });
   }
 
   function renderArticles(articles) {
     var el = document.getElementById('ds-news-grid');
     if (!el) return;
     if (!articles.length) {
-      el.innerHTML = '<div class="panel state-box" style="grid-column:1/-1;"><i class="fa-regular fa-newspaper"></i><p>No articles published yet.</p></div>';
+      el.innerHTML = '<div class="panel state-box" style="grid-column:1/-1;"><i class="fa-regular fa-newspaper"></i><p>No additional articles published yet. Check out the featured Railway RRB Group D guide above!</p></div>';
       return;
     }
     el.innerHTML = articles.slice(0, 6).map(function (a) {
@@ -222,29 +192,9 @@
     }).join('');
   }
 
-  function bindTabs() {
-    document.querySelectorAll('[data-state-tab]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        document.querySelectorAll('[data-state-tab]').forEach(function (b) { b.classList.remove('active'); });
-        btn.classList.add('active');
-        stateTab = btn.getAttribute('data-state-tab');
-        renderStatesGrid();
-      });
-    });
-
-    var stateSearch = document.getElementById('state-quick-search');
-    if (stateSearch) stateSearch.addEventListener('input', renderStatesGrid);
-
-    var expandBtn = document.getElementById('btn-toggle-all-states');
-    if (expandBtn) {
-      expandBtn.addEventListener('click', function () {
-        stateTab = stateTab === 'all' ? 'popular' : 'all';
-        document.querySelectorAll('[data-state-tab]').forEach(function (b) {
-          b.classList.toggle('active', b.getAttribute('data-state-tab') === stateTab);
-        });
-        renderStatesGrid();
-      });
-    }
+  document.addEventListener('DOMContentLoaded', function () {
+    bindHeroSearch();
+    bindVideoModal();
 
     document.querySelectorAll('[data-job-tab]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -254,64 +204,52 @@
         renderJobsList();
       });
     });
-  }
-
-  document.addEventListener('DOMContentLoaded', function () {
-    bindHeroSearch();
-    bindTabs();
 
     window.DSLayout.initLayout().then(function (data) {
-      allJobs = data.jobs || [];
-      counts = statesApi.computeCounts(allJobs);
+      // Strictly show Rajasthan + Central jobs on this focused portal
+      allJobs = (data.jobs || []).filter(function (j) {
+        return isRajasthanJob(j) || isCentralJob(j);
+      });
+      var rjCount = allJobs.filter(isRajasthanJob).length;
+      var centralCount = allJobs.filter(isCentralJob).length;
 
       var results = data.results || [];
       var admits = data.admitCards || [];
       var keys = data.answerKeys || [];
       var admissions = data.admissions || [];
       var articles = data.articles || [];
-      var categories = data.categories || [];
+      var yojanas = articles.filter(function (a) {
+        return String(a.categorySlug || '').toLowerCase().indexOf('scheme') !== -1 ||
+               String(a.categorySlug || '').toLowerCase().indexOf('yojana') !== -1;
+      });
 
-      if (window.DSSeo && data.settings) {
-        window.DSSeo.applyPageSeo({
-          title: data.settings.seoDefaultTitle || 'Digital Suchna – Central & State Government Jobs Portal',
-          description: data.settings.seoDefaultDescription || 'Search Central & State-wise government jobs across India with live counts, results, admit cards, and schemes.',
-          canonical: cfg.SITE_DOMAIN + '/'
-        });
-      }
+      document.getElementById('stat-rajasthan-jobs').textContent = rjCount;
+      document.getElementById('stat-central-jobs').textContent = centralCount;
+      document.getElementById('stat-yojanas').textContent = yojanas.length || articles.length;
+      document.getElementById('stat-admissions').textContent = admissions.length;
+      document.getElementById('count-central-card').textContent = centralCount + (centralCount === 1 ? ' Job' : ' Jobs');
+      document.getElementById('count-rajasthan-card').textContent = rjCount + (rjCount === 1 ? ' Job' : ' Jobs');
 
-      // Live Counters
-      document.getElementById('stat-total-jobs').textContent = counts.total;
-      document.getElementById('stat-central-jobs').textContent = counts.central;
-      document.getElementById('stat-active-states').textContent = counts.activeStates;
-      document.getElementById('stat-results-admits').textContent = results.length + admits.length;
-      document.getElementById('count-central-card').textContent = counts.central + (counts.central === 1 ? ' Job' : ' Jobs');
-      document.getElementById('count-state-card').textContent = counts.stateTotal + (counts.stateTotal === 1 ? ' Job' : ' Jobs');
-
-      populateHeroStatesDropdown();
-      renderStatesGrid();
       renderJobsList();
       renderSimpleList('ds-results-list', results, 'results/', 'resultDate');
       renderSimpleList('ds-admits-list', admits, 'admit-cards/', 'releaseDate');
       renderSimpleList('ds-keys-list', keys, 'answer-keys/', 'releaseDate');
       renderSimpleList('ds-admissions-list', admissions, 'admissions/', 'releaseDate');
 
-      var importantAlerts = articles.filter(function (a) {
-        return a.categorySlug === 'government-schemes' || a.categorySlug === 'important-notifications' || a.isBreaking === true || String(a.isBreaking).toLowerCase() === 'true';
-      });
       var schemeEl = document.getElementById('ds-schemes-list');
       if (schemeEl) {
-        var useList = importantAlerts.length ? importantAlerts : articles;
+        var useList = yojanas.length ? yojanas : articles;
         schemeEl.innerHTML = useList.length
           ? useList.slice(0, 6).map(function (a) {
               return '<li><a class="update-item-link" href="' + safeUrl(cfg.articleUrl(a.slug, false)) + '">' +
-                       '<span class="update-item-title"><i class="fa-solid fa-bell"></i><span>' + esc(a.title) + sampleBadge(a) + '</span></span>' +
+                       '<span class="update-item-title"><i class="fa-solid fa-hand-holding-heart"></i><span>' + esc(a.title) + sampleBadge(a) + '</span></span>' +
                        '<span class="update-item-meta"><span><i class="fa-regular fa-calendar"></i> ' + fmtDate(a.publishedAt) + '</span></span>' +
                      '</a></li>';
             }).join('')
-          : '<li class="update-item-link text-muted text-center">No alerts published yet.</li>';
+          : '<li class="update-item-link text-muted text-center">No yojanas published yet. Add schemes in Admin Panel &rarr; Add Article (Government Schemes).</li>';
       }
 
-      renderCategories(categories, data);
+      renderVideos(data.videos || []);
       renderArticles(articles);
     });
   });

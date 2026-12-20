@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Digital Suchna – Central &amp; All-India State Government Jobs, Results &amp; Admit Cards</title>
-  <meta name="description" content="Search Central Government and all 28 States + 8 Union Territories government jobs, live state-wise job counts, results, admit cards, answer keys, admissions, syllabus, and schemes.">
-  <meta name="keywords" content="Digital Suchna, central government jobs, state wise govt jobs, Rajasthan jobs, UP jobs, results, admit cards, answer keys, government schemes">
+  <title>Digital Suchna – Rajasthan &amp; Central Government Jobs, Yojanas, Admissions &amp; Videos</title>
+  <meta name="description" content="Digital Suchna provides clean, fast updates on Rajasthan &amp; Central Government Jobs, Sarkari Yojanas, Admissions, Results, Admit Cards, Answer Keys, and helpful YouTube guides.">
+  <meta name="keywords" content="Digital Suchna, Rajasthan jobs, Central government jobs, Rajasthan yojana, admissions, results, admit cards, answer keys, YouTube job updates">
   <link rel="canonical" href="https://digitalsuchna.com/">
   <link rel="icon" type="image/webp" href="assets/logo/logo.webp">
-  <meta property="og:title" content="Digital Suchna – Central &amp; State-wise Government Jobs Portal">
-  <meta property="og:description" content="Clean, fast portal to search Central Govt and State-wise jobs across India with live counts, results, admit cards, and schemes.">
+  <meta property="og:title" content="Digital Suchna – Rajasthan &amp; Central Govt Jobs, Yojanas &amp; Admissions">
+  <meta property="og:description" content="Clean, solid-color portal for Rajasthan &amp; Central government jobs, Yojanas, admissions, results, admit cards, and video guides.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://digitalsuchna.com/">
   <meta property="og:image" content="https://digitalsuchna.com/assets/logo/logo.webp">
@@ -24,60 +24,60 @@
   <div id="ds-header"></div>
 
   <main>
-    <!-- Clean, Focused Hero with Central & All-State Job Search -->
+    <!-- Solid-Color Focused Hero: Rajasthan & Central Jobs Search -->
     <section class="hero-section">
       <div class="container hero-inner">
-        <span class="hero-eyebrow"><i class="fa-solid fa-landmark"></i> All-India Central &amp; State Jobs Directory</span>
-        <h1>Find <span>Government Jobs</span> Across India</h1>
-        <p class="hero-subtitle">Search Central Govt recruitments or browse live job counts for all 28 States &amp; 8 Union Territories — clear, fast, and mobile-friendly.</p>
+        <span class="hero-eyebrow"><i class="fa-solid fa-landmark"></i> Rajasthan &amp; Central Government Portal</span>
+        <h1><span>Rajasthan</span> &amp; Central Jobs, Yojanas &amp; Admissions</h1>
+        <p class="hero-subtitle">Clear, fast updates for Rajasthan &amp; All-India Central recruitments, Sarkari Yojanas, college admissions, exam results, admit cards, and video guides.</p>
 
         <form class="hero-search-card" id="ds-hero-search-form" action="jobs/" method="get" role="search">
           <div class="hero-search-field">
             <i class="fa-solid fa-magnifying-glass"></i>
-            <label class="sr-only" for="hero-q">Search job, department, or exam</label>
-            <input id="hero-q" name="q" type="search" placeholder="Search job, post, department (e.g. Clerk, Police, SSC)...">
+            <label class="sr-only" for="hero-q">Search job, yojana, or admission</label>
+            <input id="hero-q" name="q" type="search" placeholder="Search job, yojana, admission, result (e.g. Railway, RPSC)...">
           </div>
           <div class="hero-search-field">
-            <i class="fa-solid fa-location-dot"></i>
-            <label class="sr-only" for="hero-location">Choose Central or State</label>
-            <select id="hero-location" name="location">
-              <option value="all">All India (Central + States)</option>
-              <option value="central">Central Govt Jobs (All India)</option>
-              <optgroup label="States &amp; Union Territories" id="hero-states-optgroup"></optgroup>
+            <i class="fa-solid fa-filter"></i>
+            <label class="sr-only" for="hero-location">Choose Rajasthan or Central</label>
+            <select id="hero-location" name="scope">
+              <option value="all">Rajasthan + Central Jobs</option>
+              <option value="Rajasthan">Rajasthan Jobs Only</option>
+              <option value="Central">Central Govt Jobs Only</option>
+              <option value="site">Search Whole Website</option>
             </select>
           </div>
           <button class="hero-search-btn" type="submit">
-            <i class="fa-solid fa-arrow-right"></i> Search Jobs
+            <i class="fa-solid fa-magnifying-glass"></i> Search
           </button>
         </form>
 
         <div class="hero-quick-chips">
-          <span class="hero-chip-label">Popular:</span>
-          <a class="hero-chip" href="jobs/?scope=Central">Central Govt</a>
-          <a class="hero-chip" href="jobs/?state=rajasthan">Rajasthan</a>
-          <a class="hero-chip" href="jobs/?state=uttar-pradesh">Uttar Pradesh</a>
-          <a class="hero-chip" href="jobs/?state=bihar">Bihar</a>
-          <a class="hero-chip" href="jobs/?state=madhya-pradesh">Madhya Pradesh</a>
-          <a class="hero-chip" href="jobs/?state=delhi">Delhi</a>
-          <a class="hero-chip" href="jobs/?state=maharashtra">Maharashtra</a>
+          <span class="hero-chip-label">Quick Access:</span>
+          <a class="hero-chip" href="jobs/?scope=Rajasthan">Rajasthan Jobs</a>
+          <a class="hero-chip" href="jobs/?scope=Central">Central Govt Jobs</a>
+          <a class="hero-chip" href="schemes/">Sarkari Yojanas</a>
+          <a class="hero-chip" href="admissions/">Admissions</a>
+          <a class="hero-chip" href="results/">Results</a>
+          <a class="hero-chip" href="#videos">YouTube Videos</a>
         </div>
 
         <div class="hero-metrics" aria-label="Portal Live Counts">
-          <a class="hero-metric" href="jobs/">
-            <strong id="stat-total-jobs">0</strong>
-            <span>Total Jobs</span>
+          <a class="hero-metric" href="jobs/?scope=Rajasthan">
+            <strong id="stat-rajasthan-jobs">0</strong>
+            <span>Rajasthan Jobs</span>
           </a>
           <a class="hero-metric" href="jobs/?scope=Central">
             <strong id="stat-central-jobs">0</strong>
             <span>Central Govt Jobs</span>
           </a>
-          <a class="hero-metric" href="#state-jobs-directory">
-            <strong id="stat-active-states">0</strong>
-            <span>Active States / UTs</span>
+          <a class="hero-metric" href="schemes/">
+            <strong id="stat-yojanas">0</strong>
+            <span>Yojanas &amp; Guides</span>
           </a>
-          <a class="hero-metric" href="results/">
-            <strong id="stat-results-admits">0</strong>
-            <span>Results &amp; Admit Cards</span>
+          <a class="hero-metric" href="admissions/">
+            <strong id="stat-admissions">0</strong>
+            <span>Admissions</span>
           </a>
         </div>
       </div>
@@ -85,88 +85,68 @@
 
     <div class="container">
       <div id="ds-api-error" class="alert alert-danger" style="margin-top:16px;" hidden></div>
+
+      <!-- Admin-Managed Top Advertisement Banner (Hidden automatically if empty) -->
+      <div class="promo-ad-zone" id="ds-ad-home-top" hidden></div>
       <div class="ad-slot" data-ad-key="adHeaderCode" hidden></div>
 
-      <!-- Central & State-Wise Jobs Directory (All 28 States + 8 UTs with Live Counts) -->
-      <section class="section-lg" id="state-jobs-directory" aria-labelledby="heading-directory">
+      <!-- Focused 2-Card Directory: Central Govt & Rajasthan State Jobs -->
+      <section class="section-lg" aria-labelledby="heading-directory">
         <div class="section-header">
           <div>
             <h2 class="section-title" id="heading-directory">
-              <span class="section-title-icon"><i class="fa-solid fa-map-location-dot"></i></span>
-              Central &amp; State-wise Jobs
+              <span class="section-title-icon"><i class="fa-solid fa-layer-group"></i></span>
+              Choose Job Category
             </h2>
-            <p class="section-subtitle">Click Central Govt or any Indian State / UT below to view matching vacancies.</p>
+            <p class="section-subtitle">Direct access to Rajasthan State and All-India Central Government vacancies.</p>
           </div>
           <a class="section-link" href="jobs/">View All Jobs <i class="fa-solid fa-arrow-right"></i></a>
         </div>
 
-        <div class="directory-card">
-          <div class="scope-cards-row">
-            <a class="scope-feature-card central" href="jobs/?scope=Central">
-              <div class="scope-feature-left">
-                <span class="scope-feature-icon"><i class="fa-solid fa-landmark"></i></span>
-                <div>
-                  <h3>Central Government Jobs</h3>
-                  <p>All-India SSC, Railways, UPSC, Banking, Defence &amp; PSUs</p>
-                </div>
+        <div class="scope-cards-row">
+          <a class="scope-feature-card central" href="jobs/?scope=Central">
+            <div class="scope-feature-left">
+              <span class="scope-feature-icon"><i class="fa-solid fa-landmark"></i></span>
+              <div>
+                <h3>Central Government Jobs</h3>
+                <p>SSC, Indian Railways (RRB), UPSC, Banking, Defence &amp; All-India PSUs</p>
               </div>
-              <span class="scope-count-badge" id="count-central-card">0 Jobs</span>
-            </a>
+            </div>
+            <span class="scope-count-badge" id="count-central-card">0 Jobs</span>
+          </a>
 
-            <a class="scope-feature-card" href="jobs/?scope=State">
-              <div class="scope-feature-left">
-                <span class="scope-feature-icon"><i class="fa-solid fa-building-columns"></i></span>
-                <div>
-                  <h3>All State Government Jobs</h3>
-                  <p>Browse vacancies across 28 Indian States &amp; 8 UTs</p>
-                </div>
+          <a class="scope-feature-card" href="jobs/?scope=Rajasthan">
+            <div class="scope-feature-left">
+              <span class="scope-feature-icon"><i class="fa-solid fa-location-dot"></i></span>
+              <div>
+                <h3>Rajasthan State Jobs</h3>
+                <p>RPSC, RSMSSB / RSSB, Rajasthan Police, High Court &amp; State Depts</p>
               </div>
-              <span class="scope-count-badge" id="count-state-card">0 Jobs</span>
-            </a>
-          </div>
-
-          <div class="state-toolbar">
-            <div class="segmented" role="tablist" aria-label="Filter States">
-              <button type="button" class="seg-btn active" data-state-tab="popular">Popular States</button>
-              <button type="button" class="seg-btn" data-state-tab="active">With Jobs</button>
-              <button type="button" class="seg-btn" data-state-tab="all">All 36 States &amp; UTs</button>
             </div>
-            <div class="state-search-box">
-              <i class="fa-solid fa-magnifying-glass"></i>
-              <label class="sr-only" for="state-quick-search">Find a state</label>
-              <input id="state-quick-search" type="search" placeholder="Find a state (e.g. Rajasthan)...">
-            </div>
-          </div>
-
-          <div class="states-grid" id="ds-states-grid"></div>
-
-          <div class="states-expand-row">
-            <button type="button" class="btn btn-outline btn-sm" id="btn-toggle-all-states">
-              <i class="fa-solid fa-chevron-down"></i> Show All 28 States &amp; 8 UTs
-            </button>
-          </div>
+            <span class="scope-count-badge" id="count-rajasthan-card">0 Jobs</span>
+          </a>
         </div>
       </section>
 
-      <!-- Latest Government Jobs (Desktop Table + Mobile Stacked Cards) -->
-      <section class="section-lg" aria-labelledby="heading-jobs">
+      <!-- Latest Jobs (Rajasthan + Central Tabs & Mobile-Friendly Stacked Cards) -->
+      <section class="section" aria-labelledby="heading-jobs">
         <div class="section-header">
           <div>
             <h2 class="section-title" id="heading-jobs">
               <span class="section-title-icon"><i class="fa-solid fa-briefcase"></i></span>
               Latest Government Jobs
             </h2>
-            <p class="section-subtitle">Switch easily between All Jobs, Central Govt, and State Govt notifications.</p>
+            <p class="section-subtitle">Filter cleanly between All, Rajasthan, and Central notifications.</p>
           </div>
-          <a class="section-link" href="jobs/">Open Full Directory <i class="fa-solid fa-arrow-right"></i></a>
+          <a class="section-link" href="jobs/">Open Jobs Directory <i class="fa-solid fa-arrow-right"></i></a>
         </div>
 
         <div class="job-list-card">
           <div class="job-list-toolbar">
             <div class="segmented" role="tablist" aria-label="Filter Jobs">
               <button type="button" class="seg-btn active" data-job-tab="all">All Jobs</button>
+              <button type="button" class="seg-btn" data-job-tab="Rajasthan">Rajasthan</button>
               <button type="button" class="seg-btn" data-job-tab="Central">Central Govt</button>
-              <button type="button" class="seg-btn" data-job-tab="State">State Govt</button>
             </div>
             <span class="text-muted" id="jobs-showing-label" style="font-size:13px;font-weight:600;">Loading...</span>
           </div>
@@ -185,7 +165,7 @@
         </div>
       </section>
 
-      <!-- Featured Detailed Blog Showcase -->
+      <!-- Featured Detailed Blog Showcase (Railway RRB Group D) -->
       <section class="section-lg" aria-labelledby="heading-featured-guide">
         <div class="section-header">
           <div>
@@ -193,7 +173,7 @@
               <span class="section-title-icon"><i class="fa-solid fa-star"></i></span>
               Featured Detailed Guide
             </h2>
-            <p class="section-subtitle">Example full blog layout with banner image, comparison tables, selection graphic, FAQs &amp; official links.</p>
+            <p class="section-subtitle">Full blog showcase with images, tables, selection visual, Hindi note, official links &amp; FAQs.</p>
           </div>
           <a class="section-link" href="railway-group-d-recruitment/">Read Full Guide <i class="fa-solid fa-arrow-right"></i></a>
         </div>
@@ -204,10 +184,10 @@
           <div class="featured-blog-body">
             <div class="d-flex align-center gap-2 flex-wrap">
               <span class="badge badge-central"><i class="fa-solid fa-landmark"></i> Central Govt</span>
-              <span class="badge badge-orange">Demo Showcase Blog</span>
+              <span class="badge badge-orange">Featured Blog</span>
             </div>
             <h3>Railway RRB Group D (Level-1) Guide: Vacancy, Eligibility, CBT Pattern, PET, Salary &amp; FAQs</h3>
-            <p style="margin:0;color:var(--ds-text-muted);font-size:14px;">Covers CEN 08/2024 (32,438 posts), CEN 09/2025 (22,195 posts), upcoming 35,600 approved posts update, fee refund, physical standards, Hindi summary, share bar, and interactive FAQs.</p>
+            <p style="margin:0;color:var(--ds-text-muted);font-size:14px;">Covers CEN 08/2024 (32,438 posts), CEN 09/2025 (22,195 posts), upcoming 35,600 approved posts update, fee refund, PET standards, salary, and FAQs.</p>
             <div class="featured-blog-meta">
               <span><i class="fa-regular fa-calendar"></i> 20 Dec 2026</span>
               <span><i class="fa-regular fa-clock"></i> 6 min read</span>
@@ -218,7 +198,61 @@
         </a>
       </section>
 
-      <!-- Results | Admit Cards | Answer Keys (Clean Calm Cards) -->
+      <!-- Admin-Managed Middle Advertisement Banner -->
+      <div class="promo-ad-zone" id="ds-ad-home-mid" hidden></div>
+
+      <!-- Yojanas (Government Schemes) & Admissions Prominent Row -->
+      <section class="section-lg" aria-label="Sarkari Yojanas and Admissions">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">
+              <span class="section-title-icon"><i class="fa-solid fa-hand-holding-heart"></i></span>
+              Yojanas &amp; Admissions
+            </h2>
+            <p class="section-subtitle">Rajasthan &amp; Central welfare schemes, scholarships, university &amp; school admissions.</p>
+          </div>
+        </div>
+        <div class="portal-columns-2">
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title"><span class="panel-title-dot accent"><i class="fa-solid fa-hand-holding-heart"></i></span> Sarkari Yojanas &amp; Scholarships</h3>
+              <a class="panel-more" href="schemes/">View All &rarr;</a>
+            </div>
+            <ul class="update-list" id="ds-schemes-list"><li class="update-item-link text-muted">Loading...</li></ul>
+            <div class="panel-footer"><a class="btn btn-outline btn-sm" href="schemes/">Explore All Yojanas</a></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title"><span class="panel-title-dot"><i class="fa-solid fa-graduation-cap"></i></span> College &amp; School Admissions</h3>
+              <a class="panel-more" href="admissions/">View All &rarr;</a>
+            </div>
+            <ul class="update-list" id="ds-admissions-list"><li class="update-item-link text-muted">Loading...</li></ul>
+            <div class="panel-footer"><a class="btn btn-outline btn-sm" href="admissions/">Explore All Admissions</a></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- YouTube Video Guides Section (Admin-Managed!) -->
+      <section class="section-lg" id="videos" aria-labelledby="heading-videos">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" id="heading-videos">
+              <span class="section-title-icon"><i class="fa-brands fa-youtube"></i></span>
+              YouTube Video Guides
+            </h2>
+            <p class="section-subtitle">Watch helpful step-by-step videos for forms, yojanas, admissions &amp; exam updates.</p>
+          </div>
+        </div>
+        <div class="videos-grid" id="ds-videos-grid">
+          <div class="panel state-box" style="grid-column:1/-1;padding:24px;">
+            <i class="fa-brands fa-youtube" style="color:#dc2626;opacity:0.85;"></i>
+            <p style="margin:0;">Add YouTube video links from <strong>Admin Panel &rarr; YouTube Videos</strong> to display them here automatically.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Results | Admit Cards | Answer Keys -->
       <section class="section-lg" aria-label="Exam Results, Admit Cards and Answer Keys">
         <div class="portal-columns-3">
           <div class="panel">
@@ -250,56 +284,38 @@
         </div>
       </section>
 
-      <!-- Admissions | Schemes & Key Alerts -->
-      <section class="section-lg" aria-label="Admissions and Government Schemes">
-        <div class="portal-columns-2">
-          <div class="panel">
-            <div class="panel-header">
-              <h2 class="panel-title"><span class="panel-title-dot"><i class="fa-solid fa-graduation-cap"></i></span> Admissions</h2>
-              <a class="panel-more" href="admissions/">View All &rarr;</a>
-            </div>
-            <ul class="update-list" id="ds-admissions-list"><li class="update-item-link text-muted">Loading...</li></ul>
-          </div>
-
-          <div class="panel">
-            <div class="panel-header">
-              <h2 class="panel-title"><span class="panel-title-dot accent"><i class="fa-solid fa-hand-holding-heart"></i></span> Schemes &amp; Key Alerts</h2>
-              <a class="panel-more" href="schemes/">View All &rarr;</a>
-            </div>
-            <ul class="update-list" id="ds-schemes-list"><li class="update-item-link text-muted">Loading...</li></ul>
-          </div>
-        </div>
-      </section>
-
-      <!-- Browse by Category (Clean Uniform Grid) -->
-      <section class="section-lg" aria-labelledby="heading-categories">
-        <div class="section-header">
-          <h2 class="section-title" id="heading-categories">
-            <span class="section-title-icon"><i class="fa-solid fa-grid-2"></i></span>
-            Browse Categories
-          </h2>
-          <a class="section-link" href="news/">All Updates <i class="fa-solid fa-arrow-right"></i></a>
-        </div>
-        <div class="categories-grid" id="ds-categories-grid"></div>
-      </section>
-
-      <!-- Guides & Education News -->
+      <!-- Latest Articles & Education Updates -->
       <section class="section-lg" aria-labelledby="heading-news">
         <div class="section-header">
           <h2 class="section-title" id="heading-news">
             <span class="section-title-icon"><i class="fa-solid fa-newspaper"></i></span>
-            Guides &amp; Education News
+            Latest Guides &amp; Education News
           </h2>
           <a class="section-link" href="news/">All Articles <i class="fa-solid fa-arrow-right"></i></a>
         </div>
         <div class="news-grid" id="ds-news-grid"></div>
       </section>
+
+      <!-- Admin-Managed Footer Banner Advertisement -->
+      <div class="promo-ad-zone" id="ds-ad-footer" hidden></div>
     </div>
   </main>
 
+  <!-- Lightweight YouTube Modal Player (Loads iframe only on click!) -->
+  <div class="ds-modal-backdrop" id="ds-video-modal" hidden role="dialog" aria-modal="true" aria-labelledby="ds-video-modal-title">
+    <div class="ds-modal-box">
+      <div class="ds-modal-head">
+        <h3 id="ds-video-modal-title">Video Guide</h3>
+        <button type="button" class="ds-modal-close" id="ds-video-modal-close" aria-label="Close video">&times;</button>
+      </div>
+      <div class="ds-modal-frame-wrap" id="ds-video-frame-wrap"></div>
+    </div>
+  </div>
+
   <div id="ds-footer"></div>
 
-  <script src="assets/js/config.js"></script><script src="assets/js/themes.js"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/themes.js"></script>
   <script src="assets/js/india-states.js"></script>
   <script src="assets/js/sanitize.js"></script>
   <script src="assets/js/demo-data.js"></script>

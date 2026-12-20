@@ -14,6 +14,8 @@
     { href: 'categories.html', icon: 'fa-tags', label: 'Categories', key: 'categories' },
     { group: 'Portal Updates' },
     { href: 'notifications.html', icon: 'fa-bell', label: 'Results, Admit & Alerts', key: 'notifications' },
+    { href: 'notifications.html?tab=Videos', icon: 'fa-brands fa-youtube', label: 'YouTube Videos', key: 'videos' },
+    { href: 'notifications.html?tab=Advertisements', icon: 'fa-bullhorn', label: 'Advertisements', key: 'ads' },
     { group: 'System' },
     { href: 'settings.html', icon: 'fa-gear', label: 'Website Settings', key: 'settings' }
   ];

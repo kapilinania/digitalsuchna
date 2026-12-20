@@ -10,20 +10,21 @@
 
   var DEFAULT_NAV = [
     { label: 'Home', href: '', key: 'home' },
-    { label: 'Jobs', href: 'jobs/', key: 'jobs' },
-    { label: 'State Jobs', href: 'jobs/?scope=State', key: 'state-jobs' },
+    { label: 'Rajasthan Jobs', href: 'jobs/?scope=Rajasthan', key: 'rajasthan-jobs' },
+    { label: 'Central Jobs', href: 'jobs/?scope=Central', key: 'central-jobs' },
+    { label: 'Yojanas', href: 'schemes/', key: 'schemes' },
+    { label: 'Admissions', href: 'admissions/', key: 'admissions' },
     { label: 'Results', href: 'results/', key: 'results' },
     { label: 'Admit Cards', href: 'admit-cards/', key: 'admit-cards' },
-    { label: 'Answer Keys', href: 'answer-keys/', key: 'answer-keys' },
-    { label: 'Admissions', href: 'admissions/', key: 'admissions' },
-    { label: 'Schemes', href: 'schemes/', key: 'schemes' }
+    { label: 'Videos', href: 'index.html#videos', key: 'videos' }
   ];
 
   function getActiveKey() {
     var path = (window.location.pathname || '').toLowerCase();
     var qs = (window.location.search || '').toLowerCase();
     if (path.indexOf('/jobs/') !== -1) {
-      return qs.indexOf('scope=state') !== -1 || qs.indexOf('state=') !== -1 ? 'state-jobs' : 'jobs';
+      if (qs.indexOf('central') !== -1) return 'central-jobs';
+      return 'rajasthan-jobs';
     }
     if (path.indexOf('/results/') !== -1) return 'results';
     if (path.indexOf('/admit-cards/') !== -1) return 'admit-cards';
@@ -223,6 +224,38 @@
     });
   }
 
+  function renderPromoAds(ads, containerEl, placement) {
+    if (!containerEl) return;
+    var matching = (ads || []).filter(function (a) {
+      return String(a.status || 'Published').toLowerCase() === 'published' &&
+             String(a.placement || 'Home Top Banner') === placement &&
+             a.linkUrl;
+    });
+    if (!matching.length) {
+      containerEl.hidden = true;
+      containerEl.innerHTML = '';
+      return;
+    }
+    var ad = matching[0];
+    containerEl.hidden = false;
+    if (ad.imageUrl) {
+      containerEl.innerHTML =
+        '<a class="promo-ad-card has-banner" href="' + safeUrl(ad.linkUrl) + '" target="_blank" rel="noopener noreferrer sponsored">' +
+          '<span class="promo-ad-label">Sponsored</span>' +
+          '<img src="' + safeUrl(ad.imageUrl) + '" alt="' + esc(ad.title || 'Advertisement') + '" loading="lazy">' +
+        '</a>';
+    } else {
+      containerEl.innerHTML =
+        '<div class="promo-ad-card">' +
+          '<div class="promo-ad-text">' +
+            '<h4><span class="promo-ad-label inline">Sponsored</span>' + esc(ad.title) + '</h4>' +
+            (ad.description ? '<p>' + esc(ad.description) + '</p>' : '') +
+          '</div>' +
+          '<a class="btn btn-primary btn-sm" href="' + safeUrl(ad.linkUrl) + '" target="_blank" rel="noopener noreferrer sponsored">' + esc(ad.buttonText || 'Learn More') + ' <i class="fa-solid fa-up-right-from-square"></i></a>' +
+        '</div>';
+    }
+  }
+
   function initLayout() {
     renderHeader(null, [], [], false);
     renderFooter(null);
@@ -234,6 +267,12 @@
         renderHeader(data.settings, data.announcements, data.categories, data.isDemo);
         renderFooter(data.settings);
         applyAdSlots(data.settings);
+        renderPromoAds(data.advertisements || [], document.getElementById('ds-ad-home-top'), 'Home Top Banner');
+        renderPromoAds(data.advertisements || [], document.getElementById('ds-ad-home-mid'), 'Home Middle Banner');
+        renderPromoAds(data.advertisements || [], document.getElementById('ds-ad-footer'), 'Footer Banner');
+        document.querySelectorAll('[data-promo-placement="Sidebar / Article"]').forEach(function (el) {
+          renderPromoAds(data.advertisements || [], el, 'Sidebar / Article');
+        });
         if (window.DSSeo) window.DSSeo.addOrganizationSchema(data.settings);
         return data;
       })
@@ -251,6 +290,7 @@
   window.DSLayout = {
     initLayout: initLayout,
     renderHeader: renderHeader,
-    renderFooter: renderFooter
+    renderFooter: renderFooter,
+    renderPromoAds: renderPromoAds
   };
 })(window);

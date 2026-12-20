@@ -62,6 +62,14 @@ function getPublicBootstrap_() {
     readAllRows_('Admissions').filter(isPubliclyVisible_), 'releaseDate'
   ).map(stripInternal_);
 
+  var videos = sortByDateDesc_(
+    readAllRows_('Videos').filter(isPubliclyVisible_), 'createdAt'
+  ).map(stripInternal_);
+
+  var advertisements = sortByDateDesc_(
+    readAllRows_('Advertisements').filter(isPubliclyVisible_), 'createdAt'
+  ).map(stripInternal_);
+
   return {
     settings: getPublicSettings_(),
     categories: categories,
@@ -71,7 +79,9 @@ function getPublicBootstrap_() {
     results: results,
     admitCards: admitCards,
     answerKeys: answerKeys,
-    admissions: admissions
+    admissions: admissions,
+    videos: videos,
+    advertisements: advertisements
   };
 }
 
@@ -204,6 +214,12 @@ function doGet(e) {
 
       case 'getAnnouncements':
         return ok_({ announcements: sortByDateDesc_(readAllRows_('Announcements').filter(isPubliclyVisible_), 'createdAt').map(stripInternal_) });
+
+      case 'getVideos':
+        return ok_({ videos: sortByDateDesc_(readAllRows_('Videos').filter(isPubliclyVisible_), 'createdAt').map(stripInternal_) });
+
+      case 'getAdvertisements':
+        return ok_({ advertisements: sortByDateDesc_(readAllRows_('Advertisements').filter(isPubliclyVisible_), 'createdAt').map(stripInternal_) });
 
       case 'getSettings':
         return ok_({ settings: getPublicSettings_() });
@@ -472,6 +488,18 @@ function doPost(e) {
           itemPayload.linkUrl = sanitizePublicUrl_(data.linkUrl) || String(data.linkUrl || '').trim();
           itemPayload.priority = String(data.priority || 'Normal');
           itemPayload.createdAt = data.createdAt || sNow;
+        } else if (saveSheet === 'Videos') {
+          itemPayload.youtubeUrl = sanitizePublicUrl_(data.youtubeUrl);
+          itemPayload.category = String(data.category || 'Updates').trim();
+          itemPayload.description = String(data.description || '').trim();
+          itemPayload.createdAt = data.createdAt || sNow;
+        } else if (saveSheet === 'Advertisements') {
+          itemPayload.imageUrl = sanitizePublicUrl_(data.imageUrl);
+          itemPayload.linkUrl = sanitizePublicUrl_(data.linkUrl);
+          itemPayload.placement = String(data.placement || 'Home Top Banner').trim();
+          itemPayload.buttonText = String(data.buttonText || 'Learn More').trim();
+          itemPayload.description = String(data.description || '').trim();
+          itemPayload.createdAt = data.createdAt || sNow;
         } else {
           itemPayload.organization = String(data.organization || '').trim();
           itemPayload.officialUrl = sanitizePublicUrl_(data.officialUrl);
@@ -548,7 +576,7 @@ function doPost(e) {
 }
 
 function validateSimpleSheet_(name) {
-  var allowed = ['Results', 'AdmitCards', 'AnswerKeys', 'Admissions', 'Announcements'];
+  var allowed = ['Results', 'AdmitCards', 'AnswerKeys', 'Admissions', 'Announcements', 'Videos', 'Advertisements'];
   var clean = String(name || '').trim();
   if (allowed.indexOf(clean) === -1) {
     throw new Error('Invalid module sheet: ' + clean);

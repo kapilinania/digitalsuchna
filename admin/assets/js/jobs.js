@@ -52,19 +52,20 @@
   document.addEventListener('DOMContentLoaded', function () {
     window.DSAdminUI.mountShell('jobs', 'Government Job Notifications');
 
-    // Populate Indian States & UTs dropdown
+    // Focused dropdown: Rajasthan or Central (All India)
     var stateSel = document.getElementById('job-state');
-    if (stateSel && window.DSStates) {
-      stateSel.innerHTML = '<option value="All India">All India (Central)</option>' +
-        window.DSStates.STATES.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).map(function (s) {
-          return '<option value="' + esc(s.name) + '">' + esc(s.name) + ' (' + esc(s.type) + ')</option>';
-        }).join('');
+    if (stateSel) {
+      stateSel.innerHTML =
+        '<option value="All India">All India (Central Govt)</option>' +
+        '<option value="Rajasthan">Rajasthan State</option>';
     }
     var scopeSel = document.getElementById('job-jobScope');
     if (scopeSel && stateSel) {
       scopeSel.addEventListener('change', function () {
-        if (this.value === 'Central') stateSel.value = 'All India';
-        else if (stateSel.value === 'All India') stateSel.value = 'Rajasthan';
+        stateSel.value = this.value === 'Central' ? 'All India' : 'Rajasthan';
+      });
+      stateSel.addEventListener('change', function () {
+        scopeSel.value = this.value === 'Rajasthan' ? 'State' : 'Central';
       });
     }
 

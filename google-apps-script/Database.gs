@@ -51,6 +51,12 @@ var DS_SHEETS = {
   Announcements: [
     'id', 'title', 'linkUrl', 'priority', 'status', 'createdAt', 'updatedAt'
   ],
+  Videos: [
+    'id', 'title', 'youtubeUrl', 'category', 'description', 'status', 'createdAt', 'updatedAt'
+  ],
+  Advertisements: [
+    'id', 'title', 'imageUrl', 'linkUrl', 'placement', 'buttonText', 'description', 'status', 'createdAt', 'updatedAt'
+  ],
   SiteSettings: [
     'key', 'value', 'updatedAt'
   ],

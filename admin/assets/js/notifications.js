@@ -12,6 +12,8 @@
     AnswerKeys: { label: 'Answer Keys', date1Label: 'Objection Last Date', date1Key: 'objectionLastDate', date2Label: 'Release Date', date2Key: 'releaseDate' },
     Admissions: { label: 'Admissions', date1Label: 'Last Date', date1Key: 'lastDate', date2Label: 'Release Date', date2Key: 'releaseDate' },
     Announcements: { label: 'Announcements Ticker', isAnnouncement: true },
+    Videos: { label: 'YouTube Videos', isVideo: true },
+    Advertisements: { label: 'Advertisements / Promo Links', isAd: true },
     ContactMessages: { label: 'Contact Messages', isMessages: true }
   };
 
@@ -24,9 +26,11 @@
     }
     formCard.hidden = false;
     document.getElementById('simple-form-title').textContent = 'Add / Edit ' + m.label;
-    document.getElementById('org-fields-group').hidden = Boolean(m.isAnnouncement);
+    document.getElementById('org-fields-group').hidden = Boolean(m.isAnnouncement || m.isVideo || m.isAd);
     document.getElementById('ann-fields-group').hidden = !m.isAnnouncement;
-    if (!m.isAnnouncement) {
+    document.getElementById('video-fields-group').hidden = !m.isVideo;
+    document.getElementById('ad-fields-group').hidden = !m.isAd;
+    if (!m.isAnnouncement && !m.isVideo && !m.isAd) {
       document.getElementById('date1-label').textContent = m.date1Label;
       document.getElementById('date2-label').textContent = m.date2Label;
     }
@@ -36,6 +40,8 @@
   function resetForm() {
     document.getElementById('simple-form').reset();
     document.getElementById('item-id').value = '';
+    var btnTxt = document.getElementById('item-adButtonText');
+    if (btnTxt) btnTxt.value = 'Learn More';
   }
 
   function loadCurrent() {
@@ -71,6 +77,10 @@
 
     if (m.isAnnouncement) {
       thead.innerHTML = '<tr><th>Announcement Text</th><th>Priority</th><th>Status</th><th>Actions</th></tr>';
+    } else if (m.isVideo) {
+      thead.innerHTML = '<tr><th>Video Title &amp; YouTube Link</th><th>Category</th><th>Status</th><th>Actions</th></tr>';
+    } else if (m.isAd) {
+      thead.innerHTML = '<tr><th>Ad Title &amp; Link</th><th>Placement</th><th>Status</th><th>Actions</th></tr>';
     } else {
       thead.innerHTML = '<tr><th>Title &amp; Organization</th><th>' + m.date1Label + '</th><th>' + m.date2Label + '</th><th>Status</th><th>Actions</th></tr>';
     }
@@ -89,6 +99,12 @@
           if (m.isAnnouncement) {
             return '<tr><td><strong>' + esc(it.title) + '</strong><br><small style="color:#64748b;">' + esc(it.linkUrl || 'No link') + '</small></td><td>' + esc(it.priority) + '</td><td>' + statusBadge + '</td><td style="white-space:nowrap;">' + actions + '</td></tr>';
           }
+          if (m.isVideo) {
+            return '<tr><td><strong>' + esc(it.title) + '</strong><br><small style="color:#64748b;">' + esc(it.youtubeUrl || '') + '</small></td><td><span class="badge badge-navy">' + esc(it.category || 'Update') + '</span></td><td>' + statusBadge + '</td><td style="white-space:nowrap;">' + actions + '</td></tr>';
+          }
+          if (m.isAd) {
+            return '<tr><td><strong>' + esc(it.title) + '</strong><br><small style="color:#64748b;">' + esc(it.linkUrl || '') + '</small></td><td><span class="badge badge-orange">' + esc(it.placement || 'Home Top Banner') + '</span></td><td>' + statusBadge + '</td><td style="white-space:nowrap;">' + actions + '</td></tr>';
+          }
           return '<tr>' +
             '<td><strong>' + esc(it.title) + '</strong><br><small style="color:#64748b;">' + esc(it.organization) + '</small></td>' +
             '<td>' + esc(it[m.date1Key] || '—') + '</td>' +
@@ -102,7 +118,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    window.DSAdminUI.mountShell('notifications', 'Results, Admit Cards, Alerts & Messages');
+    window.DSAdminUI.mountShell('notifications', 'Results, Admit Cards, Videos, Ads & Alerts');
 
     document.querySelectorAll('.tab-btn[data-sheet]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -113,6 +129,17 @@
         if (window.DSAdminApi.isConfigured()) loadCurrent();
       });
     });
+
+    var uploadAdBtn = document.getElementById('btn-upload-ad-img');
+    if (uploadAdBtn) {
+      uploadAdBtn.addEventListener('click', function () {
+        window.DSAdminUI.uploadFileToDrive(
+          document.getElementById('item-ad-file'),
+          document.getElementById('item-adImageUrl'),
+          this
+        );
+      });
+    }
 
     document.getElementById('simple-reset-btn').addEventListener('click', resetForm);
 
@@ -128,6 +155,24 @@
       if (m.isAnnouncement) {
         payload.linkUrl = document.getElementById('item-linkUrl').value.trim();
         payload.priority = document.getElementById('item-priority').value;
+      } else if (m.isVideo) {
+        payload.youtubeUrl = document.getElementById('item-youtubeUrl').value.trim();
+        payload.category = document.getElementById('item-videoCategory').value;
+        payload.description = document.getElementById('item-videoDesc').value.trim();
+        if (!payload.youtubeUrl) {
+          window.DSAdminUI.toast('Please paste a valid YouTube URL.', 'error');
+          return;
+        }
+      } else if (m.isAd) {
+        payload.linkUrl = document.getElementById('item-adLinkUrl').value.trim();
+        payload.imageUrl = document.getElementById('item-adImageUrl').value.trim();
+        payload.placement = document.getElementById('item-adPlacement').value;
+        payload.buttonText = document.getElementById('item-adButtonText').value.trim() || 'Learn More';
+        payload.description = document.getElementById('item-adDesc').value.trim();
+        if (!payload.linkUrl) {
+          window.DSAdminUI.toast('Please enter the advertisement link URL.', 'error');
+          return;
+        }
       } else {
         payload.organization = document.getElementById('item-org').value.trim();
         payload.officialUrl = document.getElementById('item-officialUrl').value.trim();
@@ -167,6 +212,16 @@
         if (m.isAnnouncement) {
           document.getElementById('item-linkUrl').value = it.linkUrl || '';
           document.getElementById('item-priority').value = it.priority || 'Normal';
+        } else if (m.isVideo) {
+          document.getElementById('item-youtubeUrl').value = it.youtubeUrl || '';
+          document.getElementById('item-videoCategory').value = it.category || 'Job Update';
+          document.getElementById('item-videoDesc').value = it.description || '';
+        } else if (m.isAd) {
+          document.getElementById('item-adLinkUrl').value = it.linkUrl || '';
+          document.getElementById('item-adImageUrl').value = it.imageUrl || '';
+          document.getElementById('item-adPlacement').value = it.placement || 'Home Top Banner';
+          document.getElementById('item-adButtonText').value = it.buttonText || 'Learn More';
+          document.getElementById('item-adDesc').value = it.description || '';
         } else {
           document.getElementById('item-org').value = it.organization || '';
           document.getElementById('item-officialUrl').value = it.officialUrl || '';
@@ -181,6 +236,15 @@
           .then(function () { window.DSAdminUI.toast('Deleted.', 'success'); loadCurrent(); });
       }
     });
+
+    // Support direct ?tab=Videos or ?tab=Advertisements link from sidebar/dashboard
+    var tabParam = new URLSearchParams(window.location.search).get('tab');
+    if (tabParam && META[tabParam]) {
+      currentSheet = tabParam;
+      document.querySelectorAll('.tab-btn').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-sheet') === tabParam);
+      });
+    }
 
     updateFormVisibility();
     window.DSAdminAuth.requireAuth(function (ctx) {

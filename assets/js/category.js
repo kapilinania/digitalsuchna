@@ -1,5 +1,5 @@
 /**
- * Digital Suchna - Category & State-wise Jobs Listing Controller
+ * Digital Suchna - Focused Listing Controller (Rajasthan & Central Jobs + Portals)
  */
 (function () {
   'use strict';
@@ -14,71 +14,46 @@
     return it && it.isSample ? ' <span class="badge badge-demo">Sample</span>' : '';
   }
 
-  function initJobsDirectory(data) {
-    var allJobs = (data.jobs || []).slice();
-    var counts = statesApi.computeCounts(allJobs);
-    var params = new URLSearchParams(window.location.search);
+  function isRajasthanJob(j) {
+    var st = String(j.state || '').toLowerCase();
+    var cat = String(j.categorySlug || '').toLowerCase();
+    return st.indexOf('rajasthan') !== -1 || cat.indexOf('rajasthan') !== -1;
+  }
 
+  function isCentralJob(j) {
+    return statesApi ? statesApi.inferJobScope(j) === 'Central' : String(j.jobScope || '').toLowerCase() === 'central';
+  }
+
+  function initJobsDirectory(data) {
+    var allJobs = (data.jobs || []).filter(function (j) {
+      return isRajasthanJob(j) || isCentralJob(j);
+    });
+    var rjCount = allJobs.filter(isRajasthanJob).length;
+    var centralCount = allJobs.filter(isCentralJob).length;
+
+    var params = new URLSearchParams(window.location.search);
     var searchInput = document.getElementById('ds-filter-input');
     var scopeSelect = document.getElementById('ds-scope-select');
-    var stateSelect = document.getElementById('ds-state-select');
     var chipStrip = document.getElementById('jobs-chip-strip');
     var listEl = document.getElementById('ds-listing-body');
     var countLabel = document.getElementById('jobs-count-label');
     var headingEl = document.getElementById('jobs-page-heading');
     var clearBtn = document.getElementById('btn-clear-job-filters');
 
-    // Populate all 36 States & UTs dropdown with exact counts
-    var sortedStates = statesApi.STATES.slice().sort(function (a, b) {
-      return a.name.localeCompare(b.name);
-    });
-    stateSelect.innerHTML = '<option value="all">All States &amp; UTs</option>' +
-      sortedStates.map(function (s) {
-        return '<option value="' + esc(s.slug) + '">' + esc(s.name) + ' (' + (counts.byState[s.name] || 0) + ')</option>';
-      }).join('');
-
-    // Initialize from URL query parameters
     if (params.get('q')) searchInput.value = params.get('q');
-    var initScope = params.get('scope');
-    var initFilter = (params.get('filter') || '').toLowerCase();
-    var initState = params.get('state') || '';
-
-    if (initScope && (initScope.toLowerCase() === 'central' || initScope.toLowerCase() === 'state')) {
-      scopeSelect.value = initScope.toLowerCase() === 'central' ? 'Central' : 'State';
-    } else if (initFilter === 'central') {
-      scopeSelect.value = 'Central';
-    } else if (initFilter === 'rajasthan') {
-      initState = 'rajasthan';
-    }
-
-    if (initState) {
-      var found = statesApi.findBySlugOrName(initState);
-      if (found) {
-        stateSelect.value = found.slug;
-        scopeSelect.value = 'State';
-      }
-    }
+    var initScope = (params.get('scope') || params.get('state') || params.get('filter') || '').toLowerCase();
+    if (initScope.indexOf('rajasthan') !== -1) scopeSelect.value = 'Rajasthan';
+    else if (initScope.indexOf('central') !== -1) scopeSelect.value = 'Central';
 
     function renderChips() {
-      var activeScope = scopeSelect.value;
-      var activeState = stateSelect.value;
+      var active = scopeSelect.value;
       var chips = [
-        { label: 'All India', count: counts.total, scope: 'all', state: 'all' },
-        { label: 'Central Govt', count: counts.central, scope: 'Central', state: 'all' },
-        { label: 'All State Jobs', count: counts.stateTotal, scope: 'State', state: 'all' }
+        { label: 'All (RJ + Central)', count: allJobs.length, scope: 'all' },
+        { label: 'Rajasthan Jobs', count: rjCount, scope: 'Rajasthan' },
+        { label: 'Central Govt Jobs', count: centralCount, scope: 'Central' }
       ];
-      // Add states with jobs or popular ones
-      statesApi.STATES.forEach(function (s) {
-        var c = counts.byState[s.name] || 0;
-        if (c > 0 || s.slug === activeState) {
-          chips.push({ label: s.name, count: c, scope: 'State', state: s.slug });
-        }
-      });
-
       chipStrip.innerHTML = chips.map(function (ch) {
-        var isActive = (ch.state !== 'all' && activeState === ch.state) ||
-                       (ch.state === 'all' && activeState === 'all' && activeScope === ch.scope);
-        return '<button type="button" class="state-filter-chip ' + (isActive ? 'active' : '') + '" data-chip-scope="' + esc(ch.scope) + '" data-chip-state="' + esc(ch.state) + '">' +
+        return '<button type="button" class="state-filter-chip ' + (active === ch.scope ? 'active' : '') + '" data-chip-scope="' + esc(ch.scope) + '">' +
                  esc(ch.label) + ' <span class="cnt">' + ch.count + '</span>' +
                '</button>';
       }).join('');
@@ -87,48 +62,36 @@
     function renderJobs() {
       var q = (searchInput.value || '').trim().toLowerCase();
       var sc = scopeSelect.value;
-      var stSlug = stateSelect.value;
-      var stObj = stSlug !== 'all' ? statesApi.findBySlugOrName(stSlug) : null;
 
       var filtered = allJobs.filter(function (j) {
-        var jScope = statesApi.inferJobScope(j);
-        var jState = statesApi.inferJobState(j);
-        if (sc !== 'all' && jScope !== sc) return false;
-        if (stObj && jState.toLowerCase() !== stObj.name.toLowerCase()) return false;
+        if (sc === 'Rajasthan' && !isRajasthanJob(j)) return false;
+        if (sc === 'Central' && !isCentralJob(j)) return false;
         if (q) {
-          var hay = [j.organizationName, j.recruitmentName, j.postName, j.qualification, jState, jScope].join(' ').toLowerCase();
+          var hay = [j.organizationName, j.recruitmentName, j.postName, j.qualification, j.state, j.jobScope].join(' ').toLowerCase();
           if (hay.indexOf(q) === -1) return false;
         }
         return true;
       });
 
       if (headingEl) {
-        if (stObj) {
-          headingEl.innerHTML = '<i class="fa-solid fa-location-dot"></i> ' + esc(stObj.name) + ' Government Jobs';
-        } else if (sc === 'Central') {
-          headingEl.innerHTML = '<i class="fa-solid fa-landmark"></i> Central Government Jobs (All India)';
-        } else if (sc === 'State') {
-          headingEl.innerHTML = '<i class="fa-solid fa-building-columns"></i> State-wise Government Jobs';
-        } else {
-          headingEl.innerHTML = '<i class="fa-solid fa-briefcase"></i> Central &amp; State Government Jobs';
-        }
+        if (sc === 'Rajasthan') headingEl.innerHTML = '<i class="fa-solid fa-location-dot"></i> Rajasthan Government Jobs';
+        else if (sc === 'Central') headingEl.innerHTML = '<i class="fa-solid fa-landmark"></i> Central Government Jobs';
+        else headingEl.innerHTML = '<i class="fa-solid fa-briefcase"></i> Rajasthan &amp; Central Government Jobs';
       }
 
       countLabel.textContent = filtered.length + (filtered.length === 1 ? ' job found' : ' jobs found');
       renderChips();
 
       if (!filtered.length) {
-        listEl.innerHTML = '<div class="state-box"><i class="fa-regular fa-folder-open"></i><p>No matching jobs found for this selection. Try choosing "All India" or clearing filters.</p></div>';
+        listEl.innerHTML = '<div class="state-box"><i class="fa-regular fa-folder-open"></i><p>No matching jobs found yet. Add verified Rajasthan or Central notifications in <strong>Admin Panel &rarr; Job Notifications</strong>.</p></div>';
         return;
       }
 
       listEl.innerHTML = filtered.map(function (j) {
         var link = cfg.articleUrl(j.slug, true);
-        var scope = statesApi.inferJobScope(j);
-        var stName = statesApi.inferJobState(j);
-        var locBadge = scope === 'Central'
-          ? '<span class="badge badge-central"><i class="fa-solid fa-landmark"></i> Central • All India</span>'
-          : '<span class="badge badge-state"><i class="fa-solid fa-location-dot"></i> ' + esc(stName || 'State Govt') + '</span>';
+        var locBadge = isRajasthanJob(j)
+          ? '<span class="badge badge-state"><i class="fa-solid fa-location-dot"></i> Rajasthan</span>'
+          : '<span class="badge badge-central"><i class="fa-solid fa-landmark"></i> Central • All India</span>';
 
         return '<div class="job-row">' +
                  '<div class="job-main">' +
@@ -145,25 +108,16 @@
     }
 
     searchInput.addEventListener('input', renderJobs);
-    scopeSelect.addEventListener('change', function () {
-      if (this.value === 'Central') stateSelect.value = 'all';
-      renderJobs();
-    });
-    stateSelect.addEventListener('change', function () {
-      if (this.value !== 'all') scopeSelect.value = 'State';
-      renderJobs();
-    });
+    scopeSelect.addEventListener('change', renderJobs);
     chipStrip.addEventListener('click', function (e) {
       var btn = e.target.closest('button[data-chip-scope]');
       if (!btn) return;
       scopeSelect.value = btn.getAttribute('data-chip-scope');
-      stateSelect.value = btn.getAttribute('data-chip-state');
       renderJobs();
     });
     clearBtn.addEventListener('click', function () {
       searchInput.value = '';
       scopeSelect.value = 'all';
-      stateSelect.value = 'all';
       window.history.replaceState(null, '', window.location.pathname);
       renderJobs();
     });
