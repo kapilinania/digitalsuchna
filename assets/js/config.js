@@ -42,7 +42,7 @@
 
     // PASTE YOUR DEPLOYED GOOGLE APPS SCRIPT WEB APP URL HERE:
     // Example: 'https://script.google.com/macros/s/AKfycb.../exec'
-    API_URL: 'https://script.google.com/macros/s/AKfycbwJ1pbS95qL66gOjNXW-pGV8IYGohKw8tpo0XukMy7BfaLPpxRLTNGUYtxrAAz7hy8V/exec',
+    API_URL: 'https://script.google.com/macros/s/AKfycbz3F0KL4H7Q2TOyeqOKBvgbybDvDIVd_LjXd4Wy1sWItHvx91OAX7af4ZU-q6h3gIa4/exec',
 
     // Allow administrators to preview/test the portal before connecting
     // Google Sheets. Automatically disabled as soon as API_URL is set.
