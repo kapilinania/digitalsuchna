@@ -23,7 +23,10 @@
         <div class="card">
           <div class="card-header">
             <h2>All Articles</h2>
-            <a class="btn btn-primary btn-sm" href="add-article.html"><i class="fa-solid fa-plus"></i> Add New Article</a>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" id="btn-import-rrb"><i class="fa-solid fa-file-import"></i> Import RRB Group D Guide</button>
+              <a class="btn btn-primary btn-sm" href="add-article.html"><i class="fa-solid fa-plus"></i> Add New Article</a>
+            </div>
           </div>
           <div class="card-body" style="display:flex;flex-wrap:wrap;gap:10px;border-bottom:1px solid var(--ad-border);">
             <input id="art-search" type="search" class="form-control" style="flex:1;min-width:200px;" placeholder="Search by title, slug, or tag...">

@@ -71,27 +71,61 @@
                 <div class="form-group"><label class="form-label" for="item-videoDesc">Short Description (Optional)</label><input id="item-videoDesc" class="form-control" placeholder="Brief summary shown under the video card"></div>
               </div>
               <div id="ad-fields-group" hidden>
-                <div class="form-grid-2">
-                  <div class="form-group"><label class="form-label" for="item-adLinkUrl">Destination Link URL *</label><input id="item-adLinkUrl" type="url" class="form-control" placeholder="https://example.com or WhatsApp/Telegram link"></div>
-                  <div class="form-group"><label class="form-label" for="item-adPlacement">Ad Placement</label>
+                <div class="form-grid-3">
+                  <div class="form-group"><label class="form-label" for="item-adType">Ad Type</label>
+                    <select id="item-adType" class="form-control">
+                      <option value="Custom Banner">Custom Banner / Promo Link</option>
+                      <option value="Embed Code">Meta / AdSense / HTML Embed Code</option>
+                    </select>
+                  </div>
+                  <div class="form-group"><label class="form-label" for="item-adPlacement">Display Location (Placement) *</label>
                     <select id="item-adPlacement" class="form-control">
-                      <option value="Home Top Banner">Home Top Banner</option>
-                      <option value="Home Middle Banner">Home Middle Banner</option>
-                      <option value="Sidebar / Article">Sidebar / Article</option>
-                      <option value="Footer Banner">Footer Banner</option>
+                      <option value="Home - Top (Below Hero)">Home - Top (Below Hero)</option>
+                      <option value="Home - After Jobs">Home - After Jobs</option>
+                      <option value="Home - Middle (Before Yojanas)">Home - Middle (Before Yojanas)</option>
+                      <option value="Home - Before Footer">Home - Before Footer</option>
+                      <option value="Blog - Top (After Title)">Blog - Top (After Title)</option>
+                      <option value="Blog - Middle (Inside Content)">Blog - Middle (Inside Content)</option>
+                      <option value="Blog - Bottom (After Content)">Blog - Bottom (After Content)</option>
+                      <option value="Blog - Sidebar">Blog - Sidebar</option>
+                      <option value="All Pages (Global Footer)">All Pages (Global Footer)</option>
+                    </select>
+                  </div>
+                  <div class="form-group"><label class="form-label" for="item-adCategory">Target Category</label>
+                    <select id="item-adCategory" class="form-control">
+                      <option value="all">All Pages / Categories</option>
+                      <option value="latest-jobs">Jobs Only</option>
+                      <option value="government-schemes">Yojanas / Schemes Only</option>
+                      <option value="admissions">Admissions Only</option>
+                      <option value="syllabus">Syllabus Only</option>
+                      <option value="education-news">Education News Only</option>
                     </select>
                   </div>
                 </div>
-                <div class="form-grid-2" style="align-items:end;">
-                  <div class="form-group"><label class="form-label" for="item-adImageUrl">Banner Image URL (Optional)</label><input id="item-adImageUrl" type="url" class="form-control" placeholder="https://... (Leave blank for clean text promo card)"></div>
-                  <div class="form-group" style="display:flex;gap:8px;align-items:center;">
-                    <input id="item-ad-file" type="file" accept="image/*" class="form-control">
-                    <button type="button" class="btn btn-outline btn-sm" id="btn-upload-ad-img"><i class="fa-solid fa-cloud-arrow-up"></i> Upload</button>
+                <div id="ad-custom-fields">
+                  <div class="form-grid-2">
+                    <div class="form-group"><label class="form-label" for="item-adLinkUrl">Destination Link URL *</label><input id="item-adLinkUrl" type="url" class="form-control" placeholder="https://example.com or WhatsApp/Telegram link"></div>
+                    <div class="form-group"><label class="form-label" for="item-adButtonText">Button Text</label><input id="item-adButtonText" class="form-control" value="Learn More" placeholder="e.g. Visit Now / Join Channel"></div>
+                  </div>
+                  <div class="form-grid-2" style="align-items:end;">
+                    <div class="form-group"><label class="form-label" for="item-adImageUrl">Banner Image URL (Optional)</label><input id="item-adImageUrl" type="url" class="form-control" placeholder="https://... (Leave blank for clean promo card)"></div>
+                    <div class="form-group" style="display:flex;gap:8px;align-items:center;">
+                      <input id="item-ad-file" type="file" accept="image/*" class="form-control">
+                      <button type="button" class="btn btn-outline btn-sm" id="btn-upload-ad-img"><i class="fa-solid fa-cloud-arrow-up"></i> Upload</button>
+                    </div>
+                  </div>
+                  <div class="form-group"><label class="form-label" for="item-adDesc">Short Description (Optional)</label><input id="item-adDesc" class="form-control" placeholder="Shown on text-based promo cards"></div>
+                </div>
+                <div id="ad-embed-fields" hidden>
+                  <div class="form-group">
+                    <label class="form-label" for="item-adEmbedCode">Meta Ads / Google AdSense / Custom HTML Snippet *</label>
+                    <textarea id="item-adEmbedCode" rows="4" class="form-control" placeholder="Paste your Meta Audience Network, Google AdSense <ins>...</ins>, or HTML embed code here (no coding needed in files)."></textarea>
+                    <div class="form-hint">Rendered directly inside the selected placement on your live website.</div>
                   </div>
                 </div>
                 <div class="form-grid-2">
-                  <div class="form-group"><label class="form-label" for="item-adButtonText">Button Text</label><input id="item-adButtonText" class="form-control" value="Learn More" placeholder="e.g. Visit Now / Join Channel"></div>
-                  <div class="form-group"><label class="form-label" for="item-adDesc">Short Description (Optional)</label><input id="item-adDesc" class="form-control" placeholder="Shown on text-based promo cards"></div>
+                  <div class="form-group"><label class="form-label" for="item-adStartDate">Start Date (Optional)</label><input id="item-adStartDate" type="date" class="form-control"></div>
+                  <div class="form-group"><label class="form-label" for="item-adEndDate">End Date (Optional)</label><input id="item-adEndDate" type="date" class="form-control"></div>
                 </div>
               </div>
               <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Entry</button>

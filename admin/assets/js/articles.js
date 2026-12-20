@@ -74,6 +74,42 @@
     document.getElementById('art-cat-filter').addEventListener('change', renderTable);
     document.getElementById('art-status-filter').addEventListener('change', renderTable);
 
+    var importRrbBtn = document.getElementById('btn-import-rrb');
+    if (importRrbBtn) {
+      importRrbBtn.addEventListener('click', function () {
+        var exists = allArticles.some(function (a) { return a.slug === 'railway-group-d-recruitment'; });
+        if (exists) {
+          window.DSAdminUI.toast('Railway RRB Group D blog is already in your Articles list! Click Edit to modify it.', 'success');
+          return;
+        }
+        importRrbBtn.disabled = true;
+        window.DSAdminApi.call('saveArticle', {
+          id: 'art-rrb-group-d',
+          title: 'Railway RRB Group D (Level-1) Recruitment Guide: Vacancies, Eligibility, Exam Pattern, PET, Salary & FAQs',
+          slug: 'railway-group-d-recruitment',
+          categorySlug: 'latest-jobs',
+          shortDescription: 'Complete guide to Indian Railways RRB Group D (Level-1) recruitment covering CEN 08/2024 (32,438 posts), CEN 09/2025 (22,195 posts), upcoming 35,600 approved posts update, eligibility, CBT pattern, PET standards, salary, and FAQs.',
+          contentHtml: '<h2>1. Vacancy Overview &amp; Recent CEN Cycles</h2><table><thead><tr><th>Cycle</th><th>Vacancies</th><th>Apply Window</th><th>Status</th></tr></thead><tbody><tr><td><strong>CEN 08/2024</strong></td><td>32,438 Posts</td><td>23 Jan 2025 – 22 Feb 2025</td><td>Closed</td></tr><tr><td><strong>CEN 09/2025</strong></td><td>22,195 Posts</td><td>31 Jan 2026 – 09 Mar 2026</td><td>Recent cycle</td></tr><tr><td><strong>Upcoming (Reported Approval)</strong></td><td>35,600 Posts</td><td>TBA via official CEN</td><td>Check rrb.indianrailways.gov.in</td></tr></tbody></table><h2>2. Qualification &amp; Age Limit</h2><ul><li><strong>Qualification:</strong> Class 10th pass OR ITI (NCVT/SCVT) OR NAC.</li><li><strong>Age Limit:</strong> 18–33 years (UR), +3 yrs OBC-NCL, +5 yrs SC/ST.</li></ul><h2>3. Fee &amp; Refund</h2><ul><li><strong>UR/OBC/EWS:</strong> ₹500 (₹400 refunded after CBT).</li><li><strong>SC/ST/Female/PwBD/Ex-SM:</strong> ₹250 (refunded after CBT).</li></ul><h2>4. Selection Process &amp; CBT Pattern</h2><p><strong>CBT &rarr; PET &rarr; Document Verification &rarr; Medical Exam</strong></p><p><img src="https://digitalsuchna.com/assets/images/rrb-group-d-process.jpg" alt="RRB Group D Selection Process"></p><table><thead><tr><th>Subject</th><th>Questions</th><th>Marks</th></tr></thead><tbody><tr><td>General Science</td><td>25</td><td>25</td></tr><tr><td>Mathematics</td><td>25</td><td>25</td></tr><tr><td>General Intelligence &amp; Reasoning</td><td>30</td><td>30</td></tr><tr><td>General Awareness &amp; Current Affairs</td><td>20</td><td>20</td></tr></tbody></table><p>Duration: 90 Minutes &bull; Negative Marking: 1/3rd mark.</p><h2>5. Physical Efficiency Test (PET)</h2><ul><li><strong>Male:</strong> 35 kg for 100 m in 2 min; 1,000 m run in 4 min 15 sec.</li><li><strong>Female:</strong> 20 kg for 100 m in 2 min; 1,000 m run in 5 min 40 sec.</li></ul><h2>6. Salary (7th CPC Level-1)</h2><p>Initial basic pay <strong>₹18,000/month</strong> + DA, HRA, TA.</p><h2>7. FAQs</h2><details class="faq-item"><summary>What is the minimum qualification for RRB Group D?</summary><div class="faq-answer">Class 10th pass OR ITI / NAC certificate. Verify post rules in official CEN PDF.</div></details><details class="faq-item"><summary>Is there negative marking in CBT?</summary><div class="faq-answer">Yes, 1/3rd mark is deducted for each incorrect answer.</div></details><div class="info-box" lang="hi"><strong>हिन्दी सारांश:</strong> किसी भी आवेदन से पहले आधिकारिक वेबसाइट (rrb.indianrailways.gov.in) पर नवीनतम CEN अधिसूचना की पुष्टि अवश्य करें।</div>',
+          featuredImage: 'https://digitalsuchna.com/assets/images/rrb-group-d-banner.svg',
+          youtubeUrl: '',
+          seoTitle: 'Railway RRB Group D Recruitment Guide: Vacancy, Eligibility, PET, Salary & FAQ | Digital Suchna',
+          metaDescription: 'Complete Railway RRB Group D (Level-1) guide covering CEN 08/2024, CEN 09/2025, upcoming 35,600 approved posts, eligibility, CBT pattern, PET, salary & FAQs.',
+          keywords: 'RRB Group D, Railway Group D vacancy, CEN 08/2024, CEN 09/2025',
+          tags: 'Railway, Group D, Central Govt, Level-1',
+          importantLinks: JSON.stringify([{ label: 'Official Indian Railways RRB Portal', url: 'https://rrb.indianrailways.gov.in' }]),
+          isFeatured: true,
+          isBreaking: true,
+          author: 'Digital Suchna Editorial',
+          status: 'Published'
+        }).then(function () {
+          window.DSAdminUI.toast('Railway RRB Group D blog imported! You can now edit it anytime.', 'success');
+          loadAll();
+        }).catch(function (err) {
+          window.DSAdminUI.toast(err.message, 'error');
+        }).finally(function () { importRrbBtn.disabled = false; });
+      });
+    }
+
     document.getElementById('articles-tbody').addEventListener('click', function (e) {
       var btn = e.target.closest('button[data-act]');
       if (!btn) return;

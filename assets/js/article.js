@@ -40,7 +40,12 @@
     }
   }
 
-  function renderArticle(article) {
+  function extractYouTubeId(url) {
+    var m = String(url || '').match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : '';
+  }
+
+  function renderArticle(article, allAds) {
     var el = document.getElementById('ds-article-root');
     if (!article) {
       el.innerHTML = '<div class="state-box"><i class="fa-regular fa-file-lines"></i><h2>Article Not Found</h2><p>This article may have been moved, unpublished, or the link may be incorrect.</p><a class="btn btn-primary" href="' + cfg.url('') + '">Return Home</a></div>';
@@ -92,6 +97,14 @@
     var bc = document.getElementById('ds-breadcrumb-current');
     if (bc) bc.textContent = article.title;
 
+    var ytId = extractYouTubeId(article.youtubeUrl);
+    var ytBlock = ytId
+      ? '<div class="video-embed-wrap"><iframe src="https://www.youtube.com/embed/' + encodeURIComponent(ytId) + '?rel=0" title="' + esc(article.title) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>'
+      : '';
+
+    var shareUrlEnc = encodeURIComponent(canonical);
+    var shareTitleEnc = encodeURIComponent(article.title);
+
     el.innerHTML =
       '<div class="d-flex align-center gap-2 flex-wrap">' +
         '<span class="badge badge-navy">' + esc(String(article.categorySlug || 'Update').replace(/-/g, ' ')) + '</span>' +
@@ -104,11 +117,47 @@
         '<span><i class="fa-regular fa-calendar"></i> Published: ' + fmtDate(article.publishedAt) + '</span>' +
         '<span><i class="fa-solid fa-rotate"></i> Updated: ' + fmtDate(article.updatedAt || article.publishedAt) + '</span>' +
       '</div>' +
+      '<div class="promo-ad-zone" id="ds-ad-blog-top" style="margin:0 0 18px;" hidden></div>' +
       (article.featuredImage ? '<img class="article-featured-img" src="' + safeUrl(article.featuredImage) + '" alt="' + esc(article.title) + '" loading="eager">' : '') +
       (article.shortDescription ? '<div class="article-summary-box"><strong>Quick Summary:</strong> ' + esc(article.shortDescription) + '</div>' : '') +
-      '<div class="article-content">' + sanitizeHtml(article.contentHtml || '') + linksHtml + '</div>' +
+      ytBlock +
+      '<div class="article-content">' + sanitizeHtml(article.contentHtml || '') +
+        '<div class="promo-ad-zone" id="ds-ad-blog-mid" style="margin:18px 0;" hidden></div>' +
+        linksHtml +
+      '</div>' +
+      '<div class="promo-ad-zone" id="ds-ad-blog-bottom" style="margin:18px 0;" hidden></div>' +
+      '<div class="share-bar">' +
+        '<strong><i class="fa-solid fa-share-nodes"></i> Share:</strong>' +
+        '<a class="share-btn wa" href="https://wa.me/?text=' + shareTitleEnc + '%20-%20' + shareUrlEnc + '" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>' +
+        '<a class="share-btn tg" href="https://t.me/share/url?url=' + shareUrlEnc + '&amp;text=' + shareTitleEnc + '" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-telegram"></i> Telegram</a>' +
+        '<button type="button" class="share-btn" id="btn-dyn-copy-link"><i class="fa-regular fa-copy"></i> Copy Link</button>' +
+      '</div>' +
+      '<div class="author-box">' +
+        '<img src="' + cfg.url('assets/logo/logo.webp') + '" alt="Digital Suchna">' +
+        '<div><h4>' + esc(article.author || 'Digital Suchna Editorial Team') + '</h4><p>Verified Rajasthan &amp; Central jobs, Yojanas, admissions, and student guides.</p></div>' +
+      '</div>' +
       '<div class="disclaimer-box"><i class="fa-solid fa-triangle-exclamation"></i> <strong>Official Source Note:</strong> Always verify information, dates, and instructions on the official government or institution website before taking action.</div>' +
       tagsHtml;
+
+    var copyBtn = document.getElementById('btn-dyn-copy-link');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function () {
+        navigator.clipboard.writeText(window.location.href).then(function () {
+          copyBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+          setTimeout(function () { copyBtn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy Link'; }, 2000);
+        }).catch(function () {});
+      });
+    }
+
+    if (window.DSLayout && window.DSLayout.renderPromoAds) {
+      var ads = allAds || [];
+      window.DSLayout.renderPromoAds(ads, document.getElementById('ds-ad-blog-top'), 'Blog - Top (After Title)', article.categorySlug);
+      window.DSLayout.renderPromoAds(ads, document.getElementById('ds-ad-blog-mid'), 'Blog - Middle (Inside Content)', article.categorySlug);
+      window.DSLayout.renderPromoAds(ads, document.getElementById('ds-ad-blog-bottom'), 'Blog - Bottom (After Content)', article.categorySlug);
+      document.querySelectorAll('[data-promo-placement="Blog - Sidebar"]').forEach(function (sb) {
+        window.DSLayout.renderPromoAds(ads, sb, 'Blog - Sidebar', article.categorySlug);
+      });
+    }
   }
 
   function renderJob(job) {
@@ -208,8 +257,8 @@
         window.DSApi.fetchJobBySlug(slug).then(function (r) { renderJob(r.job); });
       } else {
         var localArt = (data.articles || []).find(function (a) { return a.slug === slug; });
-        if (localArt) { renderArticle(localArt); return; }
-        window.DSApi.fetchArticleBySlug(slug).then(function (r) { renderArticle(r.article); });
+        if (localArt) { renderArticle(localArt, data.advertisements); return; }
+        window.DSApi.fetchArticleBySlug(slug).then(function (r) { renderArticle(r.article, data.advertisements); });
       }
     });
   });

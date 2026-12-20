@@ -268,11 +268,19 @@ function runTests() {
     const vid = env.post({ action: 'saveSimpleItem', token, data: { sheet: 'Videos', title: 'RRB Guide Video', youtubeUrl: 'https://youtu.be/dQw4w9WgXcQ', category: 'Job Update', status: 'Published' } });
     assert.equal(vid.ok, true);
     assert.equal(env.get({ action: 'getVideos' }).data.videos.length, 1);
-    const ad = env.post({ action: 'saveSimpleItem', token, data: { sheet: 'Advertisements', title: 'Promo Banner', linkUrl: 'https://digitalsuchna.com', placement: 'Home Top Banner', buttonText: 'Open', status: 'Published' } });
+    const ad = env.post({ action: 'saveSimpleItem', token, data: { sheet: 'Advertisements', title: 'Promo Banner', adType: 'Custom Banner', linkUrl: 'https://digitalsuchna.com', placement: 'Home - Top (Below Hero)', targetCategory: 'all', buttonText: 'Open', status: 'Published' } });
     assert.equal(ad.ok, true);
-    assert.equal(env.get({ action: 'getAdvertisements' }).data.advertisements.length, 1);
+    const embedAd = env.post({ action: 'saveSimpleItem', token, data: { sheet: 'Advertisements', title: 'Meta Ad Unit', adType: 'Embed Code', embedCode: '<div class="meta-unit">Ad</div>', placement: 'Blog - Middle (Inside Content)', targetCategory: 'latest-jobs', status: 'Published' } });
+    assert.equal(embedAd.ok, true);
+    assert.equal(env.get({ action: 'getAdvertisements' }).data.advertisements.length, 2);
     assert.equal(env.get({ action: 'getBootstrap' }).data.videos.length, 1);
-    assert.equal(env.get({ action: 'getBootstrap' }).data.advertisements.length, 1);
+    assert.equal(env.get({ action: 'getBootstrap' }).data.advertisements.length, 2);
+  });
+
+  check('seedRailwayBlog creates editable article inside Articles sheet', () => {
+    env.sandbox.seedRailwayBlog();
+    const list = env.post({ action: 'listArticles', token }).data.articles;
+    assert.ok(list.some((a) => a.slug === 'railway-group-d-recruitment'));
   });
 
   check('public contact submission & admin inbox management', () => {
@@ -293,11 +301,12 @@ function runTests() {
 
   check('dashboard stats & dynamic XML sitemap include published records', () => {
     const stats = env.post({ action: 'getDashboardStats', token });
-    assert.equal(stats.data.stats.publishedArticles, 1);
+    assert.equal(stats.data.stats.publishedArticles, 2);
     assert.equal(stats.data.stats.latestJobs, 1);
     assert.ok(stats.data.recentActivity.length > 0);
     const sm = env.post({ action: 'exportSitemapXml', token });
     assert.ok(sm.data.xml.includes('https://digitalsuchna.com/test-scheme-guide-2/'));
+    assert.ok(sm.data.xml.includes('https://digitalsuchna.com/railway-group-d-recruitment/'));
     assert.ok(sm.data.xml.includes('https://digitalsuchna.com/test-recruitment-2026/'));
   });
 

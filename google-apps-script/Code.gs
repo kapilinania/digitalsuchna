@@ -340,6 +340,7 @@ function doPost(e) {
           shortDescription: String(data.shortDescription || '').trim(),
           contentHtml: String(data.contentHtml || ''),
           featuredImage: sanitizePublicUrl_(data.featuredImage),
+          youtubeUrl: sanitizePublicUrl_(data.youtubeUrl),
           seoTitle: String(data.seoTitle || artTitle).trim(),
           metaDescription: String(data.metaDescription || data.shortDescription || '').trim(),
           keywords: String(data.keywords || '').trim(),
@@ -494,11 +495,18 @@ function doPost(e) {
           itemPayload.description = String(data.description || '').trim();
           itemPayload.createdAt = data.createdAt || sNow;
         } else if (saveSheet === 'Advertisements') {
+          var adType = String(data.adType || 'Custom Banner').trim();
+          if (['Custom Banner', 'Embed Code'].indexOf(adType) === -1) adType = 'Custom Banner';
+          itemPayload.adType = adType;
           itemPayload.imageUrl = sanitizePublicUrl_(data.imageUrl);
           itemPayload.linkUrl = sanitizePublicUrl_(data.linkUrl);
-          itemPayload.placement = String(data.placement || 'Home Top Banner').trim();
+          itemPayload.embedCode = String(data.embedCode || '');
+          itemPayload.placement = String(data.placement || 'Home - Top (Below Hero)').trim();
+          itemPayload.targetCategory = String(data.targetCategory || 'all').trim();
           itemPayload.buttonText = String(data.buttonText || 'Learn More').trim();
           itemPayload.description = String(data.description || '').trim();
+          itemPayload.startDate = String(data.startDate || '').trim();
+          itemPayload.endDate = String(data.endDate || '').trim();
           itemPayload.createdAt = data.createdAt || sNow;
         } else {
           itemPayload.organization = String(data.organization || '').trim();

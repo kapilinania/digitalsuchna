@@ -6,7 +6,8 @@
     'contactPhone', 'contactEmail', 'footerAbout', 'homepageAnnouncement',
     'seoDefaultTitle', 'seoDefaultDescription', 'whatsappUrl', 'telegramUrl',
     'youtubeUrl', 'facebookUrl', 'instagramUrl', 'adsEnabled',
-    'adHeaderCode', 'adInArticleCode', 'driveFolderId', 'colorTheme'
+    'adHeaderCode', 'adInArticleCode', 'driveFolderId', 'colorTheme',
+    'metaPixelId', 'gaMeasurementId', 'headCustomCode'
   ];
 
   function renderPalettePicker(activeId) {

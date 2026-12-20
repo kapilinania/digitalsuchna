@@ -21,7 +21,7 @@ var DS_SHEETS = {
   ],
   Articles: [
     'id', 'title', 'slug', 'categorySlug', 'shortDescription', 'contentHtml',
-    'featuredImage', 'seoTitle', 'metaDescription', 'keywords', 'tags',
+    'featuredImage', 'youtubeUrl', 'seoTitle', 'metaDescription', 'keywords', 'tags',
     'importantLinks', 'isFeatured', 'isBreaking', 'author', 'status',
     'scheduledAt', 'publishedAt', 'updatedAt'
   ],
@@ -62,7 +62,9 @@ var DS_SHEETS = {
     'id', 'title', 'youtubeUrl', 'category', 'description', 'status', 'createdAt', 'updatedAt'
   ],
   Advertisements: [
-    'id', 'title', 'imageUrl', 'linkUrl', 'placement', 'buttonText', 'description', 'status', 'createdAt', 'updatedAt'
+    'id', 'title', 'adType', 'imageUrl', 'linkUrl', 'embedCode', 'placement',
+    'targetCategory', 'buttonText', 'description', 'startDate', 'endDate',
+    'status', 'createdAt', 'updatedAt'
   ],
   SiteSettings: [
     'key', 'value', 'updatedAt'
@@ -224,7 +226,8 @@ function saveSettingsMap_(updates) {
     'contactPhone', 'contactEmail', 'footerAbout', 'homepageAnnouncement',
     'seoDefaultTitle', 'seoDefaultDescription', 'whatsappUrl', 'telegramUrl',
     'youtubeUrl', 'facebookUrl', 'instagramUrl', 'adsEnabled',
-    'adHeaderCode', 'adInArticleCode', 'driveFolderId', 'colorTheme'
+    'adHeaderCode', 'adInArticleCode', 'driveFolderId', 'colorTheme',
+    'metaPixelId', 'gaMeasurementId', 'headCustomCode'
   ];
   Object.keys(updates || {}).forEach(function (k) {
     if (allowedKeys.indexOf(k) === -1) return;
@@ -897,6 +900,7 @@ function doPost(e) {
           shortDescription: String(data.shortDescription || '').trim(),
           contentHtml: String(data.contentHtml || ''),
           featuredImage: sanitizePublicUrl_(data.featuredImage),
+          youtubeUrl: sanitizePublicUrl_(data.youtubeUrl),
           seoTitle: String(data.seoTitle || artTitle).trim(),
           metaDescription: String(data.metaDescription || data.shortDescription || '').trim(),
           keywords: String(data.keywords || '').trim(),
@@ -1051,11 +1055,18 @@ function doPost(e) {
           itemPayload.description = String(data.description || '').trim();
           itemPayload.createdAt = data.createdAt || sNow;
         } else if (saveSheet === 'Advertisements') {
+          var adType = String(data.adType || 'Custom Banner').trim();
+          if (['Custom Banner', 'Embed Code'].indexOf(adType) === -1) adType = 'Custom Banner';
+          itemPayload.adType = adType;
           itemPayload.imageUrl = sanitizePublicUrl_(data.imageUrl);
           itemPayload.linkUrl = sanitizePublicUrl_(data.linkUrl);
-          itemPayload.placement = String(data.placement || 'Home Top Banner').trim();
+          itemPayload.embedCode = String(data.embedCode || '');
+          itemPayload.placement = String(data.placement || 'Home - Top (Below Hero)').trim();
+          itemPayload.targetCategory = String(data.targetCategory || 'all').trim();
           itemPayload.buttonText = String(data.buttonText || 'Learn More').trim();
           itemPayload.description = String(data.description || '').trim();
+          itemPayload.startDate = String(data.startDate || '').trim();
+          itemPayload.endDate = String(data.endDate || '').trim();
           itemPayload.createdAt = data.createdAt || sNow;
         } else {
           itemPayload.organization = String(data.organization || '').trim();
@@ -1330,4 +1341,46 @@ function createInitialAdmin() {
 
   logActivity_(username, 'CREATE_ADMIN', 'Admin', admin.id, 'Initial admin created via Setup.gs');
   Logger.log('Admin account "' + username + '" created successfully. ADMIN_PASSWORD property has been cleared.');
+}
+
+/**
+ * Optional one-click helper: inserts the full Railway RRB Group D guide as a
+ * real, editable article in the Articles worksheet (so it shows up inside
+ * Admin Panel -> All Articles and can be edited anytime).
+ */
+function seedRailwayBlog() {
+  var existing = readAllRows_('Articles').filter(function (a) {
+    return String(a.slug) === 'railway-group-d-recruitment';
+  });
+  if (existing.length) {
+    Logger.log('Article "railway-group-d-recruitment" already exists in Articles sheet.');
+    return;
+  }
+  var now = new Date().toISOString();
+  upsertRow_('Articles', 'id', {
+    id: 'art-rrb-group-d',
+    title: 'Railway RRB Group D (Level-1) Recruitment Guide: Vacancies, Eligibility, Exam Pattern, PET, Salary & FAQs',
+    slug: 'railway-group-d-recruitment',
+    categorySlug: 'latest-jobs',
+    shortDescription: 'Complete guide to Indian Railways RRB Group D (Level-1) recruitment covering CEN 08/2024 (32,438 posts), CEN 09/2025 (22,195 posts), upcoming 35,600 approved posts update, eligibility, CBT exam pattern, PET standards, salary, and FAQs.',
+    contentHtml: '<h2>1. Vacancy Overview &amp; Recent CEN Cycles</h2><table><thead><tr><th>Notification / Cycle</th><th>Total Vacancies</th><th>Application Window</th><th>Status</th></tr></thead><tbody><tr><td><strong>CEN 08/2024</strong></td><td>32,438 Posts</td><td>23 Jan 2025 – 22 Feb 2025</td><td>Previous cycle (closed)</td></tr><tr><td><strong>CEN 09/2025</strong></td><td>22,195 Posts</td><td>31 Jan 2026 – 09 Mar 2026</td><td>Recent cycle</td></tr><tr><td><strong>Upcoming Cycle (Reported Approval)</strong></td><td>35,600 Posts (15 categories)</td><td>To be announced via official CEN</td><td>Check rrb.indianrailways.gov.in</td></tr></tbody></table><h2>2. Educational Qualification &amp; Age Limit</h2><ul><li><strong>Qualification:</strong> Class 10th pass from a recognized board OR ITI (NCVT/SCVT) OR NAC granted by NCVT.</li><li><strong>Age Limit:</strong> 18–33 years (General/UR), +3 yrs OBC-NCL, +5 yrs SC/ST (verify cutoff date in official CEN).</li></ul><h2>3. Application Fee &amp; Refund</h2><ul><li><strong>UR / OBC / EWS:</strong> ₹500 (₹400 refunded after appearing in CBT, minus bank charges).</li><li><strong>SC / ST / Female / PwBD / Ex-SM / Minorities:</strong> ₹250 (refunded after appearing in CBT).</li></ul><h2>4. Selection Process &amp; CBT Exam Pattern</h2><p>Stages: <strong>1. Single-Stage CBT &rarr; 2. PET &rarr; 3. Document Verification &rarr; 4. Medical Exam</strong>.</p><p><img src="https://digitalsuchna.com/assets/images/rrb-group-d-process.jpg" alt="RRB Group D Selection Process"></p><table><thead><tr><th>Subject</th><th>Questions</th><th>Marks</th><th>Duration</th></tr></thead><tbody><tr><td>General Science</td><td>25</td><td>25</td><td>90 Minutes (1/3rd negative marking)</td></tr><tr><td>Mathematics</td><td>25</td><td>25</td><td>—</td></tr><tr><td>General Intelligence &amp; Reasoning</td><td>30</td><td>30</td><td>—</td></tr><tr><td>General Awareness &amp; Current Affairs</td><td>20</td><td>20</td><td>—</td></tr></tbody></table><h2>5. Physical Efficiency Test (PET)</h2><ul><li><strong>Male:</strong> Lift 35 kg for 100 m in 2 min; Run 1,000 m in 4 min 15 sec.</li><li><strong>Female:</strong> Lift 20 kg for 100 m in 2 min; Run 1,000 m in 5 min 40 sec.</li></ul><h2>6. Salary (7th CPC Level-1)</h2><p>Initial basic pay: <strong>₹18,000/month</strong> + DA, HRA, TA, and applicable allowances.</p><h2>7. Frequently Asked Questions</h2><details class="faq-item"><summary>What is the minimum qualification for RRB Group D?</summary><div class="faq-answer">Class 10th pass OR ITI / NAC certificate. Always check the official CEN PDF.</div></details><details class="faq-item"><summary>Is there negative marking in the CBT exam?</summary><div class="faq-answer">Yes, 1/3rd mark is deducted for each incorrect answer.</div></details><div class="info-box" lang="hi"><strong>हिन्दी सारांश:</strong> रेलवे भर्ती बोर्ड (RRB) लेवल-1 (ग्रुप डी) भर्ती के लिए किसी भी आवेदन से पहले आधिकारिक वेबसाइट (rrb.indianrailways.gov.in) पर नवीनतम अधिसूचना की पुष्टि अवश्य करें।</div>',
+    featuredImage: 'https://digitalsuchna.com/assets/images/rrb-group-d-banner.svg',
+    youtubeUrl: '',
+    seoTitle: 'Railway RRB Group D Recruitment Guide: Vacancy, Eligibility, PET, Salary & FAQ | Digital Suchna',
+    metaDescription: 'Complete Railway RRB Group D (Level-1) guide covering CEN 08/2024, CEN 09/2025, upcoming 35,600 approved posts, eligibility, CBT pattern, PET, salary & FAQs.',
+    keywords: 'RRB Group D, Railway Group D vacancy, CEN 08/2024, CEN 09/2025, Digital Suchna',
+    tags: 'Railway, Group D, Central Govt, Level-1',
+    importantLinks: JSON.stringify([
+      { label: 'Official Indian Railways RRB Portal', url: 'https://rrb.indianrailways.gov.in' },
+      { label: 'National Portal of India', url: 'https://www.india.gov.in/' }
+    ]),
+    isFeatured: true,
+    isBreaking: true,
+    author: 'Digital Suchna Editorial',
+    status: 'Published',
+    scheduledAt: '',
+    publishedAt: now,
+    updatedAt: now
+  });
+  Logger.log('Seeded editable Railway RRB Group D blog into Articles sheet.');
 }

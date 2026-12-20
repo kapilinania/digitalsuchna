@@ -1013,6 +1013,18 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; }
 .ds-modal-frame-wrap { position: relative; aspect-ratio: 16 / 9; background: #000; }
 .ds-modal-frame-wrap iframe { width: 100%; height: 100%; border: 0; display: block; }
 
+.video-embed-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--ds-radius);
+  overflow: hidden;
+  border: 1px solid var(--ds-border);
+  background: #000;
+  margin: 16px 0 20px;
+}
+.video-embed-wrap iframe { width: 100%; height: 100%; border: 0; display: block; }
+
 /* Admin-Managed Advertisement / Promo Banner */
 .promo-ad-zone { margin: 20px 0 0; }
 .promo-ad-zone[hidden] { display: none !important; }

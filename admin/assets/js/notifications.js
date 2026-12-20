@@ -37,11 +37,21 @@
     resetForm();
   }
 
+  function syncAdTypeFields() {
+    var adTypeEl = document.getElementById('item-adType');
+    var isEmbed = adTypeEl && adTypeEl.value === 'Embed Code';
+    var customEl = document.getElementById('ad-custom-fields');
+    var embedEl = document.getElementById('ad-embed-fields');
+    if (customEl) customEl.hidden = isEmbed;
+    if (embedEl) embedEl.hidden = !isEmbed;
+  }
+
   function resetForm() {
     document.getElementById('simple-form').reset();
     document.getElementById('item-id').value = '';
     var btnTxt = document.getElementById('item-adButtonText');
     if (btnTxt) btnTxt.value = 'Learn More';
+    syncAdTypeFields();
   }
 
   function loadCurrent() {
@@ -103,7 +113,9 @@
             return '<tr><td><strong>' + esc(it.title) + '</strong><br><small style="color:#64748b;">' + esc(it.youtubeUrl || '') + '</small></td><td><span class="badge badge-navy">' + esc(it.category || 'Update') + '</span></td><td>' + statusBadge + '</td><td style="white-space:nowrap;">' + actions + '</td></tr>';
           }
           if (m.isAd) {
-            return '<tr><td><strong>' + esc(it.title) + '</strong><br><small style="color:#64748b;">' + esc(it.linkUrl || '') + '</small></td><td><span class="badge badge-orange">' + esc(it.placement || 'Home Top Banner') + '</span></td><td>' + statusBadge + '</td><td style="white-space:nowrap;">' + actions + '</td></tr>';
+            var typeTag = it.adType === 'Embed Code' ? '<span class="badge badge-navy">Embed Code</span> ' : '<span class="badge badge-published">Banner</span> ';
+            var catNote = it.targetCategory && it.targetCategory !== 'all' ? ' &bull; ' + esc(it.targetCategory) : '';
+            return '<tr><td>' + typeTag + '<strong>' + esc(it.title) + '</strong><br><small style="color:#64748b;">' + esc(it.linkUrl || 'Meta / AdSense HTML Snippet') + catNote + '</small></td><td><span class="badge badge-orange">' + esc(it.placement || 'Home - Top (Below Hero)') + '</span></td><td>' + statusBadge + '</td><td style="white-space:nowrap;">' + actions + '</td></tr>';
           }
           return '<tr>' +
             '<td><strong>' + esc(it.title) + '</strong><br><small style="color:#64748b;">' + esc(it.organization) + '</small></td>' +
@@ -141,6 +153,9 @@
       });
     }
 
+    var adTypeSel = document.getElementById('item-adType');
+    if (adTypeSel) adTypeSel.addEventListener('change', syncAdTypeFields);
+
     document.getElementById('simple-reset-btn').addEventListener('click', resetForm);
 
     document.getElementById('simple-form').addEventListener('submit', function (e) {
@@ -164,13 +179,22 @@
           return;
         }
       } else if (m.isAd) {
+        payload.adType = document.getElementById('item-adType').value;
         payload.linkUrl = document.getElementById('item-adLinkUrl').value.trim();
         payload.imageUrl = document.getElementById('item-adImageUrl').value.trim();
+        payload.embedCode = document.getElementById('item-adEmbedCode').value.trim();
         payload.placement = document.getElementById('item-adPlacement').value;
+        payload.targetCategory = document.getElementById('item-adCategory').value;
         payload.buttonText = document.getElementById('item-adButtonText').value.trim() || 'Learn More';
         payload.description = document.getElementById('item-adDesc').value.trim();
-        if (!payload.linkUrl) {
-          window.DSAdminUI.toast('Please enter the advertisement link URL.', 'error');
+        payload.startDate = document.getElementById('item-adStartDate').value;
+        payload.endDate = document.getElementById('item-adEndDate').value;
+        if (payload.adType === 'Custom Banner' && !payload.linkUrl) {
+          window.DSAdminUI.toast('Please enter the advertisement destination link URL.', 'error');
+          return;
+        }
+        if (payload.adType === 'Embed Code' && !payload.embedCode) {
+          window.DSAdminUI.toast('Please paste the Meta / AdSense / HTML embed code.', 'error');
           return;
         }
       } else {
@@ -217,11 +241,17 @@
           document.getElementById('item-videoCategory').value = it.category || 'Job Update';
           document.getElementById('item-videoDesc').value = it.description || '';
         } else if (m.isAd) {
+          document.getElementById('item-adType').value = it.adType || 'Custom Banner';
           document.getElementById('item-adLinkUrl').value = it.linkUrl || '';
           document.getElementById('item-adImageUrl').value = it.imageUrl || '';
-          document.getElementById('item-adPlacement').value = it.placement || 'Home Top Banner';
+          document.getElementById('item-adEmbedCode').value = it.embedCode || '';
+          document.getElementById('item-adPlacement').value = it.placement || 'Home - Top (Below Hero)';
+          document.getElementById('item-adCategory').value = it.targetCategory || 'all';
           document.getElementById('item-adButtonText').value = it.buttonText || 'Learn More';
           document.getElementById('item-adDesc').value = it.description || '';
+          document.getElementById('item-adStartDate').value = it.startDate ? String(it.startDate).slice(0, 10) : '';
+          document.getElementById('item-adEndDate').value = it.endDate ? String(it.endDate).slice(0, 10) : '';
+          syncAdTypeFields();
         } else {
           document.getElementById('item-org').value = it.organization || '';
           document.getElementById('item-officialUrl').value = it.officialUrl || '';

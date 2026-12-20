@@ -35,6 +35,7 @@
       shortDescription: document.getElementById('art-excerpt').value.trim(),
       contentHtml: quill ? quill.root.innerHTML : '',
       featuredImage: document.getElementById('art-image').value.trim(),
+      youtubeUrl: (document.getElementById('art-youtube') || {}).value ? document.getElementById('art-youtube').value.trim() : '',
       seoTitle: document.getElementById('art-seo-title').value.trim(),
       metaDescription: document.getElementById('art-meta-desc').value.trim(),
       keywords: document.getElementById('art-keywords').value.trim(),
@@ -80,6 +81,8 @@
     document.getElementById('art-excerpt').value = a.shortDescription || '';
     if (quill) quill.clipboard.dangerouslyPasteHTML(window.DSSanitize.sanitizeHtml(a.contentHtml || ''));
     document.getElementById('art-image').value = a.featuredImage || '';
+    var ytEl = document.getElementById('art-youtube');
+    if (ytEl) ytEl.value = a.youtubeUrl || '';
     document.getElementById('art-seo-title').value = a.seoTitle || '';
     document.getElementById('art-meta-desc').value = a.metaDescription || '';
     document.getElementById('art-keywords').value = a.keywords || '';
@@ -130,7 +133,28 @@
       slugTouched = Boolean(this.value.trim());
     });
 
-    // Quick Rich Content Helpers
+    function extractYtId(url) {
+      var m = String(url || '').match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : '';
+    }
+
+    // Quick Rich Content Helpers (WordPress-style)
+    document.getElementById('btn-ins-yt').addEventListener('click', function () {
+      var u = window.prompt('Paste YouTube Video URL (youtube.com/watch?v=... or youtu.be/...):', 'https://');
+      var id = extractYtId(u);
+      if (!id) { if (u) window.DSAdminUI.toast('Please enter a valid YouTube link.', 'error'); return; }
+      insertSnippet('<p><div class="video-embed-wrap"><iframe src="https://www.youtube.com/embed/' + id + '" allowfullscreen loading="lazy"></iframe></div></p><p><br></p>');
+    });
+    document.getElementById('btn-ins-faq').addEventListener('click', function () {
+      var q = window.prompt('FAQ Question:', 'What is the last date to apply?');
+      var a = window.prompt('FAQ Answer:', 'Please check the official notification PDF for verified dates.');
+      if (q && a) {
+        insertSnippet('<details class="faq-item"><summary>' + window.DSSanitize.escapeHtml(q) + '</summary><div class="faq-answer">' + window.DSSanitize.escapeHtml(a) + '</div></details><p><br></p>');
+      }
+    });
+    document.getElementById('btn-ins-hindi').addEventListener('click', function () {
+      insertSnippet('<div class="info-box" lang="hi"><strong>हिन्दी सारांश:</strong> यहाँ महत्वपूर्ण जानकारी हिन्दी में लिखें।</div><p><br></p>');
+    });
     document.getElementById('btn-ins-table').addEventListener('click', function () {
       insertSnippet('<table><thead><tr><th>Detail</th><th>Information</th></tr></thead><tbody><tr><td>Organization</td><td>Enter Value</td></tr><tr><td>Last Date</td><td>Enter Value</td></tr></tbody></table><p><br></p>');
     });

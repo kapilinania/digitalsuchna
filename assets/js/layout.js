@@ -39,26 +39,51 @@
     return '';
   }
 
-  function renderHeader(settings, announcements, categories, isDemo) {
+  function renderHeader(settings, announcements, categories, isDemo, articles) {
     var container = document.getElementById('ds-header');
     if (!container) return;
 
     var siteName = (settings && settings.siteName) || cfg.SITE_NAME;
-    var tagline = (settings && settings.siteTagline) || 'Central & State Jobs Portal';
+    var tagline = (settings && settings.siteTagline) || 'Rajasthan & Central Jobs';
     var logo = (settings && settings.logoUrl) ? safeUrl(cfg.url(settings.logoUrl)) : cfg.url(cfg.LOGO_PATH);
     var activeKey = getActiveKey();
 
-    var annItems = (announcements || []).filter(function (a) { return a.status !== 'Draft'; });
+    // Build Latest Blogs + Active Announcements Marquee (placed directly BELOW navbar!)
+    var tickerEntries = [];
+    (articles || []).filter(function (a) { return String(a.status || 'Published').toLowerCase() === 'published'; }).slice(0, 8).forEach(function (a) {
+      tickerEntries.push({
+        title: a.title,
+        linkUrl: cfg.articleUrl(a.slug, false),
+        isBlog: true
+      });
+    });
+    (announcements || []).filter(function (a) { return a.status !== 'Draft'; }).forEach(function (a) {
+      tickerEntries.push({
+        title: a.title,
+        linkUrl: a.linkUrl ? cfg.url(a.linkUrl) : '#',
+        isBlog: false
+      });
+    });
+    // Always include featured guide in marquee if not already added from Sheets
+    if (!tickerEntries.some(function (t) { return String(t.linkUrl).indexOf('railway-group-d-recruitment') !== -1; })) {
+      tickerEntries.push({
+        title: 'Railway RRB Group D (Level-1) Guide: Vacancy, Pattern, PET, Salary & FAQs',
+        linkUrl: cfg.url('railway-group-d-recruitment/'),
+        isBlog: true
+      });
+    }
+
     var tickerBarHtml = '';
-    if (annItems.length) {
-      var tickerHtml = annItems.concat(annItems).map(function (a) {
-        var href = a.linkUrl ? safeUrl(cfg.url(a.linkUrl)) : '#';
-        return '<a class="announcement-item" href="' + href + '"><span class="announcement-dot"></span>' + esc(a.title) + '</a>';
+    if (tickerEntries.length) {
+      var tickerHtml = tickerEntries.concat(tickerEntries).map(function (t) {
+        return '<a class="announcement-item" href="' + safeUrl(t.linkUrl) + '">' +
+                 '<span class="announcement-dot"></span>' + esc(t.title) +
+               '</a>';
       }).join('');
       tickerBarHtml =
-        '<div class="announcement-bar" role="region" aria-label="Latest Updates">' +
+        '<div class="announcement-bar" role="region" aria-label="Latest Blogs Marquee">' +
           '<div class="container announcement-inner">' +
-            '<span class="announcement-badge"><i class="fa-solid fa-bolt"></i> Live</span>' +
+            '<span class="announcement-badge"><i class="fa-solid fa-fire"></i> Latest Blogs</span>' +
             '<div class="announcement-viewport"><div class="announcement-track">' + tickerHtml + '</div></div>' +
           '</div>' +
         '</div>';
@@ -94,14 +119,13 @@
 
     container.innerHTML =
       demoHtml +
-      tickerBarHtml +
       '<header class="site-header">' +
         '<div class="container header-inner">' +
           '<a class="brand" href="' + cfg.url('') + '">' +
             '<span class="brand-logo-wrap"><img src="' + logo + '" alt="' + esc(siteName) + '" width="44" height="44"></span>' +
             '<span>' +
               '<span class="brand-name">' + brandDisplay + '</span>' +
-              '<span class="brand-tagline">' + esc(tagline.length > 40 ? 'Central & State Jobs Portal' : tagline) + '</span>' +
+              '<span class="brand-tagline">' + esc(tagline.length > 40 ? 'Rajasthan & Central Jobs' : tagline) + '</span>' +
             '</span>' +
           '</a>' +
           '<nav class="main-nav" id="ds-main-nav" aria-label="Primary Navigation">' +
@@ -115,7 +139,8 @@
             '</button>' +
           '</div>' +
         '</div>' +
-      '</header>';
+      '</header>' +
+      tickerBarHtml;
 
     var toggle = document.getElementById('ds-mobile-toggle');
     var nav = document.getElementById('ds-main-nav');
@@ -224,12 +249,35 @@
     });
   }
 
-  function renderPromoAds(ads, containerEl, placement) {
+  function isAdInSchedule(ad) {
+    var today = new Date().toISOString().slice(0, 10);
+    if (ad.startDate && String(ad.startDate).slice(0, 10) > today) return false;
+    if (ad.endDate && String(ad.endDate).slice(0, 10) < today) return false;
+    return true;
+  }
+
+  function injectHtmlWithScripts(container, html) {
+    container.innerHTML = html;
+    container.querySelectorAll('script').forEach(function (oldScript) {
+      var s = document.createElement('script');
+      for (var i = 0; i < oldScript.attributes.length; i++) {
+        s.setAttribute(oldScript.attributes[i].name, oldScript.attributes[i].value);
+      }
+      s.textContent = oldScript.textContent;
+      oldScript.parentNode.replaceChild(s, oldScript);
+    });
+  }
+
+  function renderPromoAds(ads, containerEl, placement, categorySlug) {
     if (!containerEl) return;
     var matching = (ads || []).filter(function (a) {
-      return String(a.status || 'Published').toLowerCase() === 'published' &&
-             String(a.placement || 'Home Top Banner') === placement &&
-             a.linkUrl;
+      if (String(a.status || 'Published').toLowerCase() !== 'published') return false;
+      if (!isAdInSchedule(a)) return false;
+      var pl = String(a.placement || 'Home - Top (Below Hero)');
+      if (pl !== placement) return false;
+      var targetCat = String(a.targetCategory || 'all').toLowerCase();
+      if (targetCat !== 'all' && categorySlug && targetCat !== String(categorySlug).toLowerCase()) return false;
+      return a.adType === 'Embed Code' ? Boolean(a.embedCode) : Boolean(a.linkUrl);
     });
     if (!matching.length) {
       containerEl.hidden = true;
@@ -238,6 +286,11 @@
     }
     var ad = matching[0];
     containerEl.hidden = false;
+    if (ad.adType === 'Embed Code' && ad.embedCode) {
+      containerEl.innerHTML = '<div class="promo-ad-card" style="display:block;padding:12px;"><div style="margin-bottom:6px;"><span class="promo-ad-label inline">Sponsored</span></div><div class="promo-embed-slot"></div></div>';
+      injectHtmlWithScripts(containerEl.querySelector('.promo-embed-slot'), ad.embedCode);
+      return;
+    }
     if (ad.imageUrl) {
       containerEl.innerHTML =
         '<a class="promo-ad-card has-banner" href="' + safeUrl(ad.linkUrl) + '" target="_blank" rel="noopener noreferrer sponsored">' +
@@ -256,22 +309,60 @@
     }
   }
 
+  function injectTrackingAndHeadScripts(settings) {
+    if (!settings) return;
+    // Meta Pixel ID (WordPress-style plug-and-play)
+    var pixelId = String(settings.metaPixelId || '').replace(/[^0-9]/g, '');
+    if (pixelId && !window.__dsPixelLoaded) {
+      window.__dsPixelLoaded = true;
+      !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+      window.fbq('init', pixelId);
+      window.fbq('track', 'PageView');
+    }
+    // Google Analytics 4 (G-XXXXXXXXXX)
+    var gaId = String(settings.gaMeasurementId || '').trim();
+    if (/^G-[A-Z0-9]+$/i.test(gaId) && !window.__dsGaLoaded) {
+      window.__dsGaLoaded = true;
+      var gaScript = document.createElement('script');
+      gaScript.async = true;
+      gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(gaId);
+      document.head.appendChild(gaScript);
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag('js', new Date());
+      window.gtag('config', gaId);
+    }
+    // Custom global <head> code (AdSense Auto-Ads / Meta domain verification)
+    if (settings.headCustomCode && !window.__dsHeadCustomLoaded) {
+      window.__dsHeadCustomLoaded = true;
+      var holder = document.createElement('div');
+      injectHtmlWithScripts(holder, settings.headCustomCode);
+      while (holder.firstChild) document.head.appendChild(holder.firstChild);
+    }
+  }
+
   function initLayout() {
-    renderHeader(null, [], [], false);
+    renderHeader(null, [], [], false, []);
     renderFooter(null);
     return window.DSApi.fetchBootstrap()
       .then(function (data) {
         if (window.DSThemes && data.settings && data.settings.colorTheme) {
           window.DSThemes.applyTheme(data.settings.colorTheme, true);
         }
-        renderHeader(data.settings, data.announcements, data.categories, data.isDemo);
+        injectTrackingAndHeadScripts(data.settings);
+        renderHeader(data.settings, data.announcements, data.categories, data.isDemo, data.articles);
         renderFooter(data.settings);
         applyAdSlots(data.settings);
-        renderPromoAds(data.advertisements || [], document.getElementById('ds-ad-home-top'), 'Home Top Banner');
-        renderPromoAds(data.advertisements || [], document.getElementById('ds-ad-home-mid'), 'Home Middle Banner');
-        renderPromoAds(data.advertisements || [], document.getElementById('ds-ad-footer'), 'Footer Banner');
-        document.querySelectorAll('[data-promo-placement="Sidebar / Article"]').forEach(function (el) {
-          renderPromoAds(data.advertisements || [], el, 'Sidebar / Article');
+        var ads = data.advertisements || [];
+        renderPromoAds(ads, document.getElementById('ds-ad-home-top'), 'Home - Top (Below Hero)');
+        renderPromoAds(ads, document.getElementById('ds-ad-home-after-jobs'), 'Home - After Jobs');
+        renderPromoAds(ads, document.getElementById('ds-ad-home-mid'), 'Home - Middle (Before Yojanas)');
+        renderPromoAds(ads, document.getElementById('ds-ad-footer'), 'Home - Before Footer');
+        if (document.getElementById('ds-ad-footer') && document.getElementById('ds-ad-footer').hidden) {
+          renderPromoAds(ads, document.getElementById('ds-ad-footer'), 'All Pages (Global Footer)');
+        }
+        document.querySelectorAll('[data-promo-placement]').forEach(function (el) {
+          renderPromoAds(ads, el, el.getAttribute('data-promo-placement'));
         });
         if (window.DSSeo) window.DSSeo.addOrganizationSchema(data.settings);
         return data;

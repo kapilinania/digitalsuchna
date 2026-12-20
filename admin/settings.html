@@ -70,8 +70,15 @@
                 <label class="form-label" for="set-adsEnabled">Enable Ad Slots</label>
                 <select id="set-adsEnabled" class="form-control"><option value="false">Disabled</option><option value="true">Enabled</option></select>
               </div>
-              <div class="form-group"><label class="form-label" for="set-adHeaderCode">Header Banner Ad Snippet</label><textarea id="set-adHeaderCode" rows="2" class="form-control" placeholder="Paste Google AdSense unit HTML later"></textarea></div>
+              <div class="form-group"><label class="form-label" for="set-adHeaderCode">Header Banner Ad Snippet (Google AdSense / Meta)</label><textarea id="set-adHeaderCode" rows="2" class="form-control" placeholder="Paste Google AdSense or Meta ad unit HTML"></textarea></div>
               <div class="form-group"><label class="form-label" for="set-adInArticleCode">In-Article / Sidebar Ad Snippet</label><textarea id="set-adInArticleCode" rows="2" class="form-control"></textarea></div>
+              <hr style="border:none;border-top:1px solid var(--ad-border);margin:16px 0;">
+              <h3 style="margin:0 0 10px;font-size:14.5px;color:var(--ad-navy);"><i class="fa-solid fa-code"></i> Meta Pixel, Google Analytics &amp; Global Header Scripts (WordPress-style)</h3>
+              <div class="form-grid-2">
+                <div class="form-group"><label class="form-label" for="set-metaPixelId">Meta Pixel ID (Optional)</label><input id="set-metaPixelId" class="form-control" placeholder="e.g. 123456789012345"></div>
+                <div class="form-group"><label class="form-label" for="set-gaMeasurementId">Google Analytics 4 ID (Optional)</label><input id="set-gaMeasurementId" class="form-control" placeholder="e.g. G-XXXXXXXXXX"></div>
+              </div>
+              <div class="form-group"><label class="form-label" for="set-headCustomCode">Global Custom &lt;head&gt; Code (AdSense Auto-Ads / Verification Meta)</label><textarea id="set-headCustomCode" rows="3" class="form-control" placeholder="Paste verification meta tags, AdSense Auto-Ads script, etc. (loaded automatically on every page)"></textarea></div>
               <div style="display:flex;gap:10px;flex-wrap:wrap;">
                 <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save All Settings</button>
                 <button type="button" class="btn btn-outline" id="btn-gen-sitemap"><i class="fa-solid fa-sitemap"></i> Download Live sitemap.xml</button>

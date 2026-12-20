@@ -82,7 +82,8 @@
       </nav>
 
       <div class="content-layout">
-        <article class="article-surface">
+        <article class="article-surface" id="rrb-article-container">
+          <div class="promo-ad-zone" id="ds-ad-blog-top" data-promo-placement="Blog - Top (After Title)" style="margin:0 0 18px;" hidden></div>
           <div class="d-flex align-center gap-2 flex-wrap">
             <span class="badge badge-central"><i class="fa-solid fa-landmark"></i> Central Govt • All India</span>
             <span class="badge badge-orange">Featured Blog Guide</span>
@@ -337,7 +338,7 @@
 
         <!-- Responsive Sidebar -->
         <aside class="sidebar">
-          <div class="promo-ad-zone" data-promo-placement="Sidebar / Article" style="margin:0;" hidden></div>
+          <div class="promo-ad-zone" data-promo-placement="Blog - Sidebar" style="margin:0;" hidden></div>
           <div class="sidebar-widget">
             <h3 class="sidebar-widget-title"><i class="fa-solid fa-bookmark"></i> Jump to Section</h3>
             <div class="sidebar-widget-body">
@@ -387,7 +388,46 @@
   <script src="../assets/js/layout.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
-      window.DSLayout.initLayout();
+      window.DSLayout.initLayout().then(function (data) {
+        var ads = data.advertisements || [];
+        var liveArt = (data.articles || []).find(function (a) { return a.slug === 'railway-group-d-recruitment'; });
+        // If the admin imported & edited this blog inside Admin Panel, render their live edits!
+        if (liveArt && liveArt.updatedAt) {
+          var box = document.getElementById('rrb-article-container');
+          if (box) {
+            var esc = window.DSSanitize.escapeHtml;
+            var safe = window.DSSanitize.sanitizeHtml;
+            var sUrl = window.DSSanitize.sanitizeUrl;
+            var ytMatch = String(liveArt.youtubeUrl || '').match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+            var ytHtml = ytMatch ? '<div class="video-embed-wrap"><iframe src="https://www.youtube.com/embed/' + ytMatch[1] + '?rel=0" allowfullscreen loading="lazy"></iframe></div>' : '';
+            var linksHtml = '';
+            try {
+              var links = typeof liveArt.importantLinks === 'string' ? JSON.parse(liveArt.importantLinks || '[]') : (liveArt.importantLinks || []);
+              if (links.length) {
+                linksHtml = '<h2>Important Links</h2><table class="links-table"><tbody>' +
+                  links.map(function (l) { return '<tr><td>' + esc(l.label) + '</td><td><a class="btn btn-primary btn-sm" href="' + sUrl(l.url) + '" target="_blank" rel="noopener noreferrer">Open Link</a></td></tr>'; }).join('') +
+                  '</tbody></table>';
+              }
+            } catch (e) {}
+            box.innerHTML =
+              '<div class="d-flex align-center gap-2 flex-wrap"><span class="badge badge-central">Live Editable Blog</span><span class="badge badge-navy">' + esc(String(liveArt.categorySlug || 'latest-jobs').replace(/-/g, ' ')) + '</span></div>' +
+              '<h1 class="article-title">' + esc(liveArt.title) + '</h1>' +
+              '<div class="article-meta-bar"><span><i class="fa-regular fa-user"></i> ' + esc(liveArt.author || 'Digital Suchna') + '</span><span><i class="fa-solid fa-rotate"></i> Updated: ' + window.DSSanitize.formatDate(liveArt.updatedAt) + '</span></div>' +
+              '<div class="promo-ad-zone" id="ds-ad-blog-top" style="margin:0 0 18px;" hidden></div>' +
+              (liveArt.featuredImage ? '<figure class="article-figure"><img src="' + sUrl(liveArt.featuredImage) + '" alt="' + esc(liveArt.title) + '"></figure>' : '') +
+              (liveArt.shortDescription ? '<div class="article-summary-box"><strong>Quick Overview:</strong> ' + esc(liveArt.shortDescription) + '</div>' : '') +
+              ytHtml +
+              '<div class="article-content">' + safe(liveArt.contentHtml) +
+                '<div class="promo-ad-zone" id="ds-ad-blog-mid" style="margin:18px 0;" hidden></div>' +
+                linksHtml +
+              '</div>' +
+              '<div class="promo-ad-zone" id="ds-ad-blog-bottom" style="margin:18px 0;" hidden></div>';
+          }
+        }
+        window.DSLayout.renderPromoAds(ads, document.getElementById('ds-ad-blog-top'), 'Blog - Top (After Title)', 'latest-jobs');
+        window.DSLayout.renderPromoAds(ads, document.getElementById('ds-ad-blog-mid'), 'Blog - Middle (Inside Content)', 'latest-jobs');
+        window.DSLayout.renderPromoAds(ads, document.getElementById('ds-ad-blog-bottom'), 'Blog - Bottom (After Content)', 'latest-jobs');
+      });
       var copyBtn = document.getElementById('btn-copy-link');
       if (copyBtn) {
         copyBtn.addEventListener('click', function () {

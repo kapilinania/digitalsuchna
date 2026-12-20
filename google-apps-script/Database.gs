@@ -14,7 +14,7 @@ var DS_SHEETS = {
   ],
   Articles: [
     'id', 'title', 'slug', 'categorySlug', 'shortDescription', 'contentHtml',
-    'featuredImage', 'seoTitle', 'metaDescription', 'keywords', 'tags',
+    'featuredImage', 'youtubeUrl', 'seoTitle', 'metaDescription', 'keywords', 'tags',
     'importantLinks', 'isFeatured', 'isBreaking', 'author', 'status',
     'scheduledAt', 'publishedAt', 'updatedAt'
   ],
@@ -55,7 +55,9 @@ var DS_SHEETS = {
     'id', 'title', 'youtubeUrl', 'category', 'description', 'status', 'createdAt', 'updatedAt'
   ],
   Advertisements: [
-    'id', 'title', 'imageUrl', 'linkUrl', 'placement', 'buttonText', 'description', 'status', 'createdAt', 'updatedAt'
+    'id', 'title', 'adType', 'imageUrl', 'linkUrl', 'embedCode', 'placement',
+    'targetCategory', 'buttonText', 'description', 'startDate', 'endDate',
+    'status', 'createdAt', 'updatedAt'
   ],
   SiteSettings: [
     'key', 'value', 'updatedAt'
@@ -217,7 +219,8 @@ function saveSettingsMap_(updates) {
     'contactPhone', 'contactEmail', 'footerAbout', 'homepageAnnouncement',
     'seoDefaultTitle', 'seoDefaultDescription', 'whatsappUrl', 'telegramUrl',
     'youtubeUrl', 'facebookUrl', 'instagramUrl', 'adsEnabled',
-    'adHeaderCode', 'adInArticleCode', 'driveFolderId', 'colorTheme'
+    'adHeaderCode', 'adInArticleCode', 'driveFolderId', 'colorTheme',
+    'metaPixelId', 'gaMeasurementId', 'headCustomCode'
   ];
   Object.keys(updates || {}).forEach(function (k) {
     if (allowedKeys.indexOf(k) === -1) return;

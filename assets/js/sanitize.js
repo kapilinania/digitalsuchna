@@ -35,15 +35,19 @@
     H1: true, H2: true, H3: true, H4: true,
     UL: true, OL: true, LI: true, BLOCKQUOTE: true, PRE: true, CODE: true,
     A: true, IMG: true, HR: true, SPAN: true, DIV: true,
+    DETAILS: true, SUMMARY: true, IFRAME: true,
     TABLE: true, THEAD: true, TBODY: true, TFOOT: true, TR: true, TH: true, TD: true
   };
 
   var ALLOWED_ATTRS = {
     A: { href: true, target: true, rel: true, class: true, title: true },
     IMG: { src: true, alt: true, title: true, loading: true, class: true },
-    DIV: { class: true },
+    DIV: { class: true, lang: true },
     SPAN: { class: true },
     P: { class: true },
+    DETAILS: { class: true, open: true },
+    SUMMARY: { class: true },
+    IFRAME: { src: true, width: true, height: true, frameborder: true, allow: true, allowfullscreen: true, loading: true, title: true },
     TABLE: { class: true },
     TH: { colspan: true, rowspan: true, scope: true },
     TD: { colspan: true, rowspan: true }
@@ -62,8 +66,14 @@
         return document.createDocumentFragment();
       }
       var tag = node.tagName.toUpperCase();
-      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'IFRAME' || tag === 'OBJECT' || tag === 'EMBED') {
+      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'OBJECT' || tag === 'EMBED') {
         return document.createDocumentFragment();
+      }
+      if (tag === 'IFRAME') {
+        var iSrc = String(node.getAttribute('src') || '');
+        if (!/^https:\/\/(www\.)?(youtube\.com|youtube-nocookie\.com)\/embed\/[A-Za-z0-9_-]{11}/i.test(iSrc)) {
+          return document.createDocumentFragment();
+        }
       }
       if (!ALLOWED_TAGS[tag]) {
         var frag = document.createDocumentFragment();
