@@ -364,7 +364,10 @@
         document.querySelectorAll('[data-promo-placement]').forEach(function (el) {
           renderPromoAds(ads, el, el.getAttribute('data-promo-placement'));
         });
-        if (window.DSSeo) window.DSSeo.addOrganizationSchema(data.settings);
+        if (window.DSSeo) {
+          window.DSSeo.addOrganizationSchema(data.settings);
+          if (window.DSSeo.addWebsiteSchema) window.DSSeo.addWebsiteSchema(data.settings);
+        }
         return data;
       })
       .catch(function (err) {

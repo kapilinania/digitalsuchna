@@ -1,0 +1,30 @@
+{
+  "name": "Digital Suchna",
+  "short_name": "Digital Suchna",
+  "description": "Rajasthan & Central Government Jobs, Sarkari Yojanas, Admissions, Results, Admit Cards, Answer Keys & YouTube Guides.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0b1f3a",
+  "lang": "en-IN",
+  "icons": [
+    {
+      "src": "/assets/logo/favicon-48x48.png",
+      "sizes": "48x48",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/logo/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/logo/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

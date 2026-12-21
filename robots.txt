@@ -1,5 +1,23 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
+Disallow: /scripts/
+Disallow: /google-apps-script/
+
+# Social sharing crawlers for rich link previews with logo
+User-agent: facebookexternalhit
+Allow: /
+
+User-agent: Twitterbot
+Allow: /
+
+User-agent: WhatsApp
+Allow: /
+
+User-agent: TelegramBot
+Allow: /
+
+User-agent: LinkedInBot
+Allow: /
 
 Sitemap: https://digitalsuchna.com/sitemap.xml

@@ -29,7 +29,7 @@
     siteTagline: 'Government Jobs, Results, Admit Cards & Education Updates',
     siteUrl: 'https://digitalsuchna.com',
     logoUrl: 'assets/logo/logo.webp',
-    faviconUrl: 'assets/logo/logo.webp',
+    faviconUrl: 'assets/logo/favicon.png',
     contactPhone: '9772395237',
     contactEmail: 'Jmdemitra2022@gmail.com',
     footerAbout: 'Digital Suchna (digitalsuchna.com) is an independent informational portal sharing structured updates on government jobs, exam results, admit cards, answer keys, admissions, syllabus, and public welfare schemes.',

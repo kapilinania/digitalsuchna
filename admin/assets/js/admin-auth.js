@@ -75,7 +75,8 @@
       datePublished: article.publishedAt || '',
       dateModified: article.updatedAt || article.publishedAt || '',
       author: { '@type': 'Organization', name: article.author || 'Digital Suchna' },
-      publisher: { '@type': 'Organization', name: 'Digital Suchna', logo: { '@type': 'ImageObject', url: 'https://digitalsuchna.com/assets/logo/logo.webp' } },
+      publisher: { '@type': 'Organization', name: 'Digital Suchna', logo: { '@type': 'ImageObject', url: 'https://digitalsuchna.com/assets/logo/logo.png', width: 512, height: 512 } },
+      image: article.featuredImage || 'https://digitalsuchna.com/assets/images/og-image.png',
       mainEntityOfPage: canonical
     });
 
@@ -90,15 +91,29 @@
 
     return '<!DOCTYPE html>\n<html lang="en">\n<head>\n' +
       '  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n' +
+      '  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NHX3PFTJ"></script>\n' +
+      '  <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag("js", new Date());</script>\n' +
       '  <title>' + esc(title) + '</title>\n' +
       '  <meta name="description" content="' + esc(desc) + '">\n' +
       (article.keywords ? '  <meta name="keywords" content="' + esc(article.keywords) + '">\n' : '') +
+      '  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">\n' +
       '  <link rel="canonical" href="' + esc(canonical) + '">\n' +
+      '  <meta property="og:site_name" content="Digital Suchna">\n' +
+      '  <meta property="og:locale" content="en_IN">\n' +
       '  <meta property="og:title" content="' + esc(title) + '">\n' +
       '  <meta property="og:description" content="' + esc(desc) + '">\n' +
       '  <meta property="og:type" content="article">\n' +
       '  <meta property="og:url" content="' + esc(canonical) + '">\n' +
-      '  <link rel="icon" type="image/webp" href="../assets/logo/logo.webp">\n' +
+      '  <meta property="og:image" content="' + esc(article.featuredImage || 'https://digitalsuchna.com/assets/images/og-image.png') + '">\n' +
+      '  <meta name="twitter:card" content="summary_large_image">\n' +
+      '  <meta name="twitter:title" content="' + esc(title) + '">\n' +
+      '  <meta name="twitter:description" content="' + esc(desc) + '">\n' +
+      '  <meta name="twitter:image" content="' + esc(article.featuredImage || 'https://digitalsuchna.com/assets/images/og-image.png') + '">\n' +
+      '  <link rel="icon" type="image/png" sizes="48x48" href="../assets/logo/favicon-48x48.png">\n' +
+      '  <link rel="icon" type="image/png" sizes="32x32" href="../assets/logo/favicon-32x32.png">\n' +
+      '  <link rel="icon" type="image/png" sizes="192x192" href="../assets/logo/favicon.png">\n' +
+      '  <link rel="apple-touch-icon" sizes="180x180" href="../assets/logo/apple-touch-icon.png">\n' +
+      '  <link rel="shortcut icon" type="image/x-icon" href="../favicon.ico">\n' +
       '  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous">\n' +
       '  <link rel="stylesheet" href="../assets/css/style.css">\n  <link rel="stylesheet" href="../assets/css/responsive.css">\n' +
       '  <script type="application/ld+json">' + jsonLd + '</script>\n</head>\n<body>\n' +
@@ -124,10 +139,28 @@
     var desc = job.organizationName + ' – ' + (job.postName || '') + '. Total Vacancies: ' + (job.totalVacancies || 'Refer Notice') + '. Last Date: ' + (job.applicationLastDate || 'Refer Notice');
     return '<!DOCTYPE html>\n<html lang="en">\n<head>\n' +
       '  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n' +
+      '  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NHX3PFTJ"></script>\n' +
+      '  <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag("js", new Date());</script>\n' +
       '  <title>' + esc(title) + '</title>\n' +
       '  <meta name="description" content="' + esc(desc) + '">\n' +
+      '  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">\n' +
       '  <link rel="canonical" href="' + esc(canonical) + '">\n' +
-      '  <link rel="icon" type="image/webp" href="../assets/logo/logo.webp">\n' +
+      '  <meta property="og:site_name" content="Digital Suchna">\n' +
+      '  <meta property="og:locale" content="en_IN">\n' +
+      '  <meta property="og:title" content="' + esc(title) + '">\n' +
+      '  <meta property="og:description" content="' + esc(desc) + '">\n' +
+      '  <meta property="og:type" content="article">\n' +
+      '  <meta property="og:url" content="' + esc(canonical) + '">\n' +
+      '  <meta property="og:image" content="https://digitalsuchna.com/assets/images/og-image.png">\n' +
+      '  <meta name="twitter:card" content="summary_large_image">\n' +
+      '  <meta name="twitter:title" content="' + esc(title) + '">\n' +
+      '  <meta name="twitter:description" content="' + esc(desc) + '">\n' +
+      '  <meta name="twitter:image" content="https://digitalsuchna.com/assets/images/og-image.png">\n' +
+      '  <link rel="icon" type="image/png" sizes="48x48" href="../assets/logo/favicon-48x48.png">\n' +
+      '  <link rel="icon" type="image/png" sizes="32x32" href="../assets/logo/favicon-32x32.png">\n' +
+      '  <link rel="icon" type="image/png" sizes="192x192" href="../assets/logo/favicon.png">\n' +
+      '  <link rel="apple-touch-icon" sizes="180x180" href="../assets/logo/apple-touch-icon.png">\n' +
+      '  <link rel="shortcut icon" type="image/x-icon" href="../favicon.ico">\n' +
       '  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous">\n' +
       '  <link rel="stylesheet" href="../assets/css/style.css">\n  <link rel="stylesheet" href="../assets/css/responsive.css">\n</head>\n<body>\n' +
       '  <div id="ds-header"></div>\n  <main><div class="container">\n' +

@@ -49,22 +49,41 @@ function safeSlugDir(slug) {
   return clean;
 }
 
+const GTM_SNIPPET = `  <!-- Google Tag Manager / Analytics -->
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NHX3PFTJ"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>`;
+
+const FAVICON_TAGS = `  <link rel="icon" type="image/png" sizes="48x48" href="../assets/logo/favicon-48x48.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/logo/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../assets/logo/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="../assets/logo/favicon.png">
+  <link rel="shortcut icon" type="image/x-icon" href="../favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/logo/apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <meta name="theme-color" content="#0b1f3a">`;
+
 function renderArticlePage(article) {
   const canonical = `${DOMAIN}/${article.slug}/`;
   const title = article.seoTitle || `${article.title} | Digital Suchna`;
   const desc = article.metaDescription || article.shortDescription || '';
+  const ogImage = article.featuredImage ? safeUrl(article.featuredImage) : `${DOMAIN}/assets/images/og-image.png`;
   const ld = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: title,
     description: desc,
+    image: ogImage,
     datePublished: article.publishedAt || '',
     dateModified: article.updatedAt || article.publishedAt || '',
     author: { '@type': 'Organization', name: article.author || 'Digital Suchna' },
     publisher: {
       '@type': 'Organization',
       name: 'Digital Suchna',
-      logo: { '@type': 'ImageObject', url: `${DOMAIN}/assets/logo/logo.webp` }
+      logo: { '@type': 'ImageObject', url: `${DOMAIN}/assets/logo/logo.png`, width: 512, height: 512 }
     },
     mainEntityOfPage: canonical
   }).replace(/</g, '\\u003c');
@@ -86,15 +105,26 @@ function renderArticlePage(article) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+${GTM_SNIPPET}
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(desc)}">
   ${article.keywords ? `<meta name="keywords" content="${esc(article.keywords)}">` : ''}
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="canonical" href="${esc(canonical)}">
+${FAVICON_TAGS}
+  <meta property="og:site_name" content="Digital Suchna">
+  <meta property="og:locale" content="en_IN">
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(desc)}">
   <meta property="og:type" content="article">
   <meta property="og:url" content="${esc(canonical)}">
-  <link rel="icon" type="image/webp" href="../assets/logo/logo.webp">
+  <meta property="og:image" content="${esc(ogImage)}">
+  <meta property="og:image:secure_url" content="${esc(ogImage)}">
+  <meta property="og:image:alt" content="${esc(article.title)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${esc(title)}">
+  <meta name="twitter:description" content="${esc(desc)}">
+  <meta name="twitter:image" content="${esc(ogImage)}">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous">
   <link rel="stylesheet" href="../assets/css/style.css">
   <link rel="stylesheet" href="../assets/css/responsive.css">
@@ -137,10 +167,28 @@ function renderJobPage(job) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+${GTM_SNIPPET}
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(desc)}">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="canonical" href="${esc(canonical)}">
-  <link rel="icon" type="image/webp" href="../assets/logo/logo.webp">
+${FAVICON_TAGS}
+  <meta property="og:site_name" content="Digital Suchna">
+  <meta property="og:locale" content="en_IN">
+  <meta property="og:title" content="${esc(title)}">
+  <meta property="og:description" content="${esc(desc)}">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="${esc(canonical)}">
+  <meta property="og:image" content="${DOMAIN}/assets/images/og-image.png">
+  <meta property="og:image:secure_url" content="${DOMAIN}/assets/images/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="${esc(title)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${esc(title)}">
+  <meta name="twitter:description" content="${esc(desc)}">
+  <meta name="twitter:image" content="${DOMAIN}/assets/images/og-image.png">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous">
   <link rel="stylesheet" href="../assets/css/style.css">
   <link rel="stylesheet" href="../assets/css/responsive.css">
