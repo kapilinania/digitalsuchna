@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Google Tag Manager / Analytics -->
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NHX3PFTJ"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
+  <title>Image to PDF Converter – JPG, PNG, WebP to PDF Fast &amp; Free | Digital Suchna</title>
+  <meta name="description" content="Convert JPG, JPEG, PNG, WebP, GIF, BMP &amp; SVG images to PDF fast and free in your browser. Reorder, crop, rotate, apply B&amp;W scan filter, compress to target KB, add watermark &amp; password.">
+  <meta name="keywords" content="image to pdf, jpg to pdf, png to pdf, webp to pdf, photo to pdf converter, compress pdf under 200kb, ssc document pdf, merge images to pdf, Digital Suchna">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="https://digitalsuchna.com/tools/image-to-pdf/">
+  <link rel="icon" type="image/png" sizes="48x48" href="../../assets/logo/favicon-48x48.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../assets/logo/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../../assets/logo/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../assets/logo/favicon.png">
+  <link rel="shortcut icon" type="image/x-icon" href="../../favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../assets/logo/apple-touch-icon.png">
+  <link rel="manifest" href="../../site.webmanifest">
+  <meta name="theme-color" content="#0f2b5b">
+  <meta property="og:site_name" content="Digital Suchna">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Image to PDF Converter – Fast, Free &amp; Private | Digital Suchna">
+  <meta property="og:description" content="Convert JPG, PNG, WebP, BMP, GIF &amp; SVG images to PDF instantly with crop, B&amp;W scan filter, target KB compression, watermark, and password protection.">
+  <meta property="og:url" content="https://digitalsuchna.com/tools/image-to-pdf/">
+  <meta property="og:image" content="https://digitalsuchna.com/assets/images/og-image.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../../assets/css/responsive.css">
+  <link rel="stylesheet" href="../../assets/css/tools.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Digital Suchna Image to PDF Converter",
+    "url": "https://digitalsuchna.com/tools/image-to-pdf/",
+    "applicationCategory": "UtilityApplication",
+    "operatingSystem": "All",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+    "description": "Fast, private browser-based tool to convert JPG, PNG, WebP, GIF, BMP, and SVG images to PDF with crop, scan filters, target KB compression, page numbers, watermark, and password protection."
+  }
+  </script>
+</head>
+<body>
+  <div id="ds-header"></div>
+
+  <main>
+    <section class="tools-hero">
+      <div class="container tools-hero-inner">
+        <div>
+          <h1><i class="fa-solid fa-file-pdf"></i> Image to PDF Converter</h1>
+          <p>Convert JPG, PNG, WebP, GIF, BMP &amp; SVG images to a crisp PDF in seconds. Reorder, crop, scan-enhance, compress to target KB, watermark &amp; lock.</p>
+        </div>
+        <div class="tools-privacy-pills">
+          <span class="tools-pill"><i class="fa-solid fa-shield-halved"></i> 100% Private</span>
+          <span class="tools-pill"><i class="fa-solid fa-bolt"></i> No File Upload</span>
+          <span class="tools-pill"><i class="fa-solid fa-infinity"></i> Unlimited Pages</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../">Home</a>
+        <span class="sep">/</span>
+        <a href="../">Tools</a>
+        <span class="sep">/</span>
+        <span>Image to PDF</span>
+      </nav>
+
+      <div class="tool-workspace">
+        <!-- LEFT: Dropzone + Sortable Thumbnail Grid -->
+        <div>
+          <input type="file" id="i2p-file-input" accept="image/*" multiple hidden>
+          <input type="file" id="i2p-camera-input" accept="image/*" capture="environment" hidden>
+
+          <!-- Main Upload Dropzone -->
+          <div class="tool-dropzone" id="i2p-dropzone" role="button" tabindex="0" aria-label="Upload images to convert to PDF">
+            <div class="dropzone-icon"><i class="fa-solid fa-images"></i></div>
+            <h2>Drop your images here to create PDF</h2>
+            <p>Or choose files from your device, take a camera photo, or paste with <strong>Ctrl + V</strong></p>
+            <div class="dropzone-actions">
+              <button type="button" class="btn btn-primary" id="i2p-select-btn"><i class="fa-solid fa-folder-open"></i> Select Images</button>
+              <button type="button" class="btn btn-outline" id="i2p-camera-btn"><i class="fa-solid fa-camera"></i> Take Photo</button>
+            </div>
+            <div class="format-chips">
+              <span class="format-chip">JPG</span>
+              <span class="format-chip">JPEG</span>
+              <span class="format-chip">PNG</span>
+              <span class="format-chip">WebP</span>
+              <span class="format-chip">GIF</span>
+              <span class="format-chip">BMP</span>
+              <span class="format-chip">SVG</span>
+              <span class="format-chip">AVIF</span>
+            </div>
+          </div>
+
+          <!-- Workspace Toolbar & Grid (Shown after images added) -->
+          <div id="i2p-gallery-section" hidden style="margin-top:16px;">
+            <div class="tool-toolbar">
+              <div class="tool-toolbar-group">
+                <strong style="font-size:13.5px;color:var(--ds-navy);"><span id="i2p-count">0</span> image(s)</strong>
+                <span class="badge badge-navy" id="i2p-total-input-size">0 KB</span>
+              </div>
+              <div class="tool-toolbar-group">
+                <button type="button" class="btn btn-primary btn-sm" id="i2p-add-more-btn"><i class="fa-solid fa-plus"></i> Add More</button>
+                <button type="button" class="btn btn-outline btn-sm" id="i2p-camera-more-btn"><i class="fa-solid fa-camera"></i></button>
+                <select id="i2p-sort-select" class="tool-control" style="width:auto;padding:5px 8px;font-size:12.4px;" aria-label="Sort images">
+                  <option value="">Sort...</option>
+                  <option value="name-asc">Name A → Z</option>
+                  <option value="name-desc">Name Z → A</option>
+                  <option value="size-desc">Largest first</option>
+                  <option value="size-asc">Smallest first</option>
+                  <option value="reverse">Reverse order</option>
+                </select>
+                <button type="button" class="btn btn-outline btn-sm" id="i2p-rotate-all-btn" title="Rotate all images 90° clockwise"><i class="fa-solid fa-rotate-right"></i> Rotate All</button>
+                <select id="i2p-global-filter" class="tool-control" style="width:auto;padding:5px 8px;font-size:12.4px;" aria-label="Apply filter to all images">
+                  <option value="">Filter All...</option>
+                  <option value="none">Original</option>
+                  <option value="scan">B&amp;W Doc Scan</option>
+                  <option value="gray">Grayscale</option>
+                  <option value="bright">Brighten</option>
+                  <option value="contrast">High Contrast</option>
+                </select>
+                <button type="button" class="btn btn-outline btn-sm" id="i2p-clear-btn" style="color:var(--ds-danger);border-color:#fecaca;" title="Remove all images"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </div>
+
+            <div class="pdf-pages-grid" id="i2p-grid" aria-live="polite"></div>
+
+            <p class="text-muted" style="font-size:12px;margin:10px 0 0;text-align:center;">
+              <i class="fa-solid fa-grip-vertical"></i> Drag &amp; drop cards (or use arrow buttons) to reorder pages before exporting PDF.
+            </p>
+          </div>
+        </div>
+
+        <!-- RIGHT: Sticky Settings & Convert Rail -->
+        <aside class="tool-sticky-panel">
+          <div class="tool-card">
+            <div class="tool-card-head">
+              <h3><i class="fa-solid fa-sliders"></i> PDF Settings</h3>
+              <span class="badge badge-new">Live</span>
+            </div>
+            <div class="tool-card-body">
+              <div class="tool-tab-bar" role="tablist">
+                <button type="button" class="tool-tab-btn active" data-tab="page"><i class="fa-solid fa-file"></i> Page</button>
+                <button type="button" class="tool-tab-btn" data-tab="quality"><i class="fa-solid fa-gauge-high"></i> Size</button>
+                <button type="button" class="tool-tab-btn" data-tab="extras"><i class="fa-solid fa-shield"></i> Extras</button>
+              </div>
+
+              <!-- Tab 1: Page Setup -->
+              <div class="tool-tab-pane active" id="tab-page">
+                <div class="form-group">
+                  <label class="tool-label" for="i2p-page-size">Page Size</label>
+                  <select id="i2p-page-size" class="tool-control">
+                    <option value="a4" selected>A4 (210 × 297 mm) – Standard</option>
+                    <option value="fit">Fit to Image (No white borders)</option>
+                    <option value="letter">Letter (216 × 279 mm)</option>
+                    <option value="legal">Legal (216 × 356 mm)</option>
+                    <option value="a5">A5 (148 × 210 mm)</option>
+                    <option value="a3">A3 (297 × 420 mm)</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <span class="tool-label">Orientation</span>
+                  <div class="chip-grid" id="i2p-orientation-group">
+                    <button type="button" class="opt-chip active" data-val="auto"><i class="fa-solid fa-wand-magic-sparkles"></i> Auto</button>
+                    <button type="button" class="opt-chip" data-val="portrait">Portrait</button>
+                    <button type="button" class="opt-chip" data-val="landscape">Landscape</button>
+                  </div>
+                </div>
+
+                <div class="field-row-2 form-group">
+                  <div>
+                    <label class="tool-label" for="i2p-margin">Margin (mm)</label>
+                    <select id="i2p-margin" class="tool-control">
+                      <option value="0">None (0 mm)</option>
+                      <option value="5">Small (5 mm)</option>
+                      <option value="10" selected>Normal (10 mm)</option>
+                      <option value="18">Large (18 mm)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="tool-label" for="i2p-image-fit">Image Fit</label>
+                    <select id="i2p-image-fit" class="tool-control">
+                      <option value="contain" selected>Fit Inside</option>
+                      <option value="cover">Fill Page</option>
+                      <option value="stretch">Stretch</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-group mb-0">
+                  <label class="tool-label" for="i2p-bg-color">Page Background</label>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <input type="color" id="i2p-bg-color" value="#ffffff" class="swatch-picker-input">
+                    <button type="button" class="opt-chip" data-bg="#ffffff">White</button>
+                    <button type="button" class="opt-chip" data-bg="#f8fafc">Soft Gray</button>
+                    <button type="button" class="opt-chip" data-bg="#0f172a">Black</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tab 2: Quality & Compression -->
+              <div class="tool-tab-pane" id="tab-quality">
+                <div class="form-group">
+                  <span class="tool-label">Quick Presets</span>
+                  <div class="chip-grid" id="i2p-quality-presets">
+                    <button type="button" class="opt-chip" data-q="92" data-max="0">High Print</button>
+                    <button type="button" class="opt-chip active" data-q="80" data-max="1800">Balanced</button>
+                    <button type="button" class="opt-chip" data-q="62" data-max="1400">WhatsApp</button>
+                    <button type="button" class="opt-chip" data-q="48" data-max="1100">Exam Tiny</button>
+                  </div>
+                </div>
+
+                <div class="slider-field">
+                  <div class="slider-field-head">
+                    <span>Image Quality</span>
+                    <span class="slider-val" id="i2p-quality-val">80%</span>
+                  </div>
+                  <input type="range" id="i2p-quality" class="tool-range" min="15" max="100" value="80">
+                </div>
+
+                <div class="form-group">
+                  <label class="tool-label" for="i2p-max-dim">Max Resolution</label>
+                  <select id="i2p-max-dim" class="tool-control">
+                    <option value="0">Original Size (Sharpest)</option>
+                    <option value="2400">2400 px (Print Ready)</option>
+                    <option value="1800" selected>1800 px (Balanced)</option>
+                    <option value="1400">1400 px (Compact)</option>
+                    <option value="1000">1000 px (Exam Upload)</option>
+                  </select>
+                </div>
+
+                <hr class="tool-divider">
+
+                <div class="form-group mb-0">
+                  <label class="tool-label" for="i2p-target-kb">
+                    <i class="fa-solid fa-bullseye" style="color:var(--ds-accent);"></i> Target Max PDF Size (Exam Portal)
+                  </label>
+                  <select id="i2p-target-kb" class="tool-control">
+                    <option value="0" selected>No limit (Use slider above)</option>
+                    <option value="100">Under 100 KB</option>
+                    <option value="200">Under 200 KB</option>
+                    <option value="300">Under 300 KB</option>
+                    <option value="500">Under 500 KB</option>
+                    <option value="1024">Under 1 MB</option>
+                    <option value="custom">Custom KB...</option>
+                  </select>
+                  <div id="i2p-custom-kb-wrap" hidden style="margin-top:8px;">
+                    <input type="number" id="i2p-custom-kb" class="tool-control" min="30" max="50000" placeholder="Enter max size in KB (e.g. 250)">
+                  </div>
+                  <p class="text-muted" style="font-size:11.6px;margin:6px 0 0;">Automatically tunes compression &amp; resolution so your PDF fits govt portal upload limits.</p>
+                </div>
+              </div>
+
+              <!-- Tab 3: Extras (Filename, Page Numbers, Watermark, Password) -->
+              <div class="tool-tab-pane" id="tab-extras">
+                <div class="form-group">
+                  <label class="tool-label" for="i2p-filename">PDF File Name</label>
+                  <input type="text" id="i2p-filename" class="tool-control" value="digital-suchna-document" placeholder="my-document">
+                </div>
+
+                <div class="form-group">
+                  <label class="tool-label" for="i2p-page-numbers">Page Numbers</label>
+                  <select id="i2p-page-numbers" class="tool-control">
+                    <option value="none" selected>None</option>
+                    <option value="bottom-center">Bottom Center (1 / 5)</option>
+                    <option value="bottom-right">Bottom Right (Page 1)</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="tool-label" for="i2p-header-text">Header Text (optional)</label>
+                  <input type="text" id="i2p-header-text" class="tool-control" placeholder="e.g. Academic Certificates – 2026">
+                </div>
+
+                <div class="form-group">
+                  <label class="tool-label" for="i2p-watermark">Watermark Text (optional)</label>
+                  <input type="text" id="i2p-watermark" class="tool-control" placeholder="e.g. For Verification Only">
+                  <div class="slider-field" style="margin-top:8px;margin-bottom:0;">
+                    <div class="slider-field-head">
+                      <span>Watermark Opacity</span>
+                      <span class="slider-val" id="i2p-wm-opacity-val">18%</span>
+                    </div>
+                    <input type="range" id="i2p-wm-opacity" class="tool-range" min="5" max="50" value="18">
+                  </div>
+                </div>
+
+                <hr class="tool-divider">
+
+                <div class="form-group mb-0">
+                  <label class="tool-label" for="i2p-password"><i class="fa-solid fa-lock" style="color:var(--ds-navy);"></i> Password Protect PDF (optional)</label>
+                  <div style="display:flex;gap:6px;">
+                    <input type="password" id="i2p-password" class="tool-control" placeholder="Leave blank for no password" autocomplete="new-password">
+                    <button type="button" class="btn btn-outline btn-sm" id="i2p-toggle-pw" aria-label="Show password"><i class="fa-solid fa-eye"></i></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Convert Action Card -->
+          <div class="tool-card">
+            <div class="tool-card-body">
+              <div class="size-estimate-box">
+                <div>
+                  <small>Estimated Output</small>
+                  <strong id="i2p-est-size">—</strong>
+                </div>
+                <div style="text-align:right;">
+                  <small>Total Pages</small>
+                  <strong id="i2p-est-pages">0</strong>
+                </div>
+              </div>
+
+              <button type="button" class="btn btn-primary convert-cta" id="i2p-convert-btn" disabled>
+                <i class="fa-solid fa-file-arrow-down"></i> Convert &amp; Download PDF
+              </button>
+
+              <div class="convert-sub-actions">
+                <button type="button" class="btn btn-outline btn-sm" id="i2p-preview-pdf-btn" disabled>
+                  <i class="fa-solid fa-eye"></i> Preview PDF
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" id="i2p-share-pdf-btn" disabled>
+                  <i class="fa-solid fa-share-nodes"></i> Share PDF
+                </button>
+              </div>
+
+              <div id="i2p-progress-wrap" hidden>
+                <div class="progress-wrap"><div class="progress-fill" id="i2p-progress-fill"></div></div>
+                <div class="progress-label" id="i2p-progress-label">Preparing PDF...</div>
+              </div>
+
+              <div id="i2p-result-box" class="alert alert-success" hidden style="margin-top:12px;margin-bottom:0;font-size:12.8px;"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- How to Use Steps -->
+      <section class="tool-info-section" aria-label="How to convert images to PDF">
+        <div class="tool-step-card">
+          <span class="tool-step-num">1</span>
+          <h3>Upload or Scan Images</h3>
+          <p>Drop multiple JPG, PNG, WebP, GIF, BMP, or SVG photos. On mobile, tap Take Photo to scan directly from your camera.</p>
+        </div>
+        <div class="tool-step-card">
+          <span class="tool-step-num">2</span>
+          <h3>Reorder, Crop &amp; Enhance</h3>
+          <p>Drag cards to arrange pages, rotate or crop edges, apply B&amp;W Document Scan filter, or set a target KB size for exam portals.</p>
+        </div>
+        <div class="tool-step-card">
+          <span class="tool-step-num">3</span>
+          <h3>Download Your PDF</h3>
+          <p>Click Convert &amp; Download for an instant, watermark-free PDF. Everything stays 100% private in your browser.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Crop Modal -->
+  <div class="tool-modal-backdrop" id="i2p-crop-modal" hidden role="dialog" aria-modal="true" aria-labelledby="i2p-crop-title">
+    <div class="tool-modal-box">
+      <div class="tool-modal-head">
+        <h3 id="i2p-crop-title"><i class="fa-solid fa-crop-simple"></i> Crop Image</h3>
+        <button type="button" class="ds-modal-close" id="i2p-crop-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="tool-modal-body">
+        <div class="chip-grid" id="i2p-crop-ratios">
+          <button type="button" class="opt-chip active" data-ratio="free">Free</button>
+          <button type="button" class="opt-chip" data-ratio="0.707">A4 Portrait</button>
+          <button type="button" class="opt-chip" data-ratio="1.414">A4 Landscape</button>
+          <button type="button" class="opt-chip" data-ratio="1">Square (1:1)</button>
+          <button type="button" class="opt-chip" data-ratio="1.333">4:3</button>
+          <button type="button" class="opt-chip" data-ratio="1.778">16:9</button>
+        </div>
+        <div class="crop-canvas-wrap">
+          <canvas id="i2p-crop-canvas"></canvas>
+        </div>
+        <p class="text-muted" style="font-size:12px;margin:0;">Drag inside the box to move or drag any corner handle to resize your crop area.</p>
+      </div>
+      <div class="tool-modal-foot">
+        <button type="button" class="btn btn-outline btn-sm" id="i2p-crop-reset">Reset Full</button>
+        <button type="button" class="btn btn-outline btn-sm" id="i2p-crop-cancel">Cancel</button>
+        <button type="button" class="btn btn-primary btn-sm" id="i2p-crop-apply"><i class="fa-solid fa-check"></i> Apply Crop</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Size Preview Modal -->
+  <div class="tool-modal-backdrop" id="i2p-zoom-modal" hidden role="dialog" aria-modal="true">
+    <div class="tool-modal-box">
+      <div class="tool-modal-head">
+        <h3 id="i2p-zoom-title">Preview</h3>
+        <button type="button" class="ds-modal-close" id="i2p-zoom-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="tool-modal-body" style="background:#0f172a;">
+        <img id="i2p-zoom-img" alt="Image preview" style="max-height:70vh;width:auto;border-radius:6px;">
+      </div>
+    </div>
+  </div>
+
+  <div class="tool-toast" id="i2p-toast" role="status" aria-live="polite"></div>
+
+  <div id="ds-footer"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="../../assets/js/config.js"></script>
+  <script src="../../assets/js/themes.js"></script>
+  <script src="../../assets/js/sanitize.js"></script>
+  <script src="../../assets/js/demo-data.js"></script>
+  <script src="../../assets/js/api.js"></script>
+  <script src="../../assets/js/seo.js"></script>
+  <script src="../../assets/js/layout.js"></script>
+  <script src="../../assets/js/image-to-pdf.js"></script>
+</body>
+</html>

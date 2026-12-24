@@ -18,7 +18,7 @@
     var knownSubdirs = [
       '/jobs/', '/results/', '/admit-cards/', '/answer-keys/',
       '/admissions/', '/syllabus/', '/schemes/', '/news/',
-      '/article-template/', '/admin/'
+      '/tools/', '/article-template/', '/admin/'
     ];
     for (var i = 0; i < knownSubdirs.length; i++) {
       var idx = path.indexOf(knownSubdirs[i]);

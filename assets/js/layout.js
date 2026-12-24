@@ -15,13 +15,24 @@
     { label: 'Yojanas', href: 'schemes/', key: 'schemes' },
     { label: 'Admissions', href: 'admissions/', key: 'admissions' },
     { label: 'Results', href: 'results/', key: 'results' },
-    { label: 'Admit Cards', href: 'admit-cards/', key: 'admit-cards' },
+    {
+      label: 'Tools',
+      href: 'tools/',
+      key: 'tools',
+      icon: 'fa-solid fa-wand-magic-sparkles',
+      children: [
+        { label: 'Image to PDF', desc: 'JPG, PNG, WebP to PDF fast', href: 'tools/image-to-pdf/', icon: 'fa-solid fa-file-pdf' },
+        { label: 'Passport Photo Maker', desc: 'Auto size & printable sheet', href: 'tools/passport-photo-maker/', icon: 'fa-solid fa-id-badge' },
+        { label: 'All Free Tools', desc: 'Browse all online utilities', href: 'tools/', icon: 'fa-solid fa-grid-2' }
+      ]
+    },
     { label: 'Videos', href: 'index.html#videos', key: 'videos' }
   ];
 
   function getActiveKey() {
     var path = (window.location.pathname || '').toLowerCase();
     var qs = (window.location.search || '').toLowerCase();
+    if (path.indexOf('/tools/') !== -1) return 'tools';
     if (path.indexOf('/jobs/') !== -1) {
       if (qs.indexOf('central') !== -1) return 'central-jobs';
       return 'rajasthan-jobs';
@@ -109,6 +120,22 @@
     var navHtml = navItems.map(function (n) {
       var href = n.absolute ? safeUrl(n.href) : cfg.url(n.href);
       var activeClass = n.key === activeKey ? 'active' : '';
+      if (n.children && n.children.length) {
+        var subHtml = n.children.map(function (c) {
+          var cIcon = c.icon === 'fa-solid fa-grid-2' ? 'fa-solid fa-grip' : c.icon;
+          return '<a class="nav-dropdown-item" href="' + cfg.url(c.href) + '">' +
+                   '<span class="nav-dd-icon"><i class="' + esc(cIcon) + '"></i></span>' +
+                   '<span class="nav-dd-text"><strong>' + esc(c.label) + '</strong><small>' + esc(c.desc || '') + '</small></span>' +
+                 '</a>';
+        }).join('');
+        return '<li class="nav-has-dropdown">' +
+                 '<button type="button" class="nav-dropdown-trigger ' + activeClass + '" aria-expanded="false" aria-haspopup="true">' +
+                   (n.icon ? '<i class="' + esc(n.icon) + '" style="font-size:12px;"></i> ' : '') +
+                   esc(n.label) + ' <i class="fa-solid fa-chevron-down nav-caret"></i>' +
+                 '</button>' +
+                 '<div class="nav-dropdown" role="menu">' + subHtml + '</div>' +
+               '</li>';
+      }
       return '<li><a class="' + activeClass + '" href="' + href + '">' + esc(n.label) + '</a></li>';
     }).join('');
 
@@ -149,6 +176,42 @@
         var open = nav.classList.toggle('open');
         toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
         toggle.innerHTML = open ? '<i class="fa-solid fa-xmark"></i>' : '<i class="fa-solid fa-bars"></i>';
+      });
+    }
+
+    container.querySelectorAll('.nav-has-dropdown').forEach(function (dd) {
+      var trigger = dd.querySelector('.nav-dropdown-trigger');
+      if (!trigger) return;
+      trigger.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var willOpen = !dd.classList.contains('open');
+        container.querySelectorAll('.nav-has-dropdown.open').forEach(function (other) {
+          other.classList.remove('open');
+          var t = other.querySelector('.nav-dropdown-trigger');
+          if (t) t.setAttribute('aria-expanded', 'false');
+        });
+        dd.classList.toggle('open', willOpen);
+        trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+    });
+
+    if (!window.__dsNavOutsideBound) {
+      window.__dsNavOutsideBound = true;
+      document.addEventListener('click', function () {
+        document.querySelectorAll('.nav-has-dropdown.open').forEach(function (dd) {
+          dd.classList.remove('open');
+          var t = dd.querySelector('.nav-dropdown-trigger');
+          if (t) t.setAttribute('aria-expanded', 'false');
+        });
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          document.querySelectorAll('.nav-has-dropdown.open').forEach(function (dd) {
+            dd.classList.remove('open');
+            var t = dd.querySelector('.nav-dropdown-trigger');
+            if (t) t.setAttribute('aria-expanded', 'false');
+          });
+        }
       });
     }
   }
@@ -205,24 +268,26 @@
               '</ul>' +
             '</div>' +
             '<div class="footer-col">' +
-              '<h3>Information</h3>' +
+              '<h3>Free Online Tools</h3>' +
               '<ul class="footer-links">' +
+                '<li><a href="' + cfg.url('tools/') + '">All Free Tools</a></li>' +
+                '<li><a href="' + cfg.url('tools/image-to-pdf/') + '">Image to PDF Converter</a></li>' +
+                '<li><a href="' + cfg.url('tools/passport-photo-maker/') + '">Passport Photo Maker</a></li>' +
                 '<li><a href="' + cfg.url('admissions/') + '">Admissions</a></li>' +
                 '<li><a href="' + cfg.url('syllabus/') + '">Syllabus</a></li>' +
                 '<li><a href="' + cfg.url('schemes/') + '">Government Schemes</a></li>' +
-                '<li><a href="' + cfg.url('about.html') + '">About Us</a></li>' +
-                '<li><a href="' + cfg.url('privacy-policy.html') + '">Privacy Policy</a></li>' +
-                '<li><a href="' + cfg.url('disclaimer.html') + '">Disclaimer</a></li>' +
-                '<li><a href="' + cfg.url('terms.html') + '">Terms &amp; Conditions</a></li>' +
               '</ul>' +
             '</div>' +
             '<div class="footer-col">' +
-              '<h3>Contact Support</h3>' +
+              '<h3>Contact &amp; Legal</h3>' +
               '<ul class="footer-links">' +
                 '<li><a href="tel:+91' + esc(phone) + '"><i class="fa-solid fa-phone"></i> +91 ' + esc(phone) + '</a></li>' +
                 '<li><a href="mailto:' + esc(email) + '"><i class="fa-solid fa-envelope"></i> ' + esc(email) + '</a></li>' +
                 '<li><a href="' + cfg.url('contact.html') + '"><i class="fa-solid fa-message"></i> Contact Form</a></li>' +
-                '<li><a href="' + cfg.url('admin/') + '"><i class="fa-solid fa-shield-halved"></i> Admin Dashboard</a></li>' +
+                '<li><a href="' + cfg.url('about.html') + '">About Us</a></li>' +
+                '<li><a href="' + cfg.url('privacy-policy.html') + '">Privacy Policy</a></li>' +
+                '<li><a href="' + cfg.url('disclaimer.html') + '">Disclaimer</a></li>' +
+                '<li><a href="' + cfg.url('terms.html') + '">Terms &amp; Conditions</a></li>' +
               '</ul>' +
             '</div>' +
           '</div>' +

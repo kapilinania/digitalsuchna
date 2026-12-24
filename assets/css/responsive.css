@@ -25,6 +25,29 @@
   .main-nav.open { display: block; }
   .nav-list { flex-direction: column; align-items: stretch; gap: 2px; }
   .nav-list a { padding: 11px 12px; font-size: 14.5px; }
+  .nav-dropdown-trigger {
+    width: 100%;
+    justify-content: space-between;
+    padding: 11px 12px;
+    font-size: 14.5px;
+  }
+  .nav-has-dropdown:hover .nav-dropdown {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .nav-has-dropdown.open .nav-dropdown {
+    position: static;
+    transform: none;
+    box-shadow: none;
+    border: 1px solid var(--ds-border);
+    background: var(--ds-surface-muted);
+    margin: 4px 0 6px;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .nav-dropdown::before { display: none; }
   .mobile-menu-toggle { display: inline-flex; }
   .scope-cards-row, .content-layout, .portal-columns-2, .job-quick-grid, .contact-cards-grid, .featured-blog-card {
     grid-template-columns: 1fr;
