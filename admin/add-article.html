@@ -32,6 +32,33 @@
 
         <div class="editor-layout">
           <div>
+            <!-- Smart Document Auto-Fill Card (File is NEVER saved to storage!) -->
+            <div class="card doc-import-card">
+              <div class="card-header">
+                <h2><i class="fa-solid fa-file-import" style="color:var(--ad-orange);"></i> Auto-Fill Post from File (Word / PDF / Text)</h2>
+                <span class="doc-zero-storage-badge"><i class="fa-solid fa-shield-halved"></i> Not saved to storage</span>
+              </div>
+              <div class="card-body">
+                <input type="file" id="doc-import-input" accept=".docx,.pdf,.html,.htm,.md,.markdown,.csv,.tsv,.rtf,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/html,text/plain,text/csv" hidden>
+                <div class="doc-import-zone" id="doc-import-zone" role="button" tabindex="0" aria-label="Upload Word, PDF, or text file to auto-fill blog post">
+                  <div class="doc-import-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+                  <div class="doc-import-copy">
+                    <strong>Drop Word (.docx), PDF, HTML, Markdown, CSV, RTF or TXT here</strong>
+                    <small>Automatically fills Title, Summary, Tables, Links &amp; SEO fields — just review &amp; publish. The file itself is never uploaded or stored.</small>
+                  </div>
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-doc-browse"><i class="fa-solid fa-folder-open"></i> Choose File</button>
+                </div>
+
+                <div class="doc-import-options">
+                  <label class="checkbox-row"><input type="checkbox" id="imp-opt-meta" checked> Fill Title, Slug &amp; SEO</label>
+                  <label class="checkbox-row"><input type="checkbox" id="imp-opt-links" checked> Extract Important Links</label>
+                  <label class="checkbox-row"><input type="checkbox" id="imp-opt-append"> Append to existing body</label>
+                </div>
+
+                <div id="doc-import-status" class="alert alert-info" hidden style="margin-top:10px;margin-bottom:0;"></div>
+              </div>
+            </div>
+
             <div class="card">
               <div class="card-header"><h2>Article Content (English / Hindi)</h2></div>
               <div class="card-body">
@@ -50,7 +77,14 @@
                 </div>
                 <div class="form-group">
                   <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
-                    <label class="form-label" style="margin:0;">Full Article Body</label>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                      <label class="form-label" style="margin:0;">Full Article Body</label>
+                      <div class="editor-mode-tabs" role="tablist" aria-label="Editor Mode">
+                        <button type="button" class="editor-mode-btn active" data-editor-mode="quill" title="Simple rich text editor"><i class="fa-solid fa-pen"></i> Simple</button>
+                        <button type="button" class="editor-mode-btn" data-editor-mode="visual" title="Edit tables, headings &amp; imported HTML visually"><i class="fa-solid fa-table-cells"></i> Table / Visual</button>
+                        <button type="button" class="editor-mode-btn" data-editor-mode="html" title="Edit raw HTML code"><i class="fa-solid fa-code"></i> HTML</button>
+                      </div>
+                    </div>
                     <div style="display:flex;gap:6px;flex-wrap:wrap;">
                       <button type="button" class="btn btn-outline btn-sm" id="btn-ins-yt"><i class="fa-brands fa-youtube" style="color:#dc2626;"></i> YouTube</button>
                       <button type="button" class="btn btn-outline btn-sm" id="btn-ins-faq"><i class="fa-regular fa-circle-question"></i> FAQ</button>
@@ -60,7 +94,19 @@
                       <button type="button" class="btn btn-outline btn-sm" id="btn-ins-btn"><i class="fa-solid fa-download"></i> Button</button>
                     </div>
                   </div>
-                  <div id="quill-editor"></div>
+                  <div id="quill-wrap">
+                    <div id="quill-editor"></div>
+                  </div>
+                  <div id="visual-table-wrap" hidden>
+                    <div class="visual-toolbar-hint">
+                      <span><i class="fa-solid fa-circle-info"></i> <strong>Visual Table Editor:</strong> Click inside any cell or paragraph to edit text directly. Tables &amp; links stay intact on save.</span>
+                      <button type="button" class="btn btn-outline btn-sm" id="btn-visual-add-row"><i class="fa-solid fa-plus"></i> Add Row</button>
+                    </div>
+                    <div id="visual-table-editor" class="visual-table-editor" contenteditable="true" spellcheck="true"></div>
+                  </div>
+                  <div id="html-code-wrap" hidden>
+                    <textarea id="html-code-editor" class="form-control html-code-editor" rows="16" placeholder="<h2>Heading</h2><table>...</table>"></textarea>
+                  </div>
                 </div>
               </div>
             </div>
@@ -178,7 +224,9 @@
   </div>
 
   <script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="../assets/js/config.js"></script><script src="../assets/js/themes.js"></script><script src="../assets/js/sanitize.js"></script>
-  <script src="assets/js/admin-api.js"></script><script src="assets/js/admin-auth.js"></script><script src="assets/js/admin-ui.js"></script><script src="assets/js/article-editor.js"></script>
+  <script src="assets/js/admin-api.js"></script><script src="assets/js/admin-auth.js"></script><script src="assets/js/admin-ui.js"></script><script src="assets/js/doc-importer.js"></script><script src="assets/js/article-editor.js"></script>
 </body>
 </html>

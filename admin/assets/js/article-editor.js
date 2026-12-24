@@ -5,6 +5,67 @@
   var editingId = '';
   var links = [];
   var slugTouched = false;
+  var editorMode = 'quill'; // 'quill' | 'visual' | 'html'
+  var lastFocusedCell = null;
+
+  function hasComplexHtml(html) {
+    return /<(table|details|iframe)\b/i.test(String(html || ''));
+  }
+
+  function getBodyHtml() {
+    if (editorMode === 'visual') {
+      var ve = document.getElementById('visual-table-editor');
+      return ve ? ve.innerHTML : '';
+    }
+    if (editorMode === 'html') {
+      var he = document.getElementById('html-code-editor');
+      return he ? he.value : '';
+    }
+    return quill ? quill.root.innerHTML : '';
+  }
+
+  function switchEditorMode(nextMode, skipSync) {
+    if (nextMode === editorMode && !skipSync) return;
+    var currentHtml = skipSync ? null : getBodyHtml();
+
+    if (!skipSync && nextMode === 'quill' && hasComplexHtml(currentHtml)) {
+      var ok = window.confirm('Simple (Quill) editor strips <table> tags. Switch anyway? (Tip: Stay on Table / Visual to keep tables intact.)');
+      if (!ok) return;
+    }
+
+    editorMode = nextMode;
+    document.getElementById('quill-wrap').hidden = nextMode !== 'quill';
+    document.getElementById('visual-table-wrap').hidden = nextMode !== 'visual';
+    document.getElementById('html-code-wrap').hidden = nextMode !== 'html';
+
+    document.querySelectorAll('[data-editor-mode]').forEach(function (btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-editor-mode') === nextMode);
+    });
+
+    if (!skipSync && currentHtml !== null) {
+      applyHtmlToActiveEditor(currentHtml);
+    }
+  }
+
+  function applyHtmlToActiveEditor(html) {
+    var safe = window.DSSanitize.sanitizeHtml(html || '');
+    if (editorMode === 'visual') {
+      document.getElementById('visual-table-editor').innerHTML = safe;
+    } else if (editorMode === 'html') {
+      document.getElementById('html-code-editor').value = safe;
+    } else if (quill) {
+      quill.setContents([]);
+      if (safe) quill.clipboard.dangerouslyPasteHTML(safe);
+    }
+  }
+
+  function setBodyHtmlSmart(html) {
+    var safe = window.DSSanitize.sanitizeHtml(html || '');
+    if (hasComplexHtml(safe)) {
+      switchEditorMode('visual', true);
+    }
+    applyHtmlToActiveEditor(safe);
+  }
 
   function renderLinksRows() {
     var box = document.getElementById('important-links-list');
@@ -33,7 +94,7 @@
       slug: slug,
       categorySlug: document.getElementById('art-category').value,
       shortDescription: document.getElementById('art-excerpt').value.trim(),
-      contentHtml: quill ? quill.root.innerHTML : '',
+      contentHtml: window.DSSanitize.sanitizeHtml(getBodyHtml()),
       featuredImage: document.getElementById('art-image').value.trim(),
       youtubeUrl: (document.getElementById('art-youtube') || {}).value ? document.getElementById('art-youtube').value.trim() : '',
       seoTitle: document.getElementById('art-seo-title').value.trim(),
@@ -79,7 +140,7 @@
     slugTouched = true;
     document.getElementById('art-category').value = a.categorySlug || 'education-news';
     document.getElementById('art-excerpt').value = a.shortDescription || '';
-    if (quill) quill.clipboard.dangerouslyPasteHTML(window.DSSanitize.sanitizeHtml(a.contentHtml || ''));
+    setBodyHtmlSmart(a.contentHtml || '');
     document.getElementById('art-image').value = a.featuredImage || '';
     var ytEl = document.getElementById('art-youtube');
     if (ytEl) ytEl.value = a.youtubeUrl || '';
@@ -98,6 +159,33 @@
   }
 
   function insertSnippet(html) {
+    if (editorMode === 'quill' && hasComplexHtml(html)) {
+      // Automatically upgrade to Table / Visual mode so tables/FAQs/iframes aren't stripped by Quill 1.3.7!
+      var prev = getBodyHtml();
+      var cleanedPrev = prev === '<p><br></p>' ? '' : prev;
+      switchEditorMode('visual', true);
+      document.getElementById('visual-table-editor').innerHTML = window.DSSanitize.sanitizeHtml(cleanedPrev + html);
+      window.DSAdminUI.toast('Switched to Table / Visual editor to keep formatting intact.', 'info');
+      return;
+    }
+    if (editorMode === 'visual') {
+      var ve = document.getElementById('visual-table-editor');
+      ve.focus();
+      var sel = window.getSelection();
+      if (sel && sel.rangeCount > 0 && ve.contains(sel.anchorNode)) {
+        document.execCommand('insertHTML', false, html);
+      } else {
+        ve.insertAdjacentHTML('beforeend', html);
+      }
+      return;
+    }
+    if (editorMode === 'html') {
+      var he = document.getElementById('html-code-editor');
+      var start = he.selectionStart || he.value.length;
+      var end = he.selectionEnd || he.value.length;
+      he.value = he.value.slice(0, start) + '\n' + html + '\n' + he.value.slice(end);
+      return;
+    }
     if (!quill) return;
     var range = quill.getSelection(true) || { index: quill.getLength(), length: 0 };
     quill.clipboard.dangerouslyPasteHTML(range.index, html);
@@ -156,7 +244,145 @@
       insertSnippet('<div class="info-box" lang="hi"><strong>हिन्दी सारांश:</strong> यहाँ महत्वपूर्ण जानकारी हिन्दी में लिखें।</div><p><br></p>');
     });
     document.getElementById('btn-ins-table').addEventListener('click', function () {
-      insertSnippet('<table><thead><tr><th>Detail</th><th>Information</th></tr></thead><tbody><tr><td>Organization</td><td>Enter Value</td></tr><tr><td>Last Date</td><td>Enter Value</td></tr></tbody></table><p><br></p>');
+      insertSnippet('<table class="ds-imported-table"><thead><tr><th>Detail</th><th>Information</th></tr></thead><tbody><tr><td>Organization</td><td>Enter Value</td></tr><tr><td>Last Date</td><td>Enter Value</td></tr></tbody></table><p><br></p>');
+    });
+
+    // Editor Mode Switcher (Simple Quill | Visual Table Editor | Raw HTML)
+    document.querySelectorAll('[data-editor-mode]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        switchEditorMode(btn.getAttribute('data-editor-mode'), false);
+      });
+    });
+
+    // Track last focused table cell so "Add Row" works conveniently
+    document.getElementById('visual-table-editor').addEventListener('click', function (e) {
+      var cell = e.target.closest('td, th');
+      if (cell) lastFocusedCell = cell;
+    });
+    document.getElementById('btn-visual-add-row').addEventListener('click', function () {
+      var ve = document.getElementById('visual-table-editor');
+      var targetTable = (lastFocusedCell && ve.contains(lastFocusedCell)) ? lastFocusedCell.closest('table') : ve.querySelector('table');
+      if (!targetTable) {
+        window.DSAdminUI.toast('Click Table button first to insert a table.', 'info');
+        return;
+      }
+      var tbody = targetTable.querySelector('tbody') || targetTable;
+      var lastRow = tbody.rows[tbody.rows.length - 1];
+      var colCount = lastRow ? Array.prototype.reduce.call(lastRow.cells, function (sum, c) { return sum + (Number(c.getAttribute('colspan')) || 1); }, 0) : 2;
+      var tr = document.createElement('tr');
+      for (var c = 0; c < Math.max(1, colCount); c++) {
+        var td = document.createElement('td');
+        td.textContent = 'Enter value';
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    });
+
+    // Smart Document Importer (Word / PDF / HTML / MD / CSV / RTF / TXT) — ZERO Storage!
+    var impInput = document.getElementById('doc-import-input');
+    var impZone = document.getElementById('doc-import-zone');
+    var impStatus = document.getElementById('doc-import-status');
+
+    function setImportStatus(type, html) {
+      impStatus.hidden = false;
+      impStatus.className = 'alert alert-' + type;
+      impStatus.innerHTML = html;
+    }
+
+    async function handleDocImport(file) {
+      if (!file) return;
+      if (!window.DSDocImporter) {
+        setImportStatus('danger', 'Document importer script failed to load.');
+        return;
+      }
+      var esc = window.DSSanitize.escapeHtml;
+      setImportStatus('info', '<i class="fa-solid fa-spinner fa-spin"></i> Reading <strong>' + esc(file.name) + '</strong> in browser (not saved to storage)...');
+      impZone.classList.add('is-loading');
+
+      try {
+        var data = await window.DSDocImporter.parseFile(file);
+        var fillMeta = document.getElementById('imp-opt-meta').checked;
+        var fillLinks = document.getElementById('imp-opt-links').checked;
+        var appendBody = document.getElementById('imp-opt-append').checked;
+
+        if (fillMeta) {
+          if (data.title) {
+            document.getElementById('art-title').value = data.title;
+            document.getElementById('art-slug').value = data.slug || window.DSSanitize.slugify(data.title);
+            slugTouched = true;
+          }
+          if (data.shortDescription) document.getElementById('art-excerpt').value = data.shortDescription;
+          if (data.seoTitle) document.getElementById('art-seo-title').value = data.seoTitle;
+          if (data.metaDescription) document.getElementById('art-meta-desc').value = data.metaDescription;
+          if (data.keywords) document.getElementById('art-keywords').value = data.keywords;
+          if (data.tags) document.getElementById('art-tags').value = data.tags;
+
+          // Auto-select category if matching option exists
+          var catSel = document.getElementById('art-category');
+          if (data.categorySlug && Array.prototype.some.call(catSel.options, function (o) { return o.value === data.categorySlug; })) {
+            catSel.value = data.categorySlug;
+          }
+        }
+
+        // Fill body (automatically activates Table / Visual mode when tables exist!)
+        var currentBody = getBodyHtml();
+        var isBlank = !currentBody || currentBody === '<p><br></p>' || !currentBody.replace(/<[^>]+>/g, '').trim();
+        var nextBody = (appendBody && !isBlank) ? (currentBody + '<hr>' + data.contentHtml) : data.contentHtml;
+        setBodyHtmlSmart(nextBody);
+
+        // Extract & populate Important Links
+        if (fillLinks && data.importantLinks && data.importantLinks.length) {
+          links = data.importantLinks.map(function (l) {
+            return { label: l.label || '', url: l.url || '' };
+          });
+          renderLinksRows();
+        }
+
+        var st = data.stats || {};
+        var missingUrls = (fillLinks && links.filter(function (l) { return !l.url; }).length) || 0;
+        setImportStatus(
+          'success',
+          '<i class="fa-solid fa-circle-check"></i> <strong>Auto-filled from ' + esc(file.name) + '</strong> (' + esc(st.format || 'DOC') +
+          (st.pageCount ? ', ' + st.pageCount + ' page(s)' : '') + '): ' +
+          '<strong>' + (st.tableCount || 0) + '</strong> table(s) &bull; ' +
+          '<strong>' + (st.linkCount || 0) + '</strong> link(s) &bull; ' +
+          '<strong>' + (st.wordCount || 0) + '</strong> words. ' +
+          '<span style="color:#065f46;">File was NOT saved to storage.</span>' +
+          (missingUrls > 0 ? '<br><small><i class="fa-solid fa-triangle-exclamation"></i> ' + missingUrls + ' link row(s) had "Click Here" text without embedded URLs — please paste those URLs in <strong>Important Links</strong> below.</small>' : '')
+        );
+        window.DSAdminUI.toast('Post auto-filled from ' + file.name + '!', 'success');
+      } catch (err) {
+        console.error(err);
+        setImportStatus('danger', '<i class="fa-solid fa-circle-exclamation"></i> ' + esc(err.message || 'Could not read this file.'));
+        window.DSAdminUI.toast('Import failed: ' + err.message, 'error');
+      } finally {
+        impZone.classList.remove('is-loading');
+        // Guarantee file input is immediately cleared so nothing persists
+        impInput.value = '';
+      }
+    }
+
+    document.getElementById('btn-doc-browse').addEventListener('click', function (e) {
+      e.stopPropagation();
+      impInput.click();
+    });
+    impZone.addEventListener('click', function () { impInput.click(); });
+    impZone.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); impInput.click(); }
+    });
+    impInput.addEventListener('change', function () {
+      if (impInput.files && impInput.files[0]) handleDocImport(impInput.files[0]);
+    });
+    ['dragenter', 'dragover'].forEach(function (ev) {
+      impZone.addEventListener(ev, function (e) { e.preventDefault(); impZone.classList.add('dragover'); });
+    });
+    ['dragleave', 'drop'].forEach(function (ev) {
+      impZone.addEventListener(ev, function (e) { e.preventDefault(); impZone.classList.remove('dragover'); });
+    });
+    impZone.addEventListener('drop', function (e) {
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleDocImport(e.dataTransfer.files[0]);
+      }
     });
     document.getElementById('btn-ins-info').addEventListener('click', function () {
       insertSnippet('<div class="info-box"><strong>Important Information:</strong> Enter highlighted notice details here.</div><p><br></p>');
