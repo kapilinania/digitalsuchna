@@ -126,7 +126,7 @@ ${FAVICON_TAGS}
   <meta name="twitter:description" content="${esc(desc)}">
   <meta name="twitter:image" content="${esc(ogImage)}">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous">
-  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261225b">
   <link rel="stylesheet" href="../assets/css/responsive.css">
   <script type="application/ld+json">${ld}</script>
 </head>
@@ -151,7 +151,7 @@ ${FAVICON_TAGS}
   </main>
   <div id="ds-footer"></div>
   <script>window.DS_BASE_PATH = '../';</script>
-  <script src="../assets/js/config.js"></script><script src="../assets/js/sanitize.js"></script><script src="../assets/js/demo-data.js"></script><script src="../assets/js/api.js"></script><script src="../assets/js/seo.js"></script><script src="../assets/js/layout.js"></script>
+  <script src="../assets/js/config.js"></script><script src="../assets/js/sanitize.js?v=20261225b"></script><script src="../assets/js/demo-data.js"></script><script src="../assets/js/api.js"></script><script src="../assets/js/seo.js"></script><script src="../assets/js/layout.js"></script>
   <script>document.addEventListener('DOMContentLoaded', function(){ window.DSLayout.initLayout(); });</script>
 </body>
 </html>
@@ -190,7 +190,7 @@ ${FAVICON_TAGS}
   <meta name="twitter:description" content="${esc(desc)}">
   <meta name="twitter:image" content="${DOMAIN}/assets/images/og-image.png">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous">
-  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261225b">
   <link rel="stylesheet" href="../assets/css/responsive.css">
 </head>
 <body>
@@ -233,7 +233,7 @@ ${FAVICON_TAGS}
   </main>
   <div id="ds-footer"></div>
   <script>window.DS_BASE_PATH = '../';</script>
-  <script src="../assets/js/config.js"></script><script src="../assets/js/sanitize.js"></script><script src="../assets/js/demo-data.js"></script><script src="../assets/js/api.js"></script><script src="../assets/js/seo.js"></script><script src="../assets/js/layout.js"></script>
+  <script src="../assets/js/config.js"></script><script src="../assets/js/sanitize.js?v=20261225b"></script><script src="../assets/js/demo-data.js"></script><script src="../assets/js/api.js"></script><script src="../assets/js/seo.js"></script><script src="../assets/js/layout.js"></script>
   <script>document.addEventListener('DOMContentLoaded', function(){ window.DSLayout.initLayout(); });</script>
 </body>
 </html>

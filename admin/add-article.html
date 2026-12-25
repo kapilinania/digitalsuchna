@@ -18,7 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous">
   <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/admin.css">
+  <link rel="stylesheet" href="assets/css/admin.css?v=20261225c">
 </head>
 <body>
   <div class="admin-shell">
@@ -76,8 +76,8 @@
                   <textarea id="art-excerpt" rows="2" class="form-control" placeholder="Concise summary shown on homepage cards and meta preview..."></textarea>
                 </div>
                 <div class="form-group">
-                  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
-                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <div class="editor-head-bar">
+                    <div class="editor-head-left">
                       <label class="form-label" style="margin:0;">Full Article Body</label>
                       <div class="editor-mode-tabs" role="tablist" aria-label="Editor Mode">
                         <button type="button" class="editor-mode-btn active" data-editor-mode="quill" title="Simple rich text editor"><i class="fa-solid fa-pen"></i> Simple</button>
@@ -85,7 +85,7 @@
                         <button type="button" class="editor-mode-btn" data-editor-mode="html" title="Edit raw HTML code"><i class="fa-solid fa-code"></i> HTML</button>
                       </div>
                     </div>
-                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <div class="editor-insert-bar">
                       <button type="button" class="btn btn-outline btn-sm" id="btn-ins-img"><i class="fa-regular fa-image" style="color:var(--ad-orange);"></i> Image</button>
                       <button type="button" class="btn btn-outline btn-sm" id="btn-ins-yt"><i class="fa-brands fa-youtube" style="color:#dc2626;"></i> YouTube</button>
                       <button type="button" class="btn btn-outline btn-sm" id="btn-ins-faq"><i class="fa-regular fa-circle-question"></i> FAQ</button>
@@ -101,25 +101,29 @@
                       <div class="color-picker-group" title="Pick any text color from full spectrum">
                         <span class="color-picker-label"><i class="fa-solid fa-font"></i> Text</span>
                         <input type="color" id="editor-text-color" class="color-swatch-input" value="#ea580c" aria-label="Text color picker">
-                        <input type="text" id="editor-text-hex" class="color-hex-input" value="#EA580C" maxlength="7" aria-label="Text color hex">
-                        <button type="button" class="btn btn-primary btn-sm" id="btn-apply-text-color" title="Apply text color to selected text">Apply</button>
+                        <input type="text" id="editor-text-hex" class="color-hex-input" value="#EA580C" maxlength="7" aria-label="Text color hex" spellcheck="false">
+                        <button type="button" class="btn btn-primary btn-sm color-apply-btn" id="btn-apply-text-color" title="Apply text color to selected text">Apply</button>
                       </div>
                       <div class="color-picker-group" title="Pick any highlight background color from full spectrum">
                         <span class="color-picker-label"><i class="fa-solid fa-highlighter"></i> BG</span>
                         <input type="color" id="editor-bg-color" class="color-swatch-input" value="#fef08a" aria-label="Background highlight color picker">
-                        <input type="text" id="editor-bg-hex" class="color-hex-input" value="#FEF08A" maxlength="7" aria-label="Background color hex">
-                        <button type="button" class="btn btn-navy btn-sm" id="btn-apply-bg-color" title="Apply highlight color to selected text">Highlight</button>
+                        <input type="text" id="editor-bg-hex" class="color-hex-input" value="#FEF08A" maxlength="7" aria-label="Background color hex" spellcheck="false">
+                        <button type="button" class="btn btn-navy btn-sm color-apply-btn" id="btn-apply-bg-color" title="Apply highlight color to selected text">Highlight</button>
                       </div>
-                      <button type="button" class="btn btn-outline btn-sm" id="btn-save-color" title="Save picked color for future articles"><i class="fa-solid fa-bookmark"></i> Save Color</button>
-                      <button type="button" class="btn btn-outline btn-sm" id="btn-clear-color" title="Remove text and background color from selected text"><i class="fa-solid fa-eraser"></i> Clear</button>
+                      <div class="color-util-btns">
+                        <button type="button" class="btn btn-outline btn-sm" id="btn-save-color" title="Save picked color for future articles"><i class="fa-solid fa-bookmark"></i> Save</button>
+                        <button type="button" class="btn btn-outline btn-sm" id="btn-clear-color" title="Remove text and background color from selected text"><i class="fa-solid fa-eraser"></i> Clear</button>
+                      </div>
                     </div>
                     <div class="saved-colors-row">
-                      <span class="saved-colors-label"><i class="fa-solid fa-palette"></i> Saved Colors:</span>
-                      <div class="color-target-toggle" role="group" aria-label="Swatch apply target">
-                        <button type="button" class="color-target-btn active" data-swatch-target="color" title="Clicking a saved swatch changes text color">Text</button>
-                        <button type="button" class="color-target-btn" data-swatch-target="background" title="Clicking a saved swatch changes highlight color">BG</button>
+                      <div class="saved-colors-meta">
+                        <span class="saved-colors-label"><i class="fa-solid fa-palette"></i> Saved Colors</span>
+                        <div class="color-target-toggle" role="group" aria-label="Swatch apply target">
+                          <button type="button" class="color-target-btn active" data-swatch-target="color" title="Clicking a saved swatch changes text color">Text</button>
+                          <button type="button" class="color-target-btn" data-swatch-target="background" title="Clicking a saved swatch changes highlight color">BG</button>
+                        </div>
                       </div>
-                      <div id="saved-colors-list" style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;"></div>
+                      <div id="saved-colors-list" class="saved-colors-list"></div>
                     </div>
                   </div>
                   <div id="quill-wrap">
@@ -313,7 +317,7 @@
   <script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <script src="../assets/js/config.js"></script><script src="../assets/js/themes.js"></script><script src="../assets/js/sanitize.js"></script>
-  <script src="assets/js/admin-api.js"></script><script src="assets/js/admin-auth.js"></script><script src="assets/js/admin-ui.js"></script><script src="assets/js/doc-importer.js"></script><script src="assets/js/article-editor.js"></script>
+  <script src="../assets/js/config.js?v=20261225c"></script><script src="../assets/js/themes.js?v=20261225c"></script><script src="../assets/js/sanitize.js?v=20261225c"></script>
+  <script src="assets/js/admin-api.js?v=20261225c"></script><script src="assets/js/admin-auth.js?v=20261225c"></script><script src="assets/js/admin-ui.js?v=20261225c"></script><script src="assets/js/doc-importer.js?v=20261225c"></script><script src="assets/js/article-editor.js?v=20261225c"></script>
 </body>
 </html>
