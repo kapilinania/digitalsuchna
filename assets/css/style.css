@@ -777,7 +777,36 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; }
   padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid var(--ds-border);
 }
 .article-meta-bar span { display: inline-flex; align-items: center; gap: 5px; }
-.article-featured-img { border-radius: var(--ds-radius); margin-bottom: 18px; border: 1px solid var(--ds-border); width: 100%; max-height: 400px; object-fit: cover; }
+.article-featured-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 420px;
+  object-fit: cover;
+  object-position: center;
+  border-radius: var(--ds-radius);
+  margin-bottom: 18px;
+  border: 1px solid var(--ds-border);
+  background: var(--ds-navy-50);
+}
+.article-content img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 460px;
+  object-fit: cover;
+  object-position: center;
+  border-radius: var(--ds-radius);
+  border: 1px solid var(--ds-border);
+  background: var(--ds-navy-50);
+  margin: 14px auto;
+}
+.article-content img.ds-img-fit-contain,
+.article-featured-img.ds-img-fit-contain { object-fit: contain; }
+.article-content img.ds-img-pos-top,
+.article-featured-img.ds-img-pos-top { object-position: top center; }
+.article-content img.ds-img-pos-bottom,
+.article-featured-img.ds-img-pos-bottom { object-position: bottom center; }
 .article-summary-box {
   background: var(--ds-navy-50); border-left: 4px solid var(--ds-accent);
   padding: 14px 16px; border-radius: 0 10px 10px 0; margin-bottom: 20px; font-size: 14.5px; color: var(--ds-text-secondary);
@@ -1130,7 +1159,7 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; }
 }
 .promo-ad-card:hover { border-color: var(--ds-accent); }
 .promo-ad-card.has-banner { padding: 0; overflow: hidden; border-left: 1px solid var(--ds-border); display: block; }
-.promo-ad-card.has-banner img { width: 100%; max-height: 180px; object-fit: cover; display: block; }
+.promo-ad-card.has-banner img { width: 100%; aspect-ratio: auto; max-height: 180px; object-fit: cover; display: block; margin: 0; border: none; border-radius: 0; }
 .promo-ad-label {
   position: absolute; top: 8px; right: 10px;
   font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;

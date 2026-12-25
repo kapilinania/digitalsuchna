@@ -29,29 +29,76 @@
     return '#';
   }
 
-  // Allowlist-based sanitizer for rich article HTML created via Quill.js
+  // Allowlist-based sanitizer for rich article HTML created via Quill / Visual editor
   var ALLOWED_TAGS = {
     P: true, BR: true, STRONG: true, B: true, EM: true, I: true, U: true, S: true,
     H1: true, H2: true, H3: true, H4: true,
     UL: true, OL: true, LI: true, BLOCKQUOTE: true, PRE: true, CODE: true,
     A: true, IMG: true, HR: true, SPAN: true, DIV: true,
+    FIGURE: true, FIGCAPTION: true,
     DETAILS: true, SUMMARY: true, IFRAME: true,
     TABLE: true, THEAD: true, TBODY: true, TFOOT: true, TR: true, TH: true, TD: true
   };
 
   var ALLOWED_ATTRS = {
-    A: { href: true, target: true, rel: true, class: true, title: true },
-    IMG: { src: true, alt: true, title: true, loading: true, class: true },
-    DIV: { class: true, lang: true },
-    SPAN: { class: true },
-    P: { class: true },
+    A: { href: true, target: true, rel: true, class: true, title: true, style: true },
+    IMG: { src: true, alt: true, title: true, loading: true, class: true, width: true, height: true },
+    FIGURE: { class: true },
+    FIGCAPTION: { class: true, style: true },
+    DIV: { class: true, lang: true, style: true },
+    SPAN: { class: true, style: true },
+    P: { class: true, style: true },
+    STRONG: { style: true },
+    B: { style: true },
+    EM: { style: true },
+    I: { style: true },
+    U: { style: true },
+    S: { style: true },
+    H1: { class: true, style: true },
+    H2: { class: true, style: true },
+    H3: { class: true, style: true },
+    H4: { class: true, style: true },
+    UL: { class: true, style: true },
+    OL: { class: true, style: true },
+    LI: { class: true, style: true },
+    BLOCKQUOTE: { class: true, style: true },
+    PRE: { class: true, style: true },
+    CODE: { class: true, style: true },
     DETAILS: { class: true, open: true },
-    SUMMARY: { class: true },
+    SUMMARY: { class: true, style: true },
     IFRAME: { src: true, width: true, height: true, frameborder: true, allow: true, allowfullscreen: true, loading: true, title: true },
-    TABLE: { class: true },
-    TH: { colspan: true, rowspan: true, scope: true },
-    TD: { colspan: true, rowspan: true }
+    TABLE: { class: true, style: true },
+    TH: { colspan: true, rowspan: true, scope: true, style: true },
+    TD: { colspan: true, rowspan: true, style: true }
   };
+
+  function isSafeCssColor(val) {
+    var v = String(val || '').trim();
+    if (!v || v.length > 40) return false;
+    if (/^#[0-9a-f]{3,8}$/i.test(v)) return true;
+    if (/^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}(?:\s*,\s*(?:0|1|0?\.\d+))?\s*\)$/i.test(v)) return true;
+    if (/^hsla?\(\s*\d{1,3}(?:deg)?\s*,\s*\d{1,3}%\s*,\s*\d{1,3}%(?:\s*,\s*(?:0|1|0?\.\d+))?\s*\)$/i.test(v)) return true;
+    if (/^(transparent|inherit|currentcolor|[a-z]{3,20})$/i.test(v)) return true;
+    return false;
+  }
+
+  function sanitizeStyle(styleStr) {
+    if (!styleStr) return '';
+    var safeParts = [];
+    String(styleStr).split(';').forEach(function (decl) {
+      var idx = decl.indexOf(':');
+      if (idx === -1) return;
+      var prop = decl.slice(0, idx).trim().toLowerCase();
+      var val = decl.slice(idx + 1).trim();
+      if (!val) return;
+      if ((prop === 'color' || prop === 'background-color') && isSafeCssColor(val)) {
+        safeParts.push(prop + ': ' + val);
+      } else if (prop === 'text-align' && /^(left|center|right|justify)$/i.test(val)) {
+        safeParts.push('text-align: ' + val.toLowerCase());
+      }
+    });
+    return safeParts.join('; ');
+  }
 
   function sanitizeHtml(dirtyHtml) {
     if (!dirtyHtml) return '';
@@ -92,6 +139,9 @@
         var val = attr.value;
         if (name === 'href' || name === 'src') {
           val = sanitizeUrl(val);
+        } else if (name === 'style') {
+          val = sanitizeStyle(val);
+          if (!val) continue;
         }
         el.setAttribute(name, val);
       }

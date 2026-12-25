@@ -7,6 +7,243 @@
   var slugTouched = false;
   var editorMode = 'quill'; // 'quill' | 'visual' | 'html'
   var lastFocusedCell = null;
+  var lastQuillRange = null;
+  var lastVisualRange = null;
+  var lastHtmlRange = { start: 0, end: 0 };
+  var swatchTarget = 'color'; // 'color' | 'background'
+  var SAVED_COLORS_KEY = 'ds_editor_saved_colors_v1';
+  var DEFAULT_SAVED_COLORS = ['#0B1F3A', '#EA580C', '#DC2626', '#047857', '#1D4ED8', '#7C3AED', '#FEF08A', '#DCFCE7'];
+
+  function normalizeHex(input) {
+    var s = String(input || '').trim().toUpperCase();
+    if (!s) return '';
+    if (s[0] !== '#') s = '#' + s;
+    if (/^#[0-9A-F]{3}$/.test(s)) {
+      return '#' + s[1] + s[1] + s[2] + s[2] + s[3] + s[3];
+    }
+    return /^#[0-9A-F]{6}$/.test(s) ? s : '';
+  }
+
+  function loadSavedColors() {
+    try {
+      var raw = window.localStorage.getItem(SAVED_COLORS_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          return parsed.map(normalizeHex).filter(Boolean);
+        }
+      }
+    } catch (e) {}
+    return DEFAULT_SAVED_COLORS.slice();
+  }
+
+  var savedColors = loadSavedColors();
+
+  function persistSavedColors() {
+    try {
+      window.localStorage.setItem(SAVED_COLORS_KEY, JSON.stringify(savedColors));
+    } catch (e) {}
+  }
+
+  function saveColorForFuture(colorHex, silent) {
+    var hex = normalizeHex(colorHex);
+    if (!hex) return false;
+    var exists = savedColors.indexOf(hex) !== -1;
+    if (!exists) {
+      savedColors.unshift(hex);
+      if (savedColors.length > 30) savedColors = savedColors.slice(0, 30);
+      persistSavedColors();
+      renderSavedColors();
+      if (!silent) window.DSAdminUI.toast('Color ' + hex + ' saved for future articles!', 'success');
+    } else if (!silent) {
+      window.DSAdminUI.toast('Color ' + hex + ' is already in Saved Colors.', 'info');
+    }
+    return true;
+  }
+
+  function removeSavedColor(hex) {
+    savedColors = savedColors.filter(function (c) { return c !== hex; });
+    persistSavedColors();
+    renderSavedColors();
+  }
+
+  function renderSavedColors() {
+    var box = document.getElementById('saved-colors-list');
+    if (!box) return;
+    if (!savedColors.length) {
+      box.innerHTML = '<span class="form-hint" style="margin:0;">Pick any color and click Save Color.</span>';
+      return;
+    }
+    var esc = window.DSSanitize.escapeHtml;
+    box.innerHTML = savedColors.map(function (hex) {
+      return '<span class="saved-color-chip">' +
+        '<button type="button" class="saved-color-swatch" data-color="' + esc(hex) + '" style="background:' + esc(hex) + ';" title="Apply ' + esc(hex) + '"></button>' +
+        '<button type="button" class="saved-color-remove" data-rm-color="' + esc(hex) + '" title="Remove ' + esc(hex) + '">&times;</button>' +
+      '</span>';
+    }).join('');
+  }
+
+  function captureActiveSelection() {
+    if (editorMode === 'quill' && quill) {
+      var qr = quill.getSelection();
+      if (qr) lastQuillRange = { index: qr.index, length: qr.length };
+    } else if (editorMode === 'visual') {
+      var ve = document.getElementById('visual-table-editor');
+      var sel = window.getSelection();
+      if (ve && sel && sel.rangeCount > 0) {
+        var r = sel.getRangeAt(0);
+        if (ve.contains(r.commonAncestorContainer)) {
+          lastVisualRange = r.cloneRange();
+        }
+      }
+    } else if (editorMode === 'html') {
+      var he = document.getElementById('html-code-editor');
+      if (he) {
+        lastHtmlRange = { start: he.selectionStart || 0, end: he.selectionEnd || 0 };
+      }
+    }
+  }
+
+  function applyColorToEditor(type, rawHex, autoSave) {
+    var hex = normalizeHex(rawHex);
+    if (!hex) {
+      window.DSAdminUI.toast('Enter a valid hex color (e.g. #EA580C).', 'error');
+      return;
+    }
+    var isBg = type === 'background';
+    if (autoSave) saveColorForFuture(hex, true);
+
+    if (editorMode === 'quill' && quill) {
+      quill.focus();
+      if (lastQuillRange) {
+        quill.setSelection(lastQuillRange.index, lastQuillRange.length, 'silent');
+      }
+      quill.format(isBg ? 'background' : 'color', hex);
+      var updated = quill.getSelection();
+      if (updated) lastQuillRange = { index: updated.index, length: updated.length };
+      return;
+    }
+
+    if (editorMode === 'visual') {
+      var ve = document.getElementById('visual-table-editor');
+      ve.focus();
+      var sel = window.getSelection();
+      if (lastVisualRange && ve.contains(lastVisualRange.commonAncestorContainer)) {
+        sel.removeAllRanges();
+        sel.addRange(lastVisualRange);
+      }
+      if (!sel || sel.rangeCount === 0 || sel.isCollapsed) {
+        window.DSAdminUI.toast('Select text inside the article body first to apply color.', 'info');
+        return;
+      }
+      try { document.execCommand('styleWithCSS', false, true); } catch (e) {}
+      var ok = document.execCommand(isBg ? 'hiliteColor' : 'foreColor', false, hex);
+      if (!ok) {
+        var r = sel.getRangeAt(0);
+        var span = document.createElement('span');
+        span.style[isBg ? 'backgroundColor' : 'color'] = hex;
+        span.appendChild(r.extractContents());
+        r.insertNode(span);
+        sel.removeAllRanges();
+        var nr = document.createRange();
+        nr.selectNodeContents(span);
+        sel.addRange(nr);
+      }
+      if (sel.rangeCount > 0) lastVisualRange = sel.getRangeAt(0).cloneRange();
+      return;
+    }
+
+    if (editorMode === 'html') {
+      var he = document.getElementById('html-code-editor');
+      var start = typeof he.selectionStart === 'number' ? he.selectionStart : lastHtmlRange.start;
+      var end = typeof he.selectionEnd === 'number' ? he.selectionEnd : lastHtmlRange.end;
+      var prop = isBg ? 'background-color' : 'color';
+      var selected = he.value.slice(start, end);
+      var wrapped = '<span style="' + prop + ': ' + hex + ';">' + (selected || 'Colored text') + '</span>';
+      he.value = he.value.slice(0, start) + wrapped + he.value.slice(end);
+      he.focus();
+      he.setSelectionRange(start, start + wrapped.length);
+      lastHtmlRange = { start: start, end: start + wrapped.length };
+    }
+  }
+
+  function clearColorFromEditor() {
+    if (editorMode === 'quill' && quill) {
+      quill.focus();
+      if (lastQuillRange) quill.setSelection(lastQuillRange.index, lastQuillRange.length, 'silent');
+      quill.format('color', false);
+      quill.format('background', false);
+      return;
+    }
+    if (editorMode === 'visual') {
+      var ve = document.getElementById('visual-table-editor');
+      ve.focus();
+      var sel = window.getSelection();
+      if (lastVisualRange && ve.contains(lastVisualRange.commonAncestorContainer)) {
+        sel.removeAllRanges();
+        sel.addRange(lastVisualRange);
+      }
+      if (!sel || sel.rangeCount === 0 || sel.isCollapsed) {
+        window.DSAdminUI.toast('Select colored text first to clear color.', 'info');
+        return;
+      }
+      try { document.execCommand('styleWithCSS', false, true); } catch (e) {}
+      document.execCommand('foreColor', false, 'inherit');
+      document.execCommand('hiliteColor', false, 'transparent');
+      return;
+    }
+    if (editorMode === 'html') {
+      var he = document.getElementById('html-code-editor');
+      var start = he.selectionStart || 0;
+      var end = he.selectionEnd || 0;
+      if (end > start) {
+        var piece = he.value.slice(start, end)
+          .replace(/<span[^>]*style="[^"]*(?:color|background-color)[^"]*"[^>]*>([\s\S]*?)<\/span>/gi, '$1');
+        he.value = he.value.slice(0, start) + piece + he.value.slice(end);
+      }
+    }
+  }
+
+  function updateCoverPreview(url, boxId, imgId, placeholderId, clearBtnId) {
+    var box = document.getElementById(boxId);
+    var img = document.getElementById(imgId);
+    var placeholder = document.getElementById(placeholderId);
+    var clearBtn = clearBtnId ? document.getElementById(clearBtnId) : null;
+    if (!box || !img || !placeholder) return;
+
+    var trimmed = String(url || '').trim();
+    if (!trimmed || window.DSSanitize.sanitizeUrl(trimmed) === '#') {
+      box.classList.remove('has-image');
+      img.hidden = true;
+      img.removeAttribute('src');
+      placeholder.hidden = false;
+      placeholder.innerHTML = '<i class="fa-regular fa-image"></i><span>16:9 Cover Preview (auto-fits area)</span>';
+      if (clearBtn) clearBtn.hidden = true;
+      return;
+    }
+
+    img.onload = function () {
+      box.classList.add('has-image');
+      img.hidden = false;
+      placeholder.hidden = true;
+      if (clearBtn) clearBtn.hidden = false;
+    };
+    img.onerror = function () {
+      box.classList.remove('has-image');
+      img.hidden = true;
+      placeholder.hidden = false;
+      placeholder.innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="color:#dc2626;"></i><span>Could not load image preview. Check URL or Drive sharing.</span>';
+      if (clearBtn) clearBtn.hidden = false;
+    };
+    img.src = window.DSSanitize.sanitizeUrl(trimmed);
+  }
+
+  function fitModeToClass(fitMode) {
+    if (fitMode === 'cover-top') return 'ds-img-pos-top';
+    if (fitMode === 'cover-bottom') return 'ds-img-pos-bottom';
+    if (fitMode === 'contain') return 'ds-img-fit-contain';
+    return '';
+  }
 
   function hasComplexHtml(html) {
     return /<(table|details|iframe)\b/i.test(String(html || ''));
@@ -142,6 +379,7 @@
     document.getElementById('art-excerpt').value = a.shortDescription || '';
     setBodyHtmlSmart(a.contentHtml || '');
     document.getElementById('art-image').value = a.featuredImage || '';
+    updateCoverPreview(a.featuredImage || '', 'featured-img-preview', 'featured-img-el', 'featured-img-placeholder', 'btn-clear-featured-img');
     var ytEl = document.getElementById('art-youtube');
     if (ytEl) ytEl.value = a.youtubeUrl || '';
     document.getElementById('art-seo-title').value = a.seoTitle || '';
@@ -197,20 +435,240 @@
     window.DSAdminUI.mountShell('add-article', idParam ? 'Edit Article' : 'Add New Article');
 
     if (window.Quill) {
+      // Extend Quill Image blot so alt text and cover/position classes survive mode & save
+      try {
+        var BaseImage = window.Quill.import('formats/image');
+        class DSImage extends BaseImage {
+          static create(value) {
+            var url = typeof value === 'string' ? value : (value && value.url) || '';
+            var node = super.create(url);
+            if (value && typeof value === 'object') {
+              if (value.alt) node.setAttribute('alt', value.alt);
+              if (value.className) node.setAttribute('class', value.className);
+            }
+            return node;
+          }
+          static value(node) {
+            return node.getAttribute('src') || '';
+          }
+          static formats(node) {
+            var fmts = {};
+            if (node.hasAttribute('alt')) fmts.alt = node.getAttribute('alt');
+            if (node.hasAttribute('class')) fmts.className = node.getAttribute('class');
+            return fmts;
+          }
+          format(name, value) {
+            if (name === 'alt' || name === 'className') {
+              var attr = name === 'className' ? 'class' : 'alt';
+              if (value) this.domNode.setAttribute(attr, value);
+              else this.domNode.removeAttribute(attr);
+            } else {
+              super.format(name, value);
+            }
+          }
+        }
+        window.Quill.register(DSImage, true);
+      } catch (e) {}
+
       quill = new window.Quill('#quill-editor', {
         theme: 'snow',
         placeholder: 'Write full article content in English or Hindi...',
         modules: {
-          toolbar: [
-            [{ header: [1, 2, 3, false] }],
-            ['bold', 'italic', 'underline', 'strike'],
-            [{ list: 'ordered' }, { list: 'bullet' }],
-            ['blockquote', 'link', 'image'],
-            ['clean']
-          ]
+          toolbar: {
+            container: [
+              [{ header: [1, 2, 3, false] }],
+              ['bold', 'italic', 'underline', 'strike'],
+              [{ color: [] }, { background: [] }],
+              [{ list: 'ordered' }, { list: 'bullet' }],
+              ['blockquote', 'link', 'image'],
+              ['clean']
+            ],
+            handlers: {
+              image: function () { openInsertImageModal(); }
+            }
+          }
         }
       });
+
+      quill.on('selection-change', function (range) {
+        if (range) lastQuillRange = { index: range.index, length: range.length };
+      });
     }
+
+    // Track selections in Visual Table & HTML editors so color picker never loses selection
+    document.addEventListener('selectionchange', function () {
+      if (editorMode === 'visual') captureActiveSelection();
+    });
+    var htmlEd = document.getElementById('html-code-editor');
+    ['mouseup', 'keyup', 'select', 'blur'].forEach(function (ev) {
+      htmlEd.addEventListener(ev, captureActiveSelection);
+    });
+
+    // Full Color Picker & Saved Colors Controls
+    var textColorInput = document.getElementById('editor-text-color');
+    var textHexInput = document.getElementById('editor-text-hex');
+    var bgColorInput = document.getElementById('editor-bg-color');
+    var bgHexInput = document.getElementById('editor-bg-hex');
+
+    textColorInput.addEventListener('input', function () {
+      textHexInput.value = this.value.toUpperCase();
+    });
+    textHexInput.addEventListener('change', function () {
+      var h = normalizeHex(this.value);
+      if (h) { textColorInput.value = h.toLowerCase(); this.value = h; }
+    });
+    bgColorInput.addEventListener('input', function () {
+      bgHexInput.value = this.value.toUpperCase();
+    });
+    bgHexInput.addEventListener('change', function () {
+      var h = normalizeHex(this.value);
+      if (h) { bgColorInput.value = h.toLowerCase(); this.value = h; }
+    });
+
+    document.querySelectorAll('[data-swatch-target]').forEach(function (btn) {
+      btn.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      btn.addEventListener('click', function () {
+        swatchTarget = btn.getAttribute('data-swatch-target');
+        document.querySelectorAll('[data-swatch-target]').forEach(function (b) {
+          b.classList.toggle('active', b === btn);
+        });
+      });
+    });
+
+    ['btn-apply-text-color', 'btn-apply-bg-color', 'btn-save-color', 'btn-clear-color'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    });
+
+    document.getElementById('btn-apply-text-color').addEventListener('click', function () {
+      var hex = normalizeHex(textHexInput.value) || normalizeHex(textColorInput.value);
+      if (hex) {
+        textColorInput.value = hex.toLowerCase();
+        textHexInput.value = hex;
+      }
+      applyColorToEditor('color', hex, true);
+    });
+    document.getElementById('btn-apply-bg-color').addEventListener('click', function () {
+      var hex = normalizeHex(bgHexInput.value) || normalizeHex(bgColorInput.value);
+      if (hex) {
+        bgColorInput.value = hex.toLowerCase();
+        bgHexInput.value = hex;
+      }
+      applyColorToEditor('background', hex, true);
+    });
+    document.getElementById('btn-save-color').addEventListener('click', function () {
+      var activeHex = swatchTarget === 'background'
+        ? (normalizeHex(bgHexInput.value) || normalizeHex(bgColorInput.value))
+        : (normalizeHex(textHexInput.value) || normalizeHex(textColorInput.value));
+      saveColorForFuture(activeHex, false);
+    });
+    document.getElementById('btn-clear-color').addEventListener('click', function () {
+      clearColorFromEditor();
+    });
+
+    var savedListEl = document.getElementById('saved-colors-list');
+    savedListEl.addEventListener('mousedown', function (e) {
+      if (e.target.closest('button')) e.preventDefault();
+    });
+    savedListEl.addEventListener('click', function (e) {
+      var rmBtn = e.target.closest('button[data-rm-color]');
+      if (rmBtn) {
+        removeSavedColor(rmBtn.getAttribute('data-rm-color'));
+        return;
+      }
+      var swBtn = e.target.closest('button[data-color]');
+      if (!swBtn) return;
+      var hex = swBtn.getAttribute('data-color');
+      if (swatchTarget === 'background') {
+        bgColorInput.value = hex.toLowerCase();
+        bgHexInput.value = hex;
+      } else {
+        textColorInput.value = hex.toLowerCase();
+        textHexInput.value = hex;
+      }
+      applyColorToEditor(swatchTarget, hex, false);
+    });
+    renderSavedColors();
+
+    // Insert Body Image Modal (Upload to Drive or URL with 16:9 cover preview)
+    var imgModal = document.getElementById('img-insert-modal');
+    var insImgUrl = document.getElementById('ins-img-url');
+    var insImgFile = document.getElementById('ins-img-file');
+    var insImgAlt = document.getElementById('ins-img-alt');
+    var insImgFit = document.getElementById('ins-img-fit');
+    var insImgPreviewEl = document.getElementById('ins-img-preview-el');
+
+    function syncInsImgFitClass() {
+      insImgPreviewEl.className = fitModeToClass(insImgFit.value);
+    }
+
+    function openInsertImageModal() {
+      captureActiveSelection();
+      insImgUrl.value = '';
+      insImgFile.value = '';
+      insImgAlt.value = '';
+      insImgFit.value = 'cover-center';
+      syncInsImgFitClass();
+      updateCoverPreview('', 'ins-img-preview-box', 'ins-img-preview-el', 'ins-img-placeholder');
+      imgModal.hidden = false;
+    }
+
+    function closeInsertImageModal() {
+      imgModal.hidden = true;
+    }
+
+    document.getElementById('btn-ins-img').addEventListener('click', openInsertImageModal);
+    document.getElementById('btn-close-img-modal').addEventListener('click', closeInsertImageModal);
+    document.getElementById('btn-cancel-img-modal').addEventListener('click', closeInsertImageModal);
+    imgModal.addEventListener('click', function (e) {
+      if (e.target === imgModal) closeInsertImageModal();
+    });
+
+    insImgUrl.addEventListener('input', function () {
+      updateCoverPreview(this.value, 'ins-img-preview-box', 'ins-img-preview-el', 'ins-img-placeholder');
+    });
+    insImgFit.addEventListener('change', syncInsImgFitClass);
+    document.getElementById('btn-ins-img-upload').addEventListener('click', function () {
+      window.DSAdminUI.uploadFileToDrive(insImgFile, insImgUrl, this);
+    });
+    document.getElementById('btn-confirm-insert-img').addEventListener('click', function () {
+      var rawUrl = insImgUrl.value.trim();
+      var safeSrc = window.DSSanitize.sanitizeUrl(rawUrl);
+      if (!rawUrl || safeSrc === '#') {
+        window.DSAdminUI.toast('Please upload an image or enter a valid https:// image URL.', 'error');
+        return;
+      }
+      var alt = insImgAlt.value.trim() || 'Article image';
+      var cls = fitModeToClass(insImgFit.value);
+
+      if (editorMode === 'quill' && quill) {
+        quill.focus();
+        var idx = lastQuillRange ? lastQuillRange.index : quill.getLength();
+        quill.insertEmbed(idx, 'image', { url: safeSrc, alt: alt, className: cls }, 'user');
+        quill.setSelection(idx + 1, 0);
+      } else {
+        var imgHtml = '<p><img src="' + window.DSSanitize.escapeHtml(safeSrc) + '" alt="' + window.DSSanitize.escapeHtml(alt) + '"' + (cls ? ' class="' + cls + '"' : '') + ' loading="lazy"></p>';
+        if (editorMode === 'visual') {
+          var ve = document.getElementById('visual-table-editor');
+          ve.focus();
+          var sel = window.getSelection();
+          if (lastVisualRange && ve.contains(lastVisualRange.commonAncestorContainer)) {
+            sel.removeAllRanges();
+            sel.addRange(lastVisualRange);
+            document.execCommand('insertHTML', false, imgHtml);
+          } else {
+            ve.insertAdjacentHTML('beforeend', imgHtml);
+          }
+        } else {
+          var he = document.getElementById('html-code-editor');
+          var s = lastHtmlRange.start || he.value.length;
+          var en = lastHtmlRange.end || s;
+          he.value = he.value.slice(0, s) + '\n' + imgHtml + '\n' + he.value.slice(en);
+        }
+      }
+      closeInsertImageModal();
+      window.DSAdminUI.toast('Image inserted with responsive cover fit!', 'success');
+    });
 
     document.getElementById('art-title').addEventListener('input', function () {
       if (!slugTouched) {
@@ -412,13 +870,22 @@
       renderLinksRows();
     });
 
-    // Image Drive Upload
+    // Image Drive Upload & Live 16:9 Cover Preview
+    var artImgInput = document.getElementById('art-image');
+    var artImgFile = document.getElementById('art-image-file');
+    artImgInput.addEventListener('input', function () {
+      updateCoverPreview(this.value, 'featured-img-preview', 'featured-img-el', 'featured-img-placeholder', 'btn-clear-featured-img');
+    });
+    artImgInput.addEventListener('change', function () {
+      updateCoverPreview(this.value, 'featured-img-preview', 'featured-img-el', 'featured-img-placeholder', 'btn-clear-featured-img');
+    });
+    document.getElementById('btn-clear-featured-img').addEventListener('click', function () {
+      artImgInput.value = '';
+      artImgFile.value = '';
+      updateCoverPreview('', 'featured-img-preview', 'featured-img-el', 'featured-img-placeholder', 'btn-clear-featured-img');
+    });
     document.getElementById('btn-upload-image').addEventListener('click', function () {
-      window.DSAdminUI.uploadFileToDrive(
-        document.getElementById('art-image-file'),
-        document.getElementById('art-image'),
-        this
-      );
+      window.DSAdminUI.uploadFileToDrive(artImgFile, artImgInput, this);
     });
 
     // Save / Publish / Preview / Static SEO Export
@@ -429,7 +896,12 @@
     document.getElementById('btn-preview').addEventListener('click', function () {
       var p = collectFormPayload();
       document.getElementById('preview-title').textContent = p.title || 'Untitled Article';
+      var featSafe = window.DSSanitize.sanitizeUrl(p.featuredImage);
+      var featHtml = (p.featuredImage && featSafe !== '#')
+        ? '<img class="article-featured-img" src="' + window.DSSanitize.escapeHtml(featSafe) + '" alt="' + window.DSSanitize.escapeHtml(p.title || 'Featured image') + '">'
+        : '';
       document.getElementById('preview-body').innerHTML =
+        featHtml +
         (p.shortDescription ? '<p><em>' + window.DSSanitize.escapeHtml(p.shortDescription) + '</em></p>' : '') +
         window.DSSanitize.sanitizeHtml(p.contentHtml);
       document.getElementById('preview-modal').hidden = false;

@@ -85,7 +85,7 @@
     setTimeout(function () { el.remove(); }, 4000);
   }
 
-  function uploadFileToDrive(fileInput, targetUrlInput, btnEl) {
+  function uploadFileToDrive(fileInput, targetUrlInput, btnEl, onSuccess) {
     if (!fileInput || !fileInput.files || !fileInput.files[0]) {
       toast('Please choose a file first.', 'error');
       return;
@@ -96,6 +96,7 @@
       return;
     }
     var reader = new FileReader();
+    var origBtnHtml = btnEl ? btnEl.innerHTML : '';
     if (btnEl) {
       btnEl.disabled = true;
       btnEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Uploading...';
@@ -108,7 +109,12 @@
         base64Data: base64
       })
         .then(function (resp) {
-          targetUrlInput.value = resp.url || resp.viewUrl;
+          var finalUrl = resp.url || resp.viewUrl;
+          if (targetUrlInput) {
+            targetUrlInput.value = finalUrl;
+            targetUrlInput.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          if (typeof onSuccess === 'function') onSuccess(resp, finalUrl);
           toast('Uploaded to Google Drive successfully!', 'success');
         })
         .catch(function (err) {
@@ -117,7 +123,7 @@
         .finally(function () {
           if (btnEl) {
             btnEl.disabled = false;
-            btnEl.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Upload to Drive';
+            btnEl.innerHTML = origBtnHtml || '<i class="fa-solid fa-cloud-arrow-up"></i> Upload to Drive';
           }
         });
     };

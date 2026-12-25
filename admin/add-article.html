@@ -86,12 +86,40 @@
                       </div>
                     </div>
                     <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                      <button type="button" class="btn btn-outline btn-sm" id="btn-ins-img"><i class="fa-regular fa-image" style="color:var(--ad-orange);"></i> Image</button>
                       <button type="button" class="btn btn-outline btn-sm" id="btn-ins-yt"><i class="fa-brands fa-youtube" style="color:#dc2626;"></i> YouTube</button>
                       <button type="button" class="btn btn-outline btn-sm" id="btn-ins-faq"><i class="fa-regular fa-circle-question"></i> FAQ</button>
                       <button type="button" class="btn btn-outline btn-sm" id="btn-ins-table"><i class="fa-solid fa-table"></i> Table</button>
                       <button type="button" class="btn btn-outline btn-sm" id="btn-ins-info"><i class="fa-solid fa-circle-info"></i> Info Box</button>
                       <button type="button" class="btn btn-outline btn-sm" id="btn-ins-hindi"><i class="fa-solid fa-language"></i> Hindi Note</button>
                       <button type="button" class="btn btn-outline btn-sm" id="btn-ins-btn"><i class="fa-solid fa-download"></i> Button</button>
+                    </div>
+                  </div>
+                  <!-- Full Color Picker & Saved Colors Bar (works across Simple, Table/Visual & HTML modes) -->
+                  <div class="editor-color-bar" id="editor-color-bar" aria-label="Article Body Color Picker">
+                    <div class="editor-color-controls">
+                      <div class="color-picker-group" title="Pick any text color from full spectrum">
+                        <span class="color-picker-label"><i class="fa-solid fa-font"></i> Text</span>
+                        <input type="color" id="editor-text-color" class="color-swatch-input" value="#ea580c" aria-label="Text color picker">
+                        <input type="text" id="editor-text-hex" class="color-hex-input" value="#EA580C" maxlength="7" aria-label="Text color hex">
+                        <button type="button" class="btn btn-primary btn-sm" id="btn-apply-text-color" title="Apply text color to selected text">Apply</button>
+                      </div>
+                      <div class="color-picker-group" title="Pick any highlight background color from full spectrum">
+                        <span class="color-picker-label"><i class="fa-solid fa-highlighter"></i> BG</span>
+                        <input type="color" id="editor-bg-color" class="color-swatch-input" value="#fef08a" aria-label="Background highlight color picker">
+                        <input type="text" id="editor-bg-hex" class="color-hex-input" value="#FEF08A" maxlength="7" aria-label="Background color hex">
+                        <button type="button" class="btn btn-navy btn-sm" id="btn-apply-bg-color" title="Apply highlight color to selected text">Highlight</button>
+                      </div>
+                      <button type="button" class="btn btn-outline btn-sm" id="btn-save-color" title="Save picked color for future articles"><i class="fa-solid fa-bookmark"></i> Save Color</button>
+                      <button type="button" class="btn btn-outline btn-sm" id="btn-clear-color" title="Remove text and background color from selected text"><i class="fa-solid fa-eraser"></i> Clear</button>
+                    </div>
+                    <div class="saved-colors-row">
+                      <span class="saved-colors-label"><i class="fa-solid fa-palette"></i> Saved Colors:</span>
+                      <div class="color-target-toggle" role="group" aria-label="Swatch apply target">
+                        <button type="button" class="color-target-btn active" data-swatch-target="color" title="Clicking a saved swatch changes text color">Text</button>
+                        <button type="button" class="color-target-btn" data-swatch-target="background" title="Clicking a saved swatch changes highlight color">BG</button>
+                      </div>
+                      <div id="saved-colors-list" style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;"></div>
                     </div>
                   </div>
                   <div id="quill-wrap">
@@ -189,6 +217,14 @@
             <div class="card">
               <div class="card-header"><h2>Featured Image &amp; Blog Video</h2></div>
               <div class="card-body">
+                <div class="featured-img-preview-box" id="featured-img-preview">
+                  <div class="featured-img-placeholder" id="featured-img-placeholder">
+                    <i class="fa-regular fa-image"></i>
+                    <span>16:9 Cover Preview (auto-fits area)</span>
+                  </div>
+                  <img id="featured-img-el" src="" alt="Featured cover preview" hidden>
+                  <button type="button" class="featured-img-remove-btn" id="btn-clear-featured-img" title="Remove featured image" hidden><i class="fa-solid fa-xmark"></i></button>
+                </div>
                 <div class="form-group">
                   <label class="form-label" for="art-image">Featured Image URL</label>
                   <input id="art-image" type="url" class="form-control" placeholder="https://...">
@@ -198,6 +234,7 @@
                   <input id="art-image-file" type="file" accept="image/*" class="form-control">
                 </div>
                 <button type="button" class="btn btn-outline btn-sm btn-block" id="btn-upload-image"><i class="fa-solid fa-cloud-arrow-up"></i> Upload to Drive</button>
+                <div class="form-hint" style="margin-top:6px;">Uploaded images automatically fill &amp; cover the 16:9 banner area cleanly.</div>
                 <hr style="border:none;border-top:1px solid var(--ad-border);margin:14px 0;">
                 <div class="form-group" style="margin-bottom:0;">
                   <label class="form-label" for="art-youtube"><i class="fa-brands fa-youtube" style="color:#dc2626;"></i> YouTube Video URL (Optional)</label>
@@ -209,6 +246,56 @@
           </div>
         </div>
       </main>
+    </div>
+  </div>
+
+  <!-- Insert Body Image Modal -->
+  <div class="modal-backdrop" id="img-insert-modal" hidden>
+    <div class="modal-dialog" style="max-width:520px;">
+      <div class="modal-header">
+        <h3><i class="fa-regular fa-image"></i> Insert Blog Image</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-close-img-modal">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="img-insert-preview-box" id="ins-img-preview-box">
+          <div class="featured-img-placeholder" id="ins-img-placeholder">
+            <i class="fa-regular fa-image"></i>
+            <span>Image cover preview (16:9 area)</span>
+          </div>
+          <img id="ins-img-preview-el" src="" alt="Preview" hidden>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ins-img-file">Upload Image to Google Drive</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input id="ins-img-file" type="file" accept="image/*" class="form-control">
+            <button type="button" class="btn btn-navy btn-sm" id="btn-ins-img-upload" style="flex-shrink:0;"><i class="fa-solid fa-cloud-arrow-up"></i> Upload</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ins-img-url">Or Paste Image URL</label>
+          <input id="ins-img-url" type="url" class="form-control" placeholder="https://...">
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="ins-img-alt">Alt Text (SEO)</label>
+            <input id="ins-img-alt" type="text" class="form-control" placeholder="Describe this image">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="ins-img-fit">Area Fit / Focus</label>
+            <select id="ins-img-fit" class="form-control">
+              <option value="cover-center" selected>Cover – Center (Default)</option>
+              <option value="cover-top">Cover – Top</option>
+              <option value="cover-bottom">Cover – Bottom</option>
+              <option value="contain">Contain – Full Image</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-hint">Images inserted into the article automatically cover the 16:9 content area cleanly on desktop and mobile.</div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" id="btn-cancel-img-modal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btn-confirm-insert-img"><i class="fa-solid fa-check"></i> Insert Into Article</button>
+      </div>
     </div>
   </div>
 
