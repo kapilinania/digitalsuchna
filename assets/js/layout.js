@@ -409,33 +409,79 @@
     }
   }
 
-  function initLayout() {
+  var shellRendered = false;
+  var lastHeaderSig = '';
+  var lastFooterSig = '';
+
+  function quickSig(obj) {
+    try { return JSON.stringify(obj); } catch (e) { return String(Date.now()); }
+  }
+
+  function initShell() {
+    if (shellRendered) return;
+    shellRendered = true;
     renderHeader(null, [], [], false, []);
     renderFooter(null);
-    return window.DSApi.fetchBootstrap()
+  }
+
+  function applyBootstrapExtras(data) {
+    var settings = data.settings || {};
+    var ads = data.advertisements || [];
+    applyAdSlots(settings);
+    renderPromoAds(ads, document.getElementById('ds-ad-home-top'), 'Home - Top (Below Hero)');
+    renderPromoAds(ads, document.getElementById('ds-ad-home-after-jobs'), 'Home - After Jobs');
+    renderPromoAds(ads, document.getElementById('ds-ad-home-mid'), 'Home - Middle (Before Yojanas)');
+    renderPromoAds(ads, document.getElementById('ds-ad-footer'), 'Home - Before Footer');
+    if (document.getElementById('ds-ad-footer') && document.getElementById('ds-ad-footer').hidden) {
+      renderPromoAds(ads, document.getElementById('ds-ad-footer'), 'All Pages (Global Footer)');
+    }
+    document.querySelectorAll('[data-promo-placement]').forEach(function (el) {
+      renderPromoAds(ads, el, el.getAttribute('data-promo-placement'));
+    });
+    if (window.DSSeo) {
+      window.DSSeo.addOrganizationSchema(settings);
+      if (window.DSSeo.addWebsiteSchema) window.DSSeo.addWebsiteSchema(settings);
+    }
+    injectTrackingAndHeadScripts(settings);
+  }
+
+  function applyBootstrapData(data, deferExtras) {
+    if (window.DSThemes && data.settings && data.settings.colorTheme) {
+      window.DSThemes.applyTheme(data.settings.colorTheme, true);
+    }
+    var hSig = quickSig([data.settings && data.settings.siteName, data.settings && data.settings.siteTagline, data.settings && data.settings.logoUrl, data.isDemo, (data.announcements || []).length, (data.categories || []).length, (data.articles || []).slice(0, 8).map(function (a) { return a.slug + a.title; })]);
+    if (hSig !== lastHeaderSig) {
+      lastHeaderSig = hSig;
+      renderHeader(data.settings, data.announcements, data.categories, data.isDemo, data.articles);
+    }
+    var fSig = quickSig(data.settings || {});
+    if (fSig !== lastFooterSig) {
+      lastFooterSig = fSig;
+      renderFooter(data.settings);
+    }
+
+    var runExtras = function () { applyBootstrapExtras(data); };
+    if (deferExtras && window.DSPerf && window.DSPerf.whenIdle) {
+      window.DSPerf.whenIdle(runExtras, 1400);
+    } else if (deferExtras) {
+      window.setTimeout(runExtras, 160);
+    } else {
+      runExtras();
+    }
+  }
+
+  function initLayout(opts) {
+    opts = opts || {};
+    var deferExtras = opts.deferExtras !== false;
+    initShell();
+    return window.DSApi.fetchBootstrap({
+      onUpdate: function (fresh) {
+        applyBootstrapData(fresh, true);
+        if (typeof opts.onUpdate === 'function') opts.onUpdate(fresh);
+      }
+    })
       .then(function (data) {
-        if (window.DSThemes && data.settings && data.settings.colorTheme) {
-          window.DSThemes.applyTheme(data.settings.colorTheme, true);
-        }
-        injectTrackingAndHeadScripts(data.settings);
-        renderHeader(data.settings, data.announcements, data.categories, data.isDemo, data.articles);
-        renderFooter(data.settings);
-        applyAdSlots(data.settings);
-        var ads = data.advertisements || [];
-        renderPromoAds(ads, document.getElementById('ds-ad-home-top'), 'Home - Top (Below Hero)');
-        renderPromoAds(ads, document.getElementById('ds-ad-home-after-jobs'), 'Home - After Jobs');
-        renderPromoAds(ads, document.getElementById('ds-ad-home-mid'), 'Home - Middle (Before Yojanas)');
-        renderPromoAds(ads, document.getElementById('ds-ad-footer'), 'Home - Before Footer');
-        if (document.getElementById('ds-ad-footer') && document.getElementById('ds-ad-footer').hidden) {
-          renderPromoAds(ads, document.getElementById('ds-ad-footer'), 'All Pages (Global Footer)');
-        }
-        document.querySelectorAll('[data-promo-placement]').forEach(function (el) {
-          renderPromoAds(ads, el, el.getAttribute('data-promo-placement'));
-        });
-        if (window.DSSeo) {
-          window.DSSeo.addOrganizationSchema(data.settings);
-          if (window.DSSeo.addWebsiteSchema) window.DSSeo.addWebsiteSchema(data.settings);
-        }
+        applyBootstrapData(data, deferExtras);
         return data;
       })
       .catch(function (err) {
@@ -450,6 +496,7 @@
   }
 
   window.DSLayout = {
+    initShell: initShell,
     initLayout: initLayout,
     renderHeader: renderHeader,
     renderFooter: renderFooter,

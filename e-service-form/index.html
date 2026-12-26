@@ -29,25 +29,34 @@
   <meta property="og:description" content="View and download offline E-Service PDF forms cleanly on desktop and mobile.">
   <meta property="og:url" content="https://digitalsuchna.com/e-service-form/">
   <meta property="og:image" content="https://digitalsuchna.com/assets/images/og-image.png">
+  <!-- Preconnect to API & font origins for faster mobile/laptop open -->
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261226c">
-  <link rel="stylesheet" href="../assets/css/responsive.css?v=20261226c">
-  <link rel="stylesheet" href="../assets/css/forms.css?v=20261226c">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap"></noscript>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer"></noscript>
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261226e">
+  <link rel="stylesheet" href="../assets/css/responsive.css?v=20261226e">
+  <link rel="stylesheet" href="../assets/css/forms.css?v=20261226e">
 </head>
 <body>
   <div id="ds-header"></div>
 
   <main id="ds-forms-main" class="esf-main">
-    <!-- Loading placeholder (minimal so default view stays clean with only header & footer) -->
-    <div class="esf-coming-soon-wrap" id="esf-loading">
-      <div class="container">
-        <div class="esf-coming-soon-card">
-          <div class="esf-cs-icon"><i class="fa-solid fa-file-lines"></i></div>
-          <p class="esf-cs-loading-text">Loading E - Service Forms...</p>
+    <!-- Fast Viewport Skeleton (replaces slow blank loading card) -->
+    <div id="esf-loading" aria-busy="true" aria-label="Loading E - Service Forms">
+      <section class="esf-skel-hero">
+        <div class="container">
+          <span class="esf-skel-hero-bar eyebrow"></span>
+          <span class="esf-skel-hero-bar h1"></span>
+          <span class="esf-skel-hero-bar sub"></span>
         </div>
+      </section>
+      <div class="container esf-loading-wrap">
+        <div class="esf-grid" id="esf-skel-grid"></div>
       </div>
     </div>
 
@@ -64,7 +73,7 @@
       </div>
     </section>
 
-    <!-- Forms Directory State (shown ONLY when 1+ published forms exist) -->
+    <!-- Forms Directory State (progressive viewport-first render) -->
     <div id="esf-content" hidden>
       <section class="esf-hero">
         <div class="container esf-hero-inner">
@@ -92,6 +101,7 @@
         </div>
 
         <div class="esf-grid" id="esf-grid" aria-live="polite"></div>
+        <div class="ds-load-more-wrap" id="esf-load-more" hidden></div>
 
         <div class="esf-no-match" id="esf-no-match" hidden>
           <i class="fa-solid fa-magnifying-glass"></i>
@@ -106,13 +116,14 @@
   <div id="ds-footer"></div>
 
   <script>window.DS_BASE_PATH = '../';</script>
-  <script src="../assets/js/config.js?v=20261226c"></script>
-  <script src="../assets/js/themes.js?v=20261226c"></script>
-  <script src="../assets/js/sanitize.js?v=20261226c"></script>
-  <script src="../assets/js/demo-data.js?v=20261226c"></script>
-  <script src="../assets/js/api.js?v=20261226c"></script>
-  <script src="../assets/js/seo.js?v=20261226c"></script>
-  <script src="../assets/js/layout.js?v=20261226c"></script>
-  <script src="../assets/js/forms.js?v=20261226c"></script>
+  <script src="../assets/js/themes.js?v=20261226e"></script>
+  <script src="../assets/js/config.js?v=20261226e" defer></script>
+  <script src="../assets/js/perf.js?v=20261226e" defer></script>
+  <script src="../assets/js/sanitize.js?v=20261226e" defer></script>
+  <script src="../assets/js/demo-data.js?v=20261226e" defer></script>
+  <script src="../assets/js/api.js?v=20261226e" defer></script>
+  <script src="../assets/js/seo.js?v=20261226e" defer></script>
+  <script src="../assets/js/layout.js?v=20261226e" defer></script>
+  <script src="../assets/js/forms.js?v=20261226e" defer></script>
 </body>
 </html>

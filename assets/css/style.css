@@ -1296,3 +1296,57 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; }
 .gap-2 { gap: 10px; }
 .align-center { align-items: center; }
 .flex-wrap { flex-wrap: wrap; }
+
+/* ---------- Viewport-First Fast Rendering & Progressive Load More ---------- */
+.section-lg,
+.site-footer,
+.promo-ad-zone {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 360px;
+}
+.site-footer { contain-intrinsic-size: auto 320px; }
+.job-row,
+.news-card,
+.video-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 120px;
+}
+.news-card,
+.video-card { contain-intrinsic-size: auto 220px; }
+.is-eager,
+[data-eager],
+.hero-section,
+.site-header {
+  content-visibility: visible !important;
+  contain-intrinsic-size: auto !important;
+}
+
+.ds-load-more-wrap {
+  margin: 18px 0 6px;
+  text-align: center;
+}
+.ds-load-more-wrap[hidden] { display: none !important; }
+.ds-load-more-inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 18px;
+  background: var(--ds-white);
+  border: 1px solid var(--ds-border);
+  border-radius: 999px;
+  box-shadow: var(--ds-shadow-xs);
+}
+.ds-load-more-meta {
+  font-size: 12.8px;
+  font-weight: 600;
+  color: var(--ds-text-muted);
+}
+.ds-load-more-btn {
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .announcement-track { animation: none; }
+}

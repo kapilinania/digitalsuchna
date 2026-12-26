@@ -1,54 +1,93 @@
 /**
  * Digital Suchna - Public Frontend API Client
  * Communicates with the deployed Google Apps Script Web App connected to
- * Google Sheets. Falls back to clearly labeled demo preview data ONLY when
- * DS_CONFIG.API_URL is empty.
+ * Google Sheets with fast Stale-While-Revalidate caching (session + local
+ * storage) and in-flight request deduplication.
+ * Falls back to clearly labeled demo preview data ONLY when DS_CONFIG.API_URL
+ * is empty.
  */
 (function (window) {
   'use strict';
 
-  var CACHE_PREFIX = 'ds_cache_v1_';
+  var CACHE_PREFIX = 'ds_cache_v2_';
+  var LEGACY_PREFIX = 'ds_cache_v1_';
+  var STALE_MAX_MS = 24 * 60 * 60 * 1000; // serve cached data immediately for up to 24h while revalidating
+  var inflight = {};
 
   function isConfigured() {
     return Boolean(window.DS_CONFIG && String(window.DS_CONFIG.API_URL || '').trim());
   }
 
-  function readCache(key) {
-    try {
-      var raw = sessionStorage.getItem(CACHE_PREFIX + key);
-      if (!raw) return null;
-      var parsed = JSON.parse(raw);
-      var ttl = (window.DS_CONFIG && window.DS_CONFIG.CACHE_TTL_MS) || 120000;
-      if (Date.now() - parsed.ts > ttl) {
-        sessionStorage.removeItem(CACHE_PREFIX + key);
-        return null;
+  function safeParse(raw) {
+    if (!raw) return null;
+    try { return JSON.parse(raw); } catch (e) { return null; }
+  }
+
+  function readCacheEntry(key) {
+    var fullKey = CACHE_PREFIX + key;
+    var parsed = null;
+    try { parsed = safeParse(sessionStorage.getItem(fullKey)); } catch (e) {}
+    if (!parsed) {
+      try { parsed = safeParse(localStorage.getItem(fullKey)); } catch (e) {}
+      if (parsed) {
+        try { sessionStorage.setItem(fullKey, JSON.stringify(parsed)); } catch (e) {}
       }
-      return parsed.data;
-    } catch (e) {
+    }
+    if (!parsed || typeof parsed.ts !== 'number') return null;
+    var age = Date.now() - parsed.ts;
+    if (age > STALE_MAX_MS) {
+      try { sessionStorage.removeItem(fullKey); } catch (e) {}
+      try { localStorage.removeItem(fullKey); } catch (e) {}
       return null;
     }
+    var ttl = (window.DS_CONFIG && window.DS_CONFIG.CACHE_TTL_MS) || 120000;
+    return {
+      data: parsed.data,
+      sig: parsed.sig || '',
+      fresh: age <= ttl
+    };
   }
 
-  function writeCache(key, data) {
+  function computeSig(data) {
     try {
-      sessionStorage.setItem(CACHE_PREFIX + key, JSON.stringify({ ts: Date.now(), data: data }));
+      var s = JSON.stringify(data);
+      // Fast lightweight signature (length + rolling hash) to detect real updates
+      var h = 5381;
+      for (var i = 0; i < s.length; i += Math.max(1, (s.length / 1024) | 0)) {
+        h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+      }
+      return s.length + ':' + h;
     } catch (e) {
-      // Ignore storage quota errors
+      return String(Date.now());
     }
   }
 
-  function clearCache() {
+  function writeCache(key, data, sig) {
+    var payload = JSON.stringify({ ts: Date.now(), data: data, sig: sig || computeSig(data) });
+    var fullKey = CACHE_PREFIX + key;
+    try { sessionStorage.setItem(fullKey, payload); } catch (e) {}
+    try { localStorage.setItem(fullKey, payload); } catch (e) {}
+  }
+
+  function clearStoragePrefix(storage, prefix) {
     try {
       var keys = [];
-      for (var i = 0; i < sessionStorage.length; i++) {
-        var k = sessionStorage.key(i);
-        if (k && k.indexOf(CACHE_PREFIX) === 0) keys.push(k);
+      for (var i = 0; i < storage.length; i++) {
+        var k = storage.key(i);
+        if (k && k.indexOf(prefix) === 0) keys.push(k);
       }
-      keys.forEach(function (k) { sessionStorage.removeItem(k); });
+      keys.forEach(function (k) { storage.removeItem(k); });
     } catch (e) {}
   }
 
-  function getJson(action, params, skipCache) {
+  function clearCache() {
+    clearStoragePrefix(sessionStorage, CACHE_PREFIX);
+    clearStoragePrefix(localStorage, CACHE_PREFIX);
+    clearStoragePrefix(sessionStorage, LEGACY_PREFIX);
+    clearStoragePrefix(localStorage, LEGACY_PREFIX);
+  }
+
+  function buildCacheKey(action, params) {
     params = params || {};
     var qsParts = ['action=' + encodeURIComponent(action)];
     Object.keys(params).forEach(function (k) {
@@ -56,13 +95,13 @@
         qsParts.push(encodeURIComponent(k) + '=' + encodeURIComponent(String(params[k])));
       }
     });
-    var cacheKey = qsParts.join('&');
-    if (!skipCache) {
-      var cached = readCache(cacheKey);
-      if (cached) return Promise.resolve(cached);
-    }
+    return qsParts.join('&');
+  }
+
+  function fetchNetwork(cacheKey) {
+    if (inflight[cacheKey]) return inflight[cacheKey];
     var url = window.DS_CONFIG.API_URL + (window.DS_CONFIG.API_URL.indexOf('?') === -1 ? '?' : '&') + cacheKey;
-    return fetch(url, { method: 'GET', redirect: 'follow' })
+    var req = fetch(url, { method: 'GET', redirect: 'follow' })
       .then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();
@@ -71,9 +110,49 @@
         if (!json || json.ok === false) {
           throw new Error((json && json.error) || 'API returned an error');
         }
-        writeCache(cacheKey, json.data);
-        return json.data;
+        var sig = computeSig(json.data);
+        writeCache(cacheKey, json.data, sig);
+        delete inflight[cacheKey];
+        return { data: json.data, sig: sig };
+      })
+      .catch(function (err) {
+        delete inflight[cacheKey];
+        throw err;
       });
+    inflight[cacheKey] = req;
+    return req;
+  }
+
+  function getJson(action, params, optsOrSkip) {
+    var skipCache = optsOrSkip === true;
+    var onUpdate = (optsOrSkip && typeof optsOrSkip === 'object') ? optsOrSkip.onUpdate : null;
+    var cacheKey = buildCacheKey(action, params);
+
+    if (!skipCache) {
+      var entry = readCacheEntry(cacheKey);
+      if (entry) {
+        if (!entry.fresh) {
+          // Stale-while-revalidate: serve immediately, refresh in background
+          var revalidate = function () {
+            fetchNetwork(cacheKey).then(function (fresh) {
+              if (typeof onUpdate === 'function' && fresh.sig !== entry.sig) {
+                onUpdate(fresh.data);
+              }
+            }).catch(function () {});
+          };
+          if (window.DSPerf && window.DSPerf.whenIdle) {
+            window.DSPerf.whenIdle(revalidate, 1200);
+          } else {
+            window.setTimeout(revalidate, 80);
+          }
+        }
+        return Promise.resolve(entry.data);
+      }
+    }
+
+    return fetchNetwork(cacheKey).then(function (res) {
+      return res.data;
+    });
   }
 
   function postAction(action, payload) {
@@ -118,13 +197,79 @@
     };
   }
 
-  function fetchBootstrap() {
+  function fetchBootstrap(opts) {
     if (!isConfigured()) {
       return Promise.resolve(getDemoFallback());
     }
-    return getJson('getBootstrap').then(function (data) {
+    var reqOpts = (opts && typeof opts === 'object') ? {
+      onUpdate: function (fresh) {
+        fresh.isDemo = false;
+        if (typeof opts.onUpdate === 'function') opts.onUpdate(fresh);
+      }
+    } : undefined;
+    return getJson('getBootstrap', null, reqOpts).then(function (data) {
       data.isDemo = false;
       return data;
+    });
+  }
+
+  /**
+   * Fast dedicated fetch for E - Service Form page.
+   * Reads ONLY OfflineForms sheet instead of all 11 tabs, with fallback to
+   * cached getBootstrap forms so open speed is near-instant.
+   */
+  function fetchForms(opts) {
+    if (!isConfigured()) {
+      var d = getDemoFallback();
+      return Promise.resolve(d.forms || []);
+    }
+    var onUpdate = (opts && typeof opts === 'object') ? opts.onUpdate : null;
+    var formsEntry = readCacheEntry(buildCacheKey('getForms'));
+    if (formsEntry && formsEntry.data && Array.isArray(formsEntry.data.forms)) {
+      if (!formsEntry.fresh) {
+        var revalidateForms = function () {
+          fetchNetwork(buildCacheKey('getForms')).then(function (fresh) {
+            if (typeof onUpdate === 'function' && fresh.sig !== formsEntry.sig && fresh.data && Array.isArray(fresh.data.forms)) {
+              onUpdate(fresh.data.forms);
+            }
+          }).catch(function () {});
+        };
+        if (window.DSPerf && window.DSPerf.whenIdle) {
+          window.DSPerf.whenIdle(revalidateForms, 1200);
+        } else {
+          window.setTimeout(revalidateForms, 80);
+        }
+      }
+      return Promise.resolve(formsEntry.data.forms);
+    }
+    // Check if bootstrap cache already has forms so we can render in 0ms
+    var bootEntry = readCacheEntry(buildCacheKey('getBootstrap'));
+    if (bootEntry && bootEntry.data && Array.isArray(bootEntry.data.forms)) {
+      var cachedForms = bootEntry.data.forms;
+      if (!bootEntry.fresh && typeof onUpdate === 'function') {
+        var revalidateFromApi = function () {
+          fetchNetwork(buildCacheKey('getForms')).then(function (fresh) {
+            if (fresh.data && Array.isArray(fresh.data.forms)) {
+              onUpdate(fresh.data.forms);
+            }
+          }).catch(function () {});
+        };
+        if (window.DSPerf && window.DSPerf.whenIdle) {
+          window.DSPerf.whenIdle(revalidateFromApi, 1200);
+        } else {
+          window.setTimeout(revalidateFromApi, 80);
+        }
+      }
+      return Promise.resolve(cachedForms);
+    }
+    return getJson('getForms', null, {
+      onUpdate: function (fresh) {
+        if (typeof onUpdate === 'function' && fresh && Array.isArray(fresh.forms)) {
+          onUpdate(fresh.forms);
+        }
+      }
+    }).then(function (data) {
+      return (data && Array.isArray(data.forms)) ? data.forms : [];
     });
   }
 
@@ -211,6 +356,7 @@
     isConfigured: isConfigured,
     clearCache: clearCache,
     fetchBootstrap: fetchBootstrap,
+    fetchForms: fetchForms,
     fetchArticleBySlug: fetchArticleBySlug,
     fetchJobBySlug: fetchJobBySlug,
     searchAll: searchAll,

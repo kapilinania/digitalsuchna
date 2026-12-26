@@ -199,6 +199,12 @@
   flex-direction: column;
   box-shadow: var(--ds-shadow-xs);
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 245px;
+}
+.esf-card.is-eager {
+  content-visibility: visible;
+  contain-intrinsic-size: auto;
 }
 .esf-card::before {
   content: '';
@@ -349,6 +355,65 @@
   color: #fff;
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(255, 90, 31, 0.28);
+}
+
+/* ---------- Fast Viewport Skeleton Loader ---------- */
+.esf-loading-wrap {
+  padding: 26px 0 40px;
+}
+.esf-loading-wrap[hidden] { display: none !important; }
+.esf-skel-hero {
+  background: var(--ds-navy);
+  border-bottom: 4px solid var(--ds-accent);
+  padding: 28px 0;
+}
+.esf-skel-hero-bar {
+  display: block;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.16);
+  animation: esf-pulse 1.25s ease-in-out infinite;
+}
+.esf-skel-hero-bar.eyebrow { width: 155px; height: 22px; border-radius: 999px; margin-bottom: 12px; }
+.esf-skel-hero-bar.h1 { width: min(320px, 78%); height: 32px; margin-bottom: 10px; }
+.esf-skel-hero-bar.sub { width: min(460px, 92%); height: 16px; }
+
+.esf-skel-card {
+  background: var(--ds-white);
+  border: 1px solid var(--ds-border);
+  border-top: 4px solid var(--ds-border-strong);
+  border-radius: 16px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.esf-skel-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.esf-skel-body { display: flex; flex-direction: column; gap: 8px; }
+.esf-skel-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; padding-top: 10px; border-top: 1px solid var(--ds-border); }
+.esf-skel-box {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #edf2f7 25%, #e2e8f0 50%, #edf2f7 75%);
+  background-size: 200% 100%;
+  animation: esf-shimmer 1.2s ease-in-out infinite;
+}
+.esf-skel-icon { width: 48px; height: 48px; border-radius: 12px; }
+.esf-skel-pill { width: 78px; height: 22px; border-radius: 999px; }
+.esf-skel-title { width: 76%; height: 20px; }
+.esf-skel-line { width: 100%; height: 13px; }
+.esf-skel-line.short { width: 64%; }
+.esf-skel-btn { width: 100%; height: 38px; border-radius: 10px; }
+
+@keyframes esf-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+@keyframes esf-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.9; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .esf-skel-box, .esf-skel-hero-bar { animation: none; }
 }
 
 /* ---------- Search Empty State ---------- */
