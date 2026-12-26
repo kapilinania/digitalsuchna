@@ -62,12 +62,333 @@
     });
   }
 
-  /* ---------- 1. Word (.docx) Parser via Mammoth.js ---------- */
+  /* ---------- 1. Word (.docx) Parser via Mammoth.js + Native XML Alignment/List Reader ---------- */
+  function normalizeMatchText(s) {
+    return String(s || '').replace(/\u00A0/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+  }
+
+  function mapWordAlign(val) {
+    var v = String(val || '').trim().toLowerCase();
+    if (v === 'center') return 'center';
+    if (v === 'right' || v === 'end') return 'right';
+    if (v === 'both' || v === 'distribute' || v === 'highkashida' || v === 'lowkashida' || v === 'mediumkashida' || v === 'thaiDistribute'.toLowerCase()) return 'justify';
+    if (v === 'left' || v === 'start') return 'left';
+    return '';
+  }
+
+  function mapWordNumFmt(numFmt, lvlText, ilvl) {
+    var fmt = String(numFmt || '').trim().toLowerCase();
+    if (fmt === 'bullet') {
+      var lt = String(lvlText || '');
+      if (/[o○◦]/.test(lt)) return { ordered: false, styleType: 'circle', htmlType: '' };
+      if (/[§▪■□]/.test(lt)) return { ordered: false, styleType: 'square', htmlType: '' };
+      if (ilvl === 1) return { ordered: false, styleType: 'circle', htmlType: '' };
+      if (ilvl >= 2) return { ordered: false, styleType: 'square', htmlType: '' };
+      return { ordered: false, styleType: 'disc', htmlType: '' };
+    }
+    if (fmt === 'lowerletter') return { ordered: true, styleType: 'lower-alpha', htmlType: 'a' };
+    if (fmt === 'upperletter') return { ordered: true, styleType: 'upper-alpha', htmlType: 'A' };
+    if (fmt === 'lowerroman') return { ordered: true, styleType: 'lower-roman', htmlType: 'i' };
+    if (fmt === 'upperroman') return { ordered: true, styleType: 'upper-roman', htmlType: 'I' };
+    if (fmt === 'decimalzero') return { ordered: true, styleType: 'decimal-leading-zero', htmlType: '1' };
+    if (fmt === 'decimal' || fmt) return { ordered: true, styleType: 'decimal', htmlType: '1' };
+    return { ordered: false, styleType: 'disc', htmlType: '' };
+  }
+
+  function firstChildByLocal(node, localName) {
+    if (!node || !node.children) return null;
+    for (var i = 0; i < node.children.length; i++) {
+      if (node.children[i].localName === localName) return node.children[i];
+    }
+    return null;
+  }
+
+  function getWordValAttr(el) {
+    if (!el) return '';
+    return el.getAttribute('w:val') || el.getAttribute('val') || '';
+  }
+
+  async function readZipXmlEntries(arrayBuffer, wantedPaths) {
+    var out = {};
+    if (typeof window.DecompressionStream === 'undefined' && typeof DecompressionStream === 'undefined') {
+      return out;
+    }
+    var bytes = new Uint8Array(arrayBuffer);
+    var dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    // Find End of Central Directory record (0x06054b50)
+    var eocdOffset = -1;
+    var minOff = Math.max(0, bytes.length - 65558);
+    for (var i = bytes.length - 22; i >= minOff; i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) {
+        eocdOffset = i;
+        break;
+      }
+    }
+    if (eocdOffset === -1) return out;
+
+    var cdSize = dv.getUint32(eocdOffset + 12, true);
+    var cdOffset = dv.getUint32(eocdOffset + 16, true);
+    var dec = new TextDecoder('utf-8');
+    var wanted = {};
+    wantedPaths.forEach(function (p) { wanted[p] = true; });
+
+    var ptr = cdOffset;
+    var cdEnd = Math.min(bytes.length, cdOffset + cdSize);
+    while (ptr + 46 <= cdEnd && dv.getUint32(ptr, true) === 0x02014b50) {
+      var method = dv.getUint16(ptr + 10, true);
+      var compSize = dv.getUint32(ptr + 20, true);
+      var nameLen = dv.getUint16(ptr + 28, true);
+      var extraLen = dv.getUint16(ptr + 30, true);
+      var commentLen = dv.getUint16(ptr + 32, true);
+      var localOff = dv.getUint32(ptr + 42, true);
+      var name = dec.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+      ptr += 46 + nameLen + extraLen + commentLen;
+
+      if (!wanted[name]) continue;
+      if (localOff + 30 > bytes.length || dv.getUint32(localOff, true) !== 0x04034b50) continue;
+      var lNameLen = dv.getUint16(localOff + 26, true);
+      var lExtraLen = dv.getUint16(localOff + 28, true);
+      var dataStart = localOff + 30 + lNameLen + lExtraLen;
+      var compData = bytes.subarray(dataStart, dataStart + compSize);
+
+      try {
+        if (method === 0) {
+          out[name] = dec.decode(compData);
+        } else if (method === 8) {
+          var ds = new DecompressionStream('deflate-raw');
+          var stream = new Blob([compData]).stream().pipeThrough(ds);
+          out[name] = await new Response(stream).text();
+        }
+      } catch (e) {}
+    }
+    return out;
+  }
+
+  function extractDocxFormatMetadata(xmlMap) {
+    var stylesAlign = {};
+    var stylesBasedOn = {};
+    var numToAbstract = {};
+    var abstractLevels = {};
+    var paragraphs = [];
+    var parser = new DOMParser();
+
+    // 1. Styles (for inherited alignment)
+    if (xmlMap['word/styles.xml']) {
+      var sDoc = parser.parseFromString(xmlMap['word/styles.xml'], 'application/xml');
+      var sNodes = sDoc.getElementsByTagName('*');
+      for (var si = 0; si < sNodes.length; si++) {
+        var st = sNodes[si];
+        if (st.localName !== 'style') continue;
+        var sid = st.getAttribute('w:styleId') || st.getAttribute('styleId') || '';
+        if (!sid) continue;
+        var bo = firstChildByLocal(st, 'basedOn');
+        if (bo) stylesBasedOn[sid] = getWordValAttr(bo);
+        var spPr = firstChildByLocal(st, 'pPr');
+        var sjc = firstChildByLocal(spPr, 'jc');
+        var sAlign = sjc ? mapWordAlign(getWordValAttr(sjc)) : '';
+        if (sAlign) stylesAlign[sid] = sAlign;
+      }
+    }
+
+    function resolveStyleAlign(styleId) {
+      var cur = styleId;
+      var guard = 0;
+      while (cur && guard++ < 10) {
+        if (stylesAlign[cur]) return stylesAlign[cur];
+        cur = stylesBasedOn[cur];
+      }
+      return '';
+    }
+
+    // 2. Numbering definitions (ordered vs bullet + exact list-style-type)
+    if (xmlMap['word/numbering.xml']) {
+      var nDoc = parser.parseFromString(xmlMap['word/numbering.xml'], 'application/xml');
+      var nNodes = nDoc.getElementsByTagName('*');
+      for (var ni = 0; ni < nNodes.length; ni++) {
+        var node = nNodes[ni];
+        if (node.localName === 'abstractNum') {
+          var absId = node.getAttribute('w:abstractNumId') || node.getAttribute('abstractNumId') || '';
+          if (!absId) continue;
+          abstractLevels[absId] = {};
+          for (var c = 0; c < node.children.length; c++) {
+            var ch = node.children[c];
+            if (ch.localName !== 'lvl') continue;
+            var ilvlStr = ch.getAttribute('w:ilvl') || ch.getAttribute('ilvl') || '0';
+            var nfEl = firstChildByLocal(ch, 'numFmt');
+            var ltEl = firstChildByLocal(ch, 'lvlText');
+            var fmt = getWordValAttr(nfEl);
+            var lvlTxt = getWordValAttr(ltEl);
+            abstractLevels[absId][ilvlStr] = mapWordNumFmt(fmt, lvlTxt, parseInt(ilvlStr, 10) || 0);
+          }
+        } else if (node.localName === 'num') {
+          var numId = node.getAttribute('w:numId') || node.getAttribute('numId') || '';
+          var absRef = firstChildByLocal(node, 'abstractNumId');
+          if (numId && absRef) numToAbstract[numId] = getWordValAttr(absRef);
+        }
+      }
+    }
+
+    // 3. Document paragraphs in exact reading order (including table cells)
+    if (xmlMap['word/document.xml']) {
+      var dDoc = parser.parseFromString(xmlMap['word/document.xml'], 'application/xml');
+      var allEls = dDoc.getElementsByTagName('*');
+      for (var di = 0; di < allEls.length; di++) {
+        var p = allEls[di];
+        if (p.localName !== 'p') continue;
+        // Gather plain text inside this paragraph (skip nested txbxContent paragraphs? fine to read direct runs)
+        var textParts = [];
+        var pChildren = p.getElementsByTagName('*');
+        for (var ti = 0; ti < pChildren.length; ti++) {
+          var tn = pChildren[ti];
+          if (tn.localName === 't') textParts.push(tn.textContent || '');
+          else if (tn.localName === 'tab') textParts.push(' ');
+        }
+        var normText = normalizeMatchText(textParts.join(''));
+        if (!normText) continue;
+
+        var pPr = firstChildByLocal(p, 'pPr');
+        var align = '';
+        var listInfo = null;
+        if (pPr) {
+          var jc = firstChildByLocal(pPr, 'jc');
+          if (jc) align = mapWordAlign(getWordValAttr(jc));
+          if (!align) {
+            var pStyle = firstChildByLocal(pPr, 'pStyle');
+            if (pStyle) align = resolveStyleAlign(getWordValAttr(pStyle));
+          }
+          var numPr = firstChildByLocal(pPr, 'numPr');
+          if (numPr) {
+            var numIdEl = firstChildByLocal(numPr, 'numId');
+            var ilvlEl = firstChildByLocal(numPr, 'ilvl');
+            var nId = getWordValAttr(numIdEl);
+            var lvl = ilvlEl ? (getWordValAttr(ilvlEl) || '0') : '0';
+            if (nId && nId !== '0') {
+              var aId = numToAbstract[nId];
+              var def = (aId && abstractLevels[aId] && abstractLevels[aId][lvl]) || null;
+              if (def) {
+                listInfo = { numId: nId, ilvl: parseInt(lvl, 10) || 0, ordered: def.ordered, styleType: def.styleType, htmlType: def.htmlType };
+              }
+            }
+          }
+        }
+        var inTableCell = false;
+        var anc = p.parentNode;
+        while (anc) {
+          if (anc.localName === 'tc') { inTableCell = true; break; }
+          anc = anc.parentNode;
+        }
+        paragraphs.push({ text: normText, align: align, list: listInfo, inTableCell: inTableCell });
+      }
+    }
+
+    return paragraphs;
+  }
+
+  function convertTypedListParagraphs(doc, parent) {
+    // Converts consecutive paragraphs starting with typed bullet/number markers (e.g. "• ", "◦ ", "▪ ") into real <ul>/<ol>
+    var children = Array.prototype.slice.call(parent.children || []);
+    var bulletRe = /^([•●○◦▪■□►➤])\s+([\s\S]+)$/;
+    var i = 0;
+    while (i < children.length) {
+      var el = children[i];
+      if (el.tagName === 'P') {
+        var html = el.innerHTML.trim();
+        var bm = html.match(bulletRe);
+        if (bm && el.textContent.trim().length > 2) {
+          var firstMarker = bm[1];
+          var styleType = /[○◦o]/.test(firstMarker) ? 'circle' : (/[▪■□]/.test(firstMarker) ? 'square' : 'disc');
+          var ul = doc.createElement('ul');
+          ul.style.listStyleType = styleType;
+          while (i < children.length && children[i].tagName === 'P') {
+            var cur = children[i];
+            var cm = cur.innerHTML.trim().match(bulletRe);
+            if (!cm) break;
+            var li = doc.createElement('li');
+            li.innerHTML = cm[2].trim();
+            if (cur.style && cur.style.textAlign) li.style.textAlign = cur.style.textAlign;
+            ul.appendChild(li);
+            cur.remove();
+            i++;
+          }
+          if (i < children.length) {
+            parent.insertBefore(ul, children[i]);
+          } else {
+            parent.appendChild(ul);
+          }
+          continue;
+        }
+      }
+      i++;
+    }
+  }
+
+  function applyDocxMetaToHtmlDoc(doc, metaList) {
+    if (!metaList || !metaList.length) return;
+    var blocks = doc.body.querySelectorAll('h1, h2, h3, h4, p, li');
+    var mIdx = 0;
+
+    Array.prototype.forEach.call(blocks, function (el) {
+      // Skip outer <p> that wraps nested block elements or empty nodes
+      var txt = normalizeMatchText(el.textContent);
+      if (!txt) return;
+
+      var matched = null;
+      var lookLimit = Math.min(metaList.length, mIdx + 12);
+      for (var k = mIdx; k < lookLimit; k++) {
+        var cand = metaList[k].text;
+        if (cand === txt || (cand.length > 6 && txt.length > 6 && (cand.indexOf(txt.slice(0, 24)) === 0 || txt.indexOf(cand.slice(0, 24)) === 0))) {
+          matched = metaList[k];
+          mIdx = k + 1;
+          break;
+        }
+      }
+      if (!matched) return;
+
+      // Apply exact Word alignment (left, center, right, justify)
+      if (matched.align) {
+        var isDefaultLeft = matched.align === 'left' && !el.closest('td, th');
+        if (!isDefaultLeft) {
+          el.style.textAlign = matched.align;
+        }
+      }
+
+      // Apply exact Word list numbering/bullet style onto parent <ol>/<ul>
+      if (el.tagName === 'LI' && matched.list && matched.list.styleType) {
+        var parentList = el.parentElement;
+        if (parentList && (parentList.tagName === 'OL' || parentList.tagName === 'UL')) {
+          if (!parentList.style.listStyleType) {
+            parentList.style.listStyleType = matched.list.styleType;
+            if (parentList.tagName === 'OL' && matched.list.htmlType && matched.list.htmlType !== '1') {
+              parentList.setAttribute('type', matched.list.htmlType);
+            }
+          }
+        }
+      }
+    });
+
+    // Propagate uniform alignment from <p> inside <td>/<th> directly onto the cell for clean table display
+    doc.querySelectorAll('td, th').forEach(function (cell) {
+      var ps = Array.prototype.slice.call(cell.children).filter(function (ch) { return ch.tagName === 'P'; });
+      if (ps.length >= 1) {
+        var firstAlign = ps[0].style && ps[0].style.textAlign ? ps[0].style.textAlign : '';
+        if (firstAlign && ps.every(function (p) { return (p.style && p.style.textAlign) === firstAlign; })) {
+          cell.style.textAlign = firstAlign;
+        }
+      }
+      convertTypedListParagraphs(doc, cell);
+    });
+    convertTypedListParagraphs(doc, doc.body);
+  }
+
   async function parseDocx(file) {
     if (!window.mammoth) {
       throw new Error('Word parser (mammoth.js) failed to load. Check internet connection and refresh.');
     }
     var buf = await file.arrayBuffer();
+    // Parse Word XML alignment & numbering in parallel with Mammoth conversion
+    var xmlPromise = readZipXmlEntries(buf, ['word/document.xml', 'word/styles.xml', 'word/numbering.xml'])
+      .then(extractDocxFormatMetadata)
+      .catch(function () { return []; });
     var result = await window.mammoth.convertToHtml(
       { arrayBuffer: buf },
       {
@@ -81,6 +402,7 @@
         ]
       }
     );
+    var metaList = await xmlPromise;
     var html = result.value || '';
     // Normalize mammoth tables & strip empty spacers
     var doc = new DOMParser().parseFromString(html, 'text/html');
@@ -117,6 +439,8 @@
     doc.querySelectorAll('p').forEach(function (p) {
       if (!p.textContent.trim() && !p.querySelector('img')) p.remove();
     });
+    // Re-apply Word alignment & ordered/unordered list styles lost by Mammoth
+    applyDocxMetaToHtmlDoc(doc, metaList);
     var cleaned = doc.body.innerHTML;
     var plainText = doc.body.textContent || '';
     return {
@@ -339,13 +663,35 @@
       text = text.replace(/<\/strong>(\s*)<strong>/g, '$1').trim();
       if (!text) continue;
       var plain = text.replace(/<[^>]+>/g, '').trim();
-      if ((maxH >= 15 || (allBold && plain.length <= 95)) && /^[^:]+$/.test(plain) && i < lines.length - 1) {
-        lineHtmls.push('<h3>' + text + '</h3>');
+      var pdfBullet = text.match(/^(?:<strong>)?([•◦▪●■\-])(?:<\/strong>)?\s+([\s\S]+)$/);
+      var pdfOrdered = text.match(/^(?:<strong>)?(\d+[.)])(?:<\/strong>)?\s+([\s\S]+)$/);
+      if (pdfBullet && plain.length > 2) {
+        lineHtmls.push({ kind: 'ul', html: pdfBullet[2].trim() });
+      } else if (pdfOrdered && plain.length > 3) {
+        lineHtmls.push({ kind: 'ol', html: pdfOrdered[2].trim() });
+      } else if ((maxH >= 15 || (allBold && plain.length <= 95)) && /^[^:]+$/.test(plain) && i < lines.length - 1) {
+        lineHtmls.push({ kind: 'raw', html: '<h3>' + text + '</h3>' });
       } else {
-        lineHtmls.push('<p>' + text + '</p>');
+        lineHtmls.push({ kind: 'raw', html: '<p>' + text + '</p>' });
       }
     }
-    return lineHtmls.join('\n');
+    var grouped = [];
+    for (var gi = 0; gi < lineHtmls.length; gi++) {
+      var cur = lineHtmls[gi];
+      if (cur.kind === 'ul' || cur.kind === 'ol') {
+        var tag = cur.kind;
+        var itemsHtml = [];
+        while (gi < lineHtmls.length && lineHtmls[gi].kind === tag) {
+          itemsHtml.push('<li>' + lineHtmls[gi].html + '</li>');
+          gi++;
+        }
+        gi--;
+        grouped.push('<' + tag + '>' + itemsHtml.join('') + '</' + tag + '>');
+      } else {
+        grouped.push(cur.html);
+      }
+    }
+    return grouped.join('\n');
   }
 
   function buildBorderedTableHtml(items, hSegs, vSegs) {
@@ -751,13 +1097,23 @@
         }
       }
 
-      if (/^[-*•]\s+/.test(ln)) {
+      if (/^[-*•◦▪●■]\s+/.test(ln)) {
         var ul = [];
-        while (i < lines.length && /^[-*•]\s+/.test(lines[i].trim())) {
-          ul.push('<li>' + linkifyPlainText(lines[i].trim().replace(/^[-*•]\s+/, '')) + '</li>');
+        while (i < lines.length && /^[-*•◦▪●■]\s+/.test(lines[i].trim())) {
+          ul.push('<li>' + linkifyPlainText(lines[i].trim().replace(/^[-*•◦▪●■]\s+/, '')) + '</li>');
           i++;
         }
         out.push('<ul>' + ul.join('') + '</ul>');
+        continue;
+      }
+
+      if (/^\d+[.)]\s+/.test(ln)) {
+        var ol = [];
+        while (i < lines.length && /^\d+[.)]\s+/.test(lines[i].trim())) {
+          ol.push('<li>' + linkifyPlainText(lines[i].trim().replace(/^\d+[.)]\s+/, '')) + '</li>');
+          i++;
+        }
+        out.push('<ol>' + ol.join('') + '</ol>');
         continue;
       }
 
@@ -924,6 +1280,7 @@
     var seoTitle = title.length <= 54 ? title + ' | Digital Suchna' : title.slice(0, 68);
     var metaDesc = (summary || title).slice(0, 158);
     var tableCount = doc.body.querySelectorAll('table').length;
+    var listCount = doc.body.querySelectorAll('ul, ol').length;
     var wordCount = plain ? plain.split(/\s+/).filter(Boolean).length : 0;
 
     return {
@@ -941,6 +1298,7 @@
         format: parsed.format || 'FILE',
         pageCount: parsed.pageCount || 0,
         tableCount: tableCount,
+        listCount: listCount,
         linkCount: links.length,
         wordCount: wordCount
       }

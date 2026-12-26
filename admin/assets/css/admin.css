@@ -683,6 +683,362 @@ a:hover { color: var(--ad-orange); }
   color: var(--ad-navy);
   font-weight: 700;
 }
+
+/* Alignment & List Display in Visual Editor, Quill & Live Preview */
+.visual-table-editor .ql-align-left,
+.visual-table-editor th.ql-align-left,
+.visual-table-editor td.ql-align-left,
+#preview-body .ql-align-left,
+#preview-body th.ql-align-left,
+#preview-body td.ql-align-left { text-align: left; }
+.visual-table-editor .ql-align-center,
+.visual-table-editor th.ql-align-center,
+.visual-table-editor td.ql-align-center,
+#preview-body .ql-align-center,
+#preview-body th.ql-align-center,
+#preview-body td.ql-align-center { text-align: center; }
+.visual-table-editor .ql-align-right,
+.visual-table-editor th.ql-align-right,
+.visual-table-editor td.ql-align-right,
+#preview-body .ql-align-right,
+#preview-body th.ql-align-right,
+#preview-body td.ql-align-right { text-align: right; }
+.visual-table-editor .ql-align-justify,
+.visual-table-editor th.ql-align-justify,
+.visual-table-editor td.ql-align-justify,
+#preview-body .ql-align-justify,
+#preview-body th.ql-align-justify,
+#preview-body td.ql-align-justify { text-align: justify; text-justify: inter-word; }
+
+.visual-table-editor [style*="text-align: justify"],
+.visual-table-editor [style*="text-align:justify"],
+#preview-body [style*="text-align: justify"],
+#preview-body [style*="text-align:justify"],
+#quill-editor .ql-editor [style*="text-align: justify"] { text-justify: inter-word; }
+
+.visual-table-editor ul,
+.visual-table-editor ol,
+#preview-body ul,
+#preview-body ol {
+  margin: 0.5rem 0 1rem;
+  padding-left: 1.55rem;
+}
+.visual-table-editor ul, #preview-body ul { list-style-type: disc; }
+.visual-table-editor ul ul, #preview-body ul ul { list-style-type: circle; margin: 0.25rem 0 0.35rem; }
+.visual-table-editor ul ul ul, #preview-body ul ul ul { list-style-type: square; }
+.visual-table-editor ol, #preview-body ol { list-style-type: decimal; }
+.visual-table-editor ol ol, #preview-body ol ol { list-style-type: lower-alpha; margin: 0.25rem 0 0.35rem; }
+.visual-table-editor ol ol ol, #preview-body ol ol ol { list-style-type: lower-roman; }
+.visual-table-editor li, #preview-body li { margin-bottom: 0.3rem; line-height: 1.58; }
+.visual-table-editor li > p, #preview-body li > p { margin-bottom: 0.25rem; }
+.visual-table-editor td ul,
+.visual-table-editor td ol,
+.visual-table-editor th ul,
+.visual-table-editor th ol,
+#preview-body td ul,
+#preview-body td ol,
+#preview-body th ul,
+#preview-body th ol {
+  margin: 0.2rem 0;
+  padding-left: 1.25rem;
+}
+.visual-table-editor ul[style*="text-align: center"],
+.visual-table-editor ol[style*="text-align: center"],
+.visual-table-editor ul[style*="text-align: right"],
+.visual-table-editor ol[style*="text-align: right"],
+.visual-table-editor li[style*="text-align: center"],
+.visual-table-editor li[style*="text-align: right"],
+.visual-table-editor li.ql-align-center,
+.visual-table-editor li.ql-align-right,
+#preview-body ul[style*="text-align: center"],
+#preview-body ol[style*="text-align: center"],
+#preview-body ul[style*="text-align: right"],
+#preview-body ol[style*="text-align: right"],
+#preview-body li[style*="text-align: center"],
+#preview-body li[style*="text-align: right"],
+#preview-body li.ql-align-center,
+#preview-body li.ql-align-right {
+  list-style-position: inside;
+  padding-left: 0.25rem;
+}
+
+.visual-table-editor .ql-indent-1, #preview-body .ql-indent-1 { padding-left: 2rem; }
+.visual-table-editor .ql-indent-2, #preview-body .ql-indent-2 { padding-left: 4rem; }
+.visual-table-editor .ql-indent-3, #preview-body .ql-indent-3 { padding-left: 6rem; }
+.visual-table-editor .ql-indent-4, #preview-body .ql-indent-4 { padding-left: 8rem; }
+.visual-table-editor .ql-indent-5, #preview-body .ql-indent-5 { padding-left: 10rem; }
+.visual-table-editor .ql-indent-6, #preview-body .ql-indent-6 { padding-left: 12rem; }
+.visual-table-editor .ql-indent-7, #preview-body .ql-indent-7 { padding-left: 14rem; }
+.visual-table-editor .ql-indent-8, #preview-body .ql-indent-8 { padding-left: 16rem; }
+
+/* Ensure Quill 1.3.7 custom ::before list markers reflect selected list-style-type */
+#quill-editor .ql-editor ol[style*="list-style-type: decimal"] > li::before,
+#quill-editor .ql-editor ol > li[style*="list-style-type: decimal"]::before { content: counter(list-0, decimal) '. '; }
+#quill-editor .ql-editor ol[style*="list-style-type: lower-alpha"] > li::before,
+#quill-editor .ql-editor ol[type="a"] > li::before,
+#quill-editor .ql-editor ol > li[style*="list-style-type: lower-alpha"]::before { content: counter(list-0, lower-alpha) '. '; }
+#quill-editor .ql-editor ol[style*="list-style-type: upper-alpha"] > li::before,
+#quill-editor .ql-editor ol[type="A"] > li::before,
+#quill-editor .ql-editor ol > li[style*="list-style-type: upper-alpha"]::before { content: counter(list-0, upper-alpha) '. '; }
+#quill-editor .ql-editor ol[style*="list-style-type: lower-roman"] > li::before,
+#quill-editor .ql-editor ol[type="i"] > li::before,
+#quill-editor .ql-editor ol > li[style*="list-style-type: lower-roman"]::before { content: counter(list-0, lower-roman) '. '; }
+#quill-editor .ql-editor ol[style*="list-style-type: upper-roman"] > li::before,
+#quill-editor .ql-editor ol[type="I"] > li::before,
+#quill-editor .ql-editor ol > li[style*="list-style-type: upper-roman"]::before { content: counter(list-0, upper-roman) '. '; }
+#quill-editor .ql-editor ul[style*="list-style-type: disc"] > li::before,
+#quill-editor .ql-editor ul > li[style*="list-style-type: disc"]::before { content: '\2022'; }
+#quill-editor .ql-editor ul[style*="list-style-type: circle"] > li::before,
+#quill-editor .ql-editor ul > li[style*="list-style-type: circle"]::before { content: '\25E6'; }
+#quill-editor .ql-editor ul[style*="list-style-type: square"] > li::before,
+#quill-editor .ql-editor ul > li[style*="list-style-type: square"]::before { content: '\25AA'; }
+#quill-editor .ql-editor ol > li[style*="text-align: center"]::before,
+#quill-editor .ql-editor ol > li[style*="text-align: right"]::before,
+#quill-editor .ql-editor ul > li[style*="text-align: center"]::before,
+#quill-editor .ql-editor ul > li[style*="text-align: right"]::before {
+  display: inline-block;
+  margin-left: 0;
+  margin-right: 0.35em;
+  width: auto;
+  text-align: inherit;
+}
+#quill-editor .ql-editor ol > li[style*="text-align: center"],
+#quill-editor .ql-editor ol > li[style*="text-align: right"],
+#quill-editor .ql-editor ul > li[style*="text-align: center"],
+#quill-editor .ql-editor ul > li[style*="text-align: right"] {
+  padding-left: 0.4em;
+}
+
+/* ---------- Unified Alignment & List Formatting Bar (Simple, Visual & HTML) ---------- */
+.editor-format-bar {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  max-width: 100%;
+  min-width: 0;
+}
+.format-bar-group {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+.format-bar-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ad-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-right: 2px;
+  white-space: nowrap;
+}
+.format-btn-seg {
+  display: inline-flex;
+  align-items: center;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  padding: 2px;
+  gap: 2px;
+}
+.format-tool-btn {
+  border: none;
+  background: transparent;
+  color: var(--ad-navy);
+  min-width: 30px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+  white-space: nowrap;
+}
+.format-tool-btn:hover {
+  background: #e2e8f0;
+  color: var(--ad-navy-dark);
+}
+.format-tool-btn.active {
+  background: var(--ad-orange);
+  color: #ffffff;
+  box-shadow: 0 1px 3px rgba(234, 88, 12, 0.35);
+}
+.format-style-select {
+  height: 30px;
+  padding: 2px 6px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--ad-navy);
+  font-size: 11.6px;
+  font-weight: 600;
+  cursor: pointer;
+  max-width: 100%;
+}
+.format-style-select:focus {
+  outline: none;
+  border-color: var(--ad-orange);
+  box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.14);
+}
+.format-divider {
+  width: 1px;
+  height: 24px;
+  background: #cbd5e1;
+  flex-shrink: 0;
+}
+@media (max-width: 720px) {
+  .format-divider { display: none; }
+  .editor-format-bar { gap: 7px; padding: 8px; }
+  .format-bar-group { width: 100%; }
+  .format-tool-btn { padding: 0 7px; font-size: 11.5px; }
+  .format-align-seg { width: 100%; justify-content: space-between; }
+  .format-align-seg .format-tool-btn { flex: 1; }
+}
+
+/* ---------- Microsoft Word-Style Hover Popup Tooltip ("SuperTip") ---------- */
+.ds-word-tooltip {
+  position: fixed;
+  z-index: 9500;
+  width: 248px;
+  max-width: calc(100vw - 16px);
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  border-top: 3px solid var(--ad-orange);
+  border-radius: 9px;
+  box-shadow: 0 14px 32px rgba(11, 31, 58, 0.2), 0 3px 8px rgba(11, 31, 58, 0.1);
+  padding: 10px 12px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px) scale(0.98);
+  transition: opacity 0.14s ease, transform 0.14s ease;
+  font-family: inherit;
+}
+.ds-word-tooltip.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.ds-word-tooltip::before {
+  content: '';
+  position: absolute;
+  left: var(--tip-arrow-x, 50%);
+  width: 10px;
+  height: 10px;
+  background: #ffffff;
+  border-left: 1px solid #cbd5e1;
+  border-top: 1px solid #cbd5e1;
+  transform: translateX(-50%) rotate(45deg);
+}
+.ds-word-tooltip[data-pos="bottom"]::before {
+  top: -7px;
+  border-color: var(--ad-orange);
+  border-right: none;
+  border-bottom: none;
+}
+.ds-word-tooltip[data-pos="top"]::before {
+  bottom: -6px;
+  border-left: none;
+  border-top: none;
+  border-right: 1px solid #cbd5e1;
+  border-bottom: 1px solid #cbd5e1;
+}
+.ds-wt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+.ds-wt-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.8px;
+  font-weight: 800;
+  color: var(--ad-navy);
+  line-height: 1.25;
+}
+.ds-wt-title i {
+  color: var(--ad-orange);
+  font-size: 12.5px;
+}
+.ds-wt-kbd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10.2px;
+  font-weight: 700;
+  color: #334155;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 1px 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ds-wt-desc {
+  margin: 0;
+  font-size: 11.8px;
+  line-height: 1.45;
+  color: #475569;
+}
+.ds-wt-preview {
+  margin-top: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ds-wt-preview.align-left { align-items: flex-start; }
+.ds-wt-preview.align-center { align-items: center; }
+.ds-wt-preview.align-right { align-items: flex-end; }
+.ds-wt-preview.align-justify { align-items: stretch; }
+.ds-wt-line {
+  height: 4px;
+  border-radius: 99px;
+  background: #64748b;
+  display: block;
+}
+.ds-wt-line.w-full { width: 100%; background: var(--ad-navy); opacity: 0.72; }
+.ds-wt-line.w-long { width: 88%; background: var(--ad-navy); opacity: 0.72; }
+.ds-wt-line.w-mid { width: 68%; background: #64748b; opacity: 0.65; }
+.ds-wt-line.w-short { width: 52%; background: #64748b; opacity: 0.55; }
+.ds-wt-list-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ad-orange);
+  line-height: 1.1;
+}
+.ds-wt-list-row .ds-wt-line { flex: 1; }
+.ds-wt-foot {
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px dashed #cbd5e1;
+  font-size: 10.5px;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
 .html-code-editor {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 12.6px;
