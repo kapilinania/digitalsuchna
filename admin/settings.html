@@ -17,7 +17,7 @@
   <meta name="msapplication-TileImage" content="../assets/logo/icon-192.png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous">
-  <link rel="stylesheet" href="assets/css/admin.css">
+  <link rel="stylesheet" href="assets/css/admin.css?v=20261226d">
 </head>
 <body>
   <div class="admin-shell">
@@ -49,8 +49,20 @@
                 <div class="form-group"><label class="form-label" for="set-contactPhone">Contact Number</label><input id="set-contactPhone" class="form-control" placeholder="9772395237"></div>
                 <div class="form-group"><label class="form-label" for="set-contactEmail">Contact Email</label><input id="set-contactEmail" type="email" class="form-control" placeholder="Jmdemitra2022@gmail.com"></div>
                 <div class="form-group"><label class="form-label" for="set-driveFolderId">Google Drive Folder ID (Uploads)</label><input id="set-driveFolderId" class="form-control" placeholder="Optional private setting"></div>
-                <div class="form-group"><label class="form-label" for="set-logoUrl">Logo URL / Path</label><input id="set-logoUrl" class="form-control" placeholder="assets/logo/logo.webp"></div>
-                <div class="form-group"><label class="form-label" for="set-faviconUrl">Favicon URL / Path</label><input id="set-faviconUrl" class="form-control" placeholder="assets/logo/logo.webp"></div>
+                <div class="form-group">
+                  <label class="form-label" for="set-logoUrl">Logo URL / Path</label>
+                  <input id="set-logoUrl" class="form-control" placeholder="assets/logo/logo.webp">
+                  <div id="set-logo-spec" class="ds-img-spec-bar"></div>
+                  <div id="set-logo-preview-box" class="ds-logo-preview-box"><img id="set-logo-preview-el" src="" alt="Logo preview" hidden></div>
+                  <div id="set-logo-status" class="ds-img-status-box" hidden></div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="set-faviconUrl">Favicon URL / Path</label>
+                  <input id="set-faviconUrl" class="form-control" placeholder="assets/logo/logo.webp">
+                  <div id="set-favicon-spec" class="ds-img-spec-bar"></div>
+                  <div id="set-favicon-preview-box" class="ds-logo-preview-box"><img id="set-favicon-preview-el" src="" alt="Favicon preview" hidden></div>
+                  <div id="set-favicon-status" class="ds-img-status-box" hidden></div>
+                </div>
               </div>
               <div class="form-group"><label class="form-label" for="set-homepageAnnouncement">Default Homepage Announcement</label><input id="set-homepageAnnouncement" class="form-control"></div>
               <div class="form-group"><label class="form-label" for="set-footerAbout">Footer About Description</label><textarea id="set-footerAbout" rows="2" class="form-control"></textarea></div>
@@ -110,7 +122,7 @@
       </main>
     </div>
   </div>
-  <script src="../assets/js/config.js"></script><script src="../assets/js/themes.js"></script><script src="../assets/js/sanitize.js"></script>
-  <script src="assets/js/admin-api.js"></script><script src="assets/js/admin-auth.js"></script><script src="assets/js/admin-ui.js"></script><script src="assets/js/settings.js"></script>
+  <script src="../assets/js/config.js?v=20261226d"></script><script src="../assets/js/themes.js?v=20261226d"></script><script src="../assets/js/sanitize.js?v=20261226d"></script>
+  <script src="assets/js/admin-api.js?v=20261226d"></script><script src="assets/js/admin-auth.js?v=20261226d"></script><script src="assets/js/admin-ui.js?v=20261226d"></script><script src="assets/js/image-optimizer.js?v=20261226d"></script><script src="assets/js/settings.js?v=20261226d"></script>
 </body>
 </html>

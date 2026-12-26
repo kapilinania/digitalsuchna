@@ -51,6 +51,11 @@
     document.getElementById('item-id').value = '';
     var btnTxt = document.getElementById('item-adButtonText');
     if (btnTxt) btnTxt.value = 'Learn More';
+    var adPrev = document.getElementById('ad-img-preview-el');
+    var adPh = document.getElementById('ad-img-placeholder');
+    if (adPrev) { adPrev.hidden = true; adPrev.removeAttribute('src'); }
+    if (adPh) adPh.hidden = false;
+    if (window.__dsAdImgValidator) window.__dsAdImgValidator.reset();
     syncAdTypeFields();
   }
 
@@ -143,6 +148,30 @@
     });
 
     var uploadAdBtn = document.getElementById('btn-upload-ad-img');
+    if (window.DSImageOptimizer && document.getElementById('item-ad-file')) {
+      window.__dsAdImgValidator = window.DSImageOptimizer.attachValidator({
+        fileInput: document.getElementById('item-ad-file'),
+        urlInput: document.getElementById('item-adImageUrl'),
+        previewBox: document.getElementById('ad-img-preview-box'),
+        previewImg: document.getElementById('ad-img-preview-el'),
+        specEl: document.getElementById('ad-img-spec'),
+        statusEl: document.getElementById('ad-img-status'),
+        getPreset: function () {
+          var pl = (document.getElementById('item-adPlacement') || {}).value || '';
+          return window.DSImageOptimizer.presetForAdPlacement(pl);
+        },
+        onPreviewReady: function (ok) {
+          var ph = document.getElementById('ad-img-placeholder');
+          if (ph) ph.hidden = ok;
+        }
+      });
+      var plSel = document.getElementById('item-adPlacement');
+      if (plSel) {
+        plSel.addEventListener('change', function () {
+          if (window.__dsAdImgValidator) window.__dsAdImgValidator.revalidate();
+        });
+      }
+    }
     if (uploadAdBtn) {
       uploadAdBtn.addEventListener('click', function () {
         window.DSAdminUI.uploadFileToDrive(
@@ -252,6 +281,7 @@
           document.getElementById('item-adStartDate').value = it.startDate ? String(it.startDate).slice(0, 10) : '';
           document.getElementById('item-adEndDate').value = it.endDate ? String(it.endDate).slice(0, 10) : '';
           syncAdTypeFields();
+          if (window.__dsAdImgValidator) window.__dsAdImgValidator.revalidate();
         } else {
           document.getElementById('item-org').value = it.organization || '';
           document.getElementById('item-officialUrl').value = it.officialUrl || '';

@@ -682,10 +682,10 @@
   }
 
   function fitModeToClass(fitMode) {
-    if (fitMode === 'cover-top') return 'ds-img-pos-top';
-    if (fitMode === 'cover-bottom') return 'ds-img-pos-bottom';
-    if (fitMode === 'contain') return 'ds-img-fit-contain';
-    return '';
+    if (fitMode === 'cover-center') return 'ds-img-fit-cover';
+    if (fitMode === 'cover-top') return 'ds-img-fit-cover ds-img-pos-top';
+    if (fitMode === 'cover-bottom') return 'ds-img-fit-cover ds-img-pos-bottom';
+    return 'ds-img-fit-contain';
   }
 
   function hasComplexHtml(html) {
@@ -1397,14 +1397,16 @@
       insImgPreviewEl.className = fitModeToClass(insImgFit.value);
     }
 
+    var insImgValidator = null;
     function openInsertImageModal() {
       captureActiveSelection();
       insImgUrl.value = '';
       insImgFile.value = '';
       insImgAlt.value = '';
-      insImgFit.value = 'cover-center';
+      insImgFit.value = 'contain';
       syncInsImgFitClass();
       updateCoverPreview('', 'ins-img-preview-box', 'ins-img-preview-el', 'ins-img-placeholder');
+      if (insImgValidator) insImgValidator.reset();
       imgModal.hidden = false;
     }
 
@@ -1423,6 +1425,21 @@
       updateCoverPreview(this.value, 'ins-img-preview-box', 'ins-img-preview-el', 'ins-img-placeholder');
     });
     insImgFit.addEventListener('change', syncInsImgFitClass);
+    if (window.DSImageOptimizer) {
+      insImgValidator = window.DSImageOptimizer.attachValidator({
+        fileInput: insImgFile,
+        urlInput: insImgUrl,
+        previewBox: document.getElementById('ins-img-preview-box'),
+        previewImg: insImgPreviewEl,
+        specEl: document.getElementById('ins-img-spec'),
+        statusEl: document.getElementById('ins-img-status'),
+        preset: 'blog-body',
+        onPreviewReady: function (ok) {
+          var ph = document.getElementById('ins-img-placeholder');
+          if (ph) ph.hidden = ok;
+        }
+      });
+    }
     document.getElementById('btn-ins-img-upload').addEventListener('click', function () {
       window.DSAdminUI.uploadFileToDrive(insImgFile, insImgUrl, this);
     });
@@ -1675,10 +1692,29 @@
     artImgInput.addEventListener('change', function () {
       updateCoverPreview(this.value, 'featured-img-preview', 'featured-img-el', 'featured-img-placeholder', 'btn-clear-featured-img');
     });
+    var featuredImgValidator = null;
+    if (window.DSImageOptimizer) {
+      featuredImgValidator = window.DSImageOptimizer.attachValidator({
+        fileInput: artImgFile,
+        urlInput: artImgInput,
+        previewBox: document.getElementById('featured-img-preview'),
+        previewImg: document.getElementById('featured-img-el'),
+        specEl: document.getElementById('art-img-spec'),
+        statusEl: document.getElementById('art-img-status'),
+        preset: 'blog-featured',
+        onPreviewReady: function (ok) {
+          var ph = document.getElementById('featured-img-placeholder');
+          var clr = document.getElementById('btn-clear-featured-img');
+          if (ph) ph.hidden = ok;
+          if (clr) clr.hidden = !ok;
+        }
+      });
+    }
     document.getElementById('btn-clear-featured-img').addEventListener('click', function () {
       artImgInput.value = '';
       artImgFile.value = '';
       updateCoverPreview('', 'featured-img-preview', 'featured-img-el', 'featured-img-placeholder', 'btn-clear-featured-img');
+      if (featuredImgValidator) featuredImgValidator.reset();
     });
     document.getElementById('btn-upload-image').addEventListener('click', function () {
       window.DSAdminUI.uploadFileToDrive(artImgFile, artImgInput, this);

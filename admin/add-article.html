@@ -18,7 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous">
   <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/admin.css?v=20261226b">
+  <link rel="stylesheet" href="assets/css/admin.css?v=20261226d">
 </head>
 <body>
   <div class="admin-shell">
@@ -264,11 +264,12 @@
                 <div class="featured-img-preview-box" id="featured-img-preview">
                   <div class="featured-img-placeholder" id="featured-img-placeholder">
                     <i class="fa-regular fa-image"></i>
-                    <span>16:9 Cover Preview (auto-fits area)</span>
+                    <span>Cover Preview (full image shown, no cut)</span>
                   </div>
                   <img id="featured-img-el" src="" alt="Featured cover preview" hidden>
                   <button type="button" class="featured-img-remove-btn" id="btn-clear-featured-img" title="Remove featured image" hidden><i class="fa-solid fa-xmark"></i></button>
                 </div>
+                <div id="art-img-spec" class="ds-img-spec-bar"></div>
                 <div class="form-group">
                   <label class="form-label" for="art-image">Featured Image URL</label>
                   <input id="art-image" type="url" class="form-control" placeholder="https://...">
@@ -278,7 +279,8 @@
                   <input id="art-image-file" type="file" accept="image/*" class="form-control">
                 </div>
                 <button type="button" class="btn btn-outline btn-sm btn-block" id="btn-upload-image"><i class="fa-solid fa-cloud-arrow-up"></i> Upload to Drive</button>
-                <div class="form-hint" style="margin-top:6px;">Uploaded images automatically fill &amp; cover the 16:9 banner area cleanly.</div>
+                <div id="art-img-status" class="ds-img-status-box" hidden></div>
+                <div class="form-hint" style="margin-top:6px;">Images are displayed completely with <strong>no cropping</strong> on desktop &amp; mobile. Green border = perfect pixel size; Red border = click <strong>Resize &amp; Optimize</strong>.</div>
                 <hr style="border:none;border-top:1px solid var(--ad-border);margin:14px 0;">
                 <div class="form-group" style="margin-bottom:0;">
                   <label class="form-label" for="art-youtube"><i class="fa-brands fa-youtube" style="color:#dc2626;"></i> YouTube Video URL (Optional)</label>
@@ -304,10 +306,11 @@
         <div class="img-insert-preview-box" id="ins-img-preview-box">
           <div class="featured-img-placeholder" id="ins-img-placeholder">
             <i class="fa-regular fa-image"></i>
-            <span>Image cover preview (16:9 area)</span>
+            <span>Image preview (full image, no cut)</span>
           </div>
           <img id="ins-img-preview-el" src="" alt="Preview" hidden>
         </div>
+        <div id="ins-img-spec" class="ds-img-spec-bar"></div>
         <div class="form-group">
           <label class="form-label" for="ins-img-file">Upload Image to Google Drive</label>
           <div style="display:flex;gap:8px;align-items:center;">
@@ -315,6 +318,7 @@
             <button type="button" class="btn btn-navy btn-sm" id="btn-ins-img-upload" style="flex-shrink:0;"><i class="fa-solid fa-cloud-arrow-up"></i> Upload</button>
           </div>
         </div>
+        <div id="ins-img-status" class="ds-img-status-box" hidden style="margin-bottom:10px;"></div>
         <div class="form-group">
           <label class="form-label" for="ins-img-url">Or Paste Image URL</label>
           <input id="ins-img-url" type="url" class="form-control" placeholder="https://...">
@@ -325,16 +329,16 @@
             <input id="ins-img-alt" type="text" class="form-control" placeholder="Describe this image">
           </div>
           <div class="form-group">
-            <label class="form-label" for="ins-img-fit">Area Fit / Focus</label>
+            <label class="form-label" for="ins-img-fit">Display Fit</label>
             <select id="ins-img-fit" class="form-control">
-              <option value="cover-center" selected>Cover – Center (Default)</option>
-              <option value="cover-top">Cover – Top</option>
-              <option value="cover-bottom">Cover – Bottom</option>
-              <option value="contain">Contain – Full Image</option>
+              <option value="contain" selected>Full Image – No Cut (Default)</option>
+              <option value="cover-center">Cover – Fill 16:9 (Center)</option>
+              <option value="cover-top">Cover – Fill 16:9 (Top)</option>
+              <option value="cover-bottom">Cover – Fill 16:9 (Bottom)</option>
             </select>
           </div>
         </div>
-        <div class="form-hint">Images inserted into the article automatically cover the 16:9 content area cleanly on desktop and mobile.</div>
+        <div class="form-hint">By default the entire image displays cleanly with zero cropping on desktop and mobile.</div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-outline" id="btn-cancel-img-modal">Cancel</button>
@@ -357,7 +361,7 @@
   <script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <script src="../assets/js/config.js?v=20261226b"></script><script src="../assets/js/themes.js?v=20261226b"></script><script src="../assets/js/sanitize.js?v=20261226b"></script>
-  <script src="assets/js/admin-api.js?v=20261226b"></script><script src="assets/js/admin-auth.js?v=20261226b"></script><script src="assets/js/admin-ui.js?v=20261226b"></script><script src="assets/js/doc-importer.js?v=20261226b"></script><script src="assets/js/article-editor.js?v=20261226b"></script>
+  <script src="../assets/js/config.js?v=20261226d"></script><script src="../assets/js/themes.js?v=20261226d"></script><script src="../assets/js/sanitize.js?v=20261226d"></script>
+  <script src="assets/js/admin-api.js?v=20261226d"></script><script src="assets/js/admin-auth.js?v=20261226d"></script><script src="assets/js/admin-ui.js?v=20261226d"></script><script src="assets/js/image-optimizer.js?v=20261226d"></script><script src="assets/js/doc-importer.js?v=20261226d"></script><script src="assets/js/article-editor.js?v=20261226d"></script>
 </body>
 </html>

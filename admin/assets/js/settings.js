@@ -43,12 +43,33 @@
           window.DSThemes.applyTheme(theme, true);
           renderPalettePicker(theme);
         }
+        if (window.__dsLogoValidator) window.__dsLogoValidator.revalidate();
+        if (window.__dsFavValidator) window.__dsFavValidator.revalidate();
       })
       .catch(function (err) { window.DSAdminUI.toast(err.message, 'error'); });
   }
 
   document.addEventListener('DOMContentLoaded', function () {
     window.DSAdminUI.mountShell('settings', 'Website Settings & Security');
+
+    if (window.DSImageOptimizer) {
+      window.__dsLogoValidator = window.DSImageOptimizer.attachValidator({
+        urlInput: document.getElementById('set-logoUrl'),
+        previewBox: document.getElementById('set-logo-preview-box'),
+        previewImg: document.getElementById('set-logo-preview-el'),
+        specEl: document.getElementById('set-logo-spec'),
+        statusEl: document.getElementById('set-logo-status'),
+        preset: 'logo'
+      });
+      window.__dsFavValidator = window.DSImageOptimizer.attachValidator({
+        urlInput: document.getElementById('set-faviconUrl'),
+        previewBox: document.getElementById('set-favicon-preview-box'),
+        previewImg: document.getElementById('set-favicon-preview-el'),
+        specEl: document.getElementById('set-favicon-spec'),
+        statusEl: document.getElementById('set-favicon-status'),
+        preset: 'logo'
+      });
+    }
 
     renderPalettePicker(window.DSThemes ? window.DSThemes.getSavedTheme() : 'royal-saffron');
     var pGrid = document.getElementById('palette-grid');

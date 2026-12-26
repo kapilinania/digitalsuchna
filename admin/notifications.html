@@ -17,7 +17,7 @@
   <meta name="msapplication-TileImage" content="../assets/logo/icon-192.png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous">
-  <link rel="stylesheet" href="assets/css/admin.css">
+  <link rel="stylesheet" href="assets/css/admin.css?v=20261226d">
 </head>
 <body>
   <div class="admin-shell">
@@ -116,6 +116,7 @@
                     <div class="form-group"><label class="form-label" for="item-adLinkUrl">Destination Link URL *</label><input id="item-adLinkUrl" type="url" class="form-control" placeholder="https://example.com or WhatsApp/Telegram link"></div>
                     <div class="form-group"><label class="form-label" for="item-adButtonText">Button Text</label><input id="item-adButtonText" class="form-control" value="Learn More" placeholder="e.g. Visit Now / Join Channel"></div>
                   </div>
+                  <div id="ad-img-spec" class="ds-img-spec-bar"></div>
                   <div class="form-grid-2" style="align-items:end;">
                     <div class="form-group"><label class="form-label" for="item-adImageUrl">Banner Image URL (Optional)</label><input id="item-adImageUrl" type="url" class="form-control" placeholder="https://... (Leave blank for clean promo card)"></div>
                     <div class="form-group" style="display:flex;gap:8px;align-items:center;">
@@ -123,6 +124,11 @@
                       <button type="button" class="btn btn-outline btn-sm" id="btn-upload-ad-img"><i class="fa-solid fa-cloud-arrow-up"></i> Upload</button>
                     </div>
                   </div>
+                  <div id="ad-img-preview-box" class="ds-ad-preview-box">
+                    <span class="featured-img-placeholder" id="ad-img-placeholder"><i class="fa-regular fa-image"></i><span>Ad Banner Preview (full image shown, no cut)</span></span>
+                    <img id="ad-img-preview-el" src="" alt="Ad banner preview" hidden>
+                  </div>
+                  <div id="ad-img-status" class="ds-img-status-box" hidden style="margin-bottom:10px;"></div>
                   <div class="form-group"><label class="form-label" for="item-adDesc">Short Description (Optional)</label><input id="item-adDesc" class="form-control" placeholder="Shown on text-based promo cards"></div>
                 </div>
                 <div id="ad-embed-fields" hidden>
@@ -154,7 +160,7 @@
       </main>
     </div>
   </div>
-  <script src="../assets/js/config.js"></script><script src="../assets/js/themes.js"></script><script src="../assets/js/sanitize.js"></script>
-  <script src="assets/js/admin-api.js"></script><script src="assets/js/admin-auth.js"></script><script src="assets/js/admin-ui.js"></script><script src="assets/js/notifications.js"></script>
+  <script src="../assets/js/config.js?v=20261226d"></script><script src="../assets/js/themes.js?v=20261226d"></script><script src="../assets/js/sanitize.js?v=20261226d"></script>
+  <script src="assets/js/admin-api.js?v=20261226d"></script><script src="assets/js/admin-auth.js?v=20261226d"></script><script src="assets/js/admin-ui.js?v=20261226d"></script><script src="assets/js/image-optimizer.js?v=20261226d"></script><script src="assets/js/notifications.js?v=20261226d"></script>
 </body>
 </html>

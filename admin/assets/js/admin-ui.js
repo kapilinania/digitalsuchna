@@ -96,6 +96,19 @@
       toast('File must be smaller than 5 MB.', 'error');
       return;
     }
+    var validator = fileInput.__dsImgValidator;
+    if (validator && file.type && file.type.indexOf('image/') === 0 && !validator.isValid()) {
+      var res = validator.getLastResult();
+      var wantOpt = window.confirm(
+        'Image size warning!\nYour image is ' + res.width + ' × ' + res.height + ' px.\n' +
+        'Allowed range: ' + res.preset.minW + '–' + res.preset.maxW + ' × ' + res.preset.minH + '–' + res.preset.maxH + ' px.\n\n' +
+        'Click OK to open the Resize & Optimize Tool first (recommended), or Cancel to upload anyway?'
+      );
+      if (wantOpt) {
+        validator.openOptimizer();
+        return;
+      }
+    }
     var reader = new FileReader();
     var origBtnHtml = btnEl ? btnEl.innerHTML : '';
     if (btnEl) {
