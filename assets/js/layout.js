@@ -15,6 +15,7 @@
     { label: 'Yojanas', href: 'schemes/', key: 'schemes' },
     { label: 'Admissions', href: 'admissions/', key: 'admissions' },
     { label: 'Results', href: 'results/', key: 'results' },
+    { label: 'E - Service Form', href: 'e-service-form/', key: 'e-service-form' },
     {
       label: 'Tools',
       href: 'tools/',
@@ -33,6 +34,7 @@
     var path = (window.location.pathname || '').toLowerCase();
     var qs = (window.location.search || '').toLowerCase();
     if (path.indexOf('/tools/') !== -1) return 'tools';
+    if (path.indexOf('/e-service-form/') !== -1) return 'e-service-form';
     if (path.indexOf('/jobs/') !== -1) {
       if (qs.indexOf('central') !== -1) return 'central-jobs';
       return 'rajasthan-jobs';
@@ -273,6 +275,7 @@
                 '<li><a href="' + cfg.url('tools/') + '">All Free Tools</a></li>' +
                 '<li><a href="' + cfg.url('tools/image-to-pdf/') + '">Image to PDF Converter</a></li>' +
                 '<li><a href="' + cfg.url('tools/passport-photo-maker/') + '">Passport Photo Maker</a></li>' +
+                '<li><a href="' + cfg.url('e-service-form/') + '">E - Service Form</a></li>' +
                 '<li><a href="' + cfg.url('admissions/') + '">Admissions</a></li>' +
                 '<li><a href="' + cfg.url('syllabus/') + '">Syllabus</a></li>' +
                 '<li><a href="' + cfg.url('schemes/') + '">Government Schemes</a></li>' +
@@ -442,7 +445,7 @@
           banner.hidden = false;
           banner.textContent = 'Unable to load live updates right now. Please try refreshing in a moment.';
         }
-        return { isDemo: false, settings: {}, categories: [], announcements: [], jobs: [], results: [], admitCards: [], answerKeys: [], admissions: [], articles: [] };
+        return { isDemo: false, settings: {}, categories: [], announcements: [], jobs: [], results: [], admitCards: [], answerKeys: [], admissions: [], articles: [], forms: [] };
       });
   }
 

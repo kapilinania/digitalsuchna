@@ -59,6 +59,11 @@ var DS_SHEETS = {
     'targetCategory', 'buttonText', 'description', 'startDate', 'endDate',
     'status', 'createdAt', 'updatedAt'
   ],
+  OfflineForms: [
+    'id', 'formName', 'description', 'formUrl',
+    'showView', 'showDownload', 'sortOrder',
+    'status', 'createdAt', 'updatedAt'
+  ],
   SiteSettings: [
     'key', 'value', 'updatedAt'
   ],

@@ -181,8 +181,8 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; }
 }
 .nav-list a {
   display: inline-flex; align-items: center; gap: 5px;
-  padding: 8px 11px; border-radius: 8px;
-  font-size: 13.5px; font-weight: 600; color: var(--ds-text-secondary);
+  padding: 7px 9px; border-radius: 8px;
+  font-size: 13px; font-weight: 600; color: var(--ds-text-secondary);
   white-space: nowrap; transition: all var(--ds-transition);
 }
 .nav-list a:hover { color: var(--ds-navy); background: var(--ds-navy-50); }

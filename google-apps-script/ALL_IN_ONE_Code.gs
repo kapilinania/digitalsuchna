@@ -66,6 +66,11 @@ var DS_SHEETS = {
     'targetCategory', 'buttonText', 'description', 'startDate', 'endDate',
     'status', 'createdAt', 'updatedAt'
   ],
+  OfflineForms: [
+    'id', 'formName', 'description', 'formUrl',
+    'showView', 'showDownload', 'sortOrder',
+    'status', 'createdAt', 'updatedAt'
+  ],
   SiteSettings: [
     'key', 'value', 'updatedAt'
   ],
@@ -630,6 +635,16 @@ function getPublicBootstrap_() {
     readAllRows_('Advertisements').filter(isPubliclyVisible_), 'createdAt'
   ).map(stripInternal_);
 
+  var forms = readAllRows_('OfflineForms')
+    .filter(isPubliclyVisible_)
+    .sort(function (a, b) {
+      var oa = Number(a.sortOrder) || 999;
+      var ob = Number(b.sortOrder) || 999;
+      if (oa !== ob) return oa - ob;
+      return (new Date(b.updatedAt || b.createdAt || 0).getTime() || 0) - (new Date(a.updatedAt || a.createdAt || 0).getTime() || 0);
+    })
+    .map(stripInternal_);
+
   return {
     settings: getPublicSettings_(),
     categories: categories,
@@ -641,7 +656,8 @@ function getPublicBootstrap_() {
     answerKeys: answerKeys,
     admissions: admissions,
     videos: videos,
-    advertisements: advertisements
+    advertisements: advertisements,
+    forms: forms
   };
 }
 
@@ -697,6 +713,19 @@ function searchPublic_(query) {
         });
       }
     });
+  });
+
+  readAllRows_('OfflineForms').filter(isPubliclyVisible_).forEach(function (f) {
+    if ([f.formName, f.description].join(' ').toLowerCase().indexOf(q) !== -1) {
+      out.push({
+        type: 'Form',
+        title: f.formName,
+        subtitle: f.description,
+        category: 'E - Service Form',
+        date: f.updatedAt || f.createdAt,
+        url: 'e-service-form/'
+      });
+    }
   });
 
   return sortByDateDesc_(out, 'date');
@@ -780,6 +809,18 @@ function doGet(e) {
 
       case 'getAdvertisements':
         return ok_({ advertisements: sortByDateDesc_(readAllRows_('Advertisements').filter(isPubliclyVisible_), 'createdAt').map(stripInternal_) });
+
+      case 'getForms':
+        var pubForms = readAllRows_('OfflineForms')
+          .filter(isPubliclyVisible_)
+          .sort(function (a, b) {
+            var oa = Number(a.sortOrder) || 999;
+            var ob = Number(b.sortOrder) || 999;
+            if (oa !== ob) return oa - ob;
+            return (new Date(b.updatedAt || b.createdAt || 0).getTime() || 0) - (new Date(a.updatedAt || a.createdAt || 0).getTime() || 0);
+          })
+          .map(stripInternal_);
+        return ok_({ forms: pubForms });
 
       case 'getSettings':
         return ok_({ settings: getPublicSettings_() });
@@ -1028,6 +1069,52 @@ function doPost(e) {
         if (delJob) logActivity_(session.username, 'DELETE_JOB', 'JobNotification', delJobId, 'Deleted job notification');
         return ok_({ deleted: delJob });
 
+      /* ---- E - Service / Offline Forms CRUD ---- */
+      case 'listForms':
+        var allForms = readAllRows_('OfflineForms').sort(function (a, b) {
+          var oa = Number(a.sortOrder) || 999;
+          var ob = Number(b.sortOrder) || 999;
+          if (oa !== ob) return oa - ob;
+          return (new Date(b.updatedAt || b.createdAt || 0).getTime() || 0) - (new Date(a.updatedAt || a.createdAt || 0).getTime() || 0);
+        });
+        return ok_({ forms: allForms.map(stripInternal_) });
+
+      case 'saveForm':
+        var formName = String(data.formName || '').trim();
+        var rawFormUrl = String(data.formUrl || '').trim();
+        var safeFormUrl = sanitizePublicUrl_(rawFormUrl);
+        if (!formName) return fail_('Form name is required.', 'VALIDATION');
+        if (!safeFormUrl) return fail_('Please enter a valid public https:// form link (e.g. Google Drive link).', 'VALIDATION');
+        var showView = parseBool_(data.showView);
+        var showDownload = parseBool_(data.showDownload);
+        if (!showView && !showDownload) {
+          return fail_('Enable at least one button (View Form or Download Form).', 'VALIDATION');
+        }
+        var formId = String(data.id || '').trim() || ('frm-' + Utilities.getUuid().slice(0, 8));
+        var formNow = new Date().toISOString();
+        var formStatus = ['Draft', 'Published'].indexOf(data.status) !== -1 ? data.status : 'Published';
+        var formRec = upsertRow_('OfflineForms', 'id', {
+          id: formId,
+          formName: formName,
+          description: String(data.description || '').trim(),
+          formUrl: safeFormUrl,
+          showView: showView,
+          showDownload: showDownload,
+          sortOrder: Number(data.sortOrder) || 1,
+          status: formStatus,
+          createdAt: data.createdAt || formNow,
+          updatedAt: formNow
+        });
+        logActivity_(session.username, data.id ? 'UPDATE_FORM' : 'CREATE_FORM', 'OfflineForm', formId, formName);
+        return ok_({ form: stripInternal_(formRec) });
+
+      case 'deleteForm':
+        var delFormId = String(data.id || '').trim();
+        if (!delFormId) return fail_('Form ID required.', 'VALIDATION');
+        var delForm = deleteRowById_('OfflineForms', 'id', delFormId);
+        if (delForm) logActivity_(session.username, 'DELETE_FORM', 'OfflineForm', delFormId, 'Deleted offline form');
+        return ok_({ deleted: delForm });
+
       /* ---- Simple Notification Modules (Results, AdmitCards, AnswerKeys, Admissions, Announcements) ---- */
       case 'listSimpleItems':
         var sSheet = validateSimpleSheet_(data.sheet);
@@ -1187,7 +1274,7 @@ function buildSitemapXml_() {
   var base = 'https://digitalsuchna.com';
   var staticPaths = [
     '/', '/jobs/', '/results/', '/admit-cards/', '/answer-keys/',
-    '/admissions/', '/syllabus/', '/schemes/', '/news/',
+    '/admissions/', '/syllabus/', '/schemes/', '/news/', '/e-service-form/',
     '/about.html', '/contact.html', '/privacy-policy.html',
     '/disclaimer.html', '/terms.html'
   ];

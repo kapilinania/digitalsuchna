@@ -18,7 +18,7 @@
     var knownSubdirs = [
       '/jobs/', '/results/', '/admit-cards/', '/answer-keys/',
       '/admissions/', '/syllabus/', '/schemes/', '/news/',
-      '/tools/', '/article-template/', '/admin/'
+      '/tools/', '/e-service-form/', '/article-template/', '/admin/'
     ];
     for (var i = 0; i < knownSubdirs.length; i++) {
       var idx = path.indexOf(knownSubdirs[i]);
@@ -42,7 +42,7 @@
 
     // PASTE YOUR DEPLOYED GOOGLE APPS SCRIPT WEB APP URL HERE:
     // Example: 'https://script.google.com/macros/s/AKfycb.../exec'
-    API_URL: 'https://script.google.com/macros/s/AKfycbz3F0KL4H7Q2TOyeqOKBvgbybDvDIVd_LjXd4Wy1sWItHvx91OAX7af4ZU-q6h3gIa4/exec',
+    API_URL: 'https://script.google.com/macros/s/AKfycbxFuWtpsqs0HCQ_az4g5qvh4AfBzryuQgcnlXqeZ1kNiHNfNEh3DnU2znGrLq4jQFf4/exec',
 
     // Allow administrators to preview/test the portal before connecting
     // Google Sheets. Automatically disabled as soon as API_URL is set.

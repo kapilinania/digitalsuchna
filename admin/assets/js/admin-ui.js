@@ -11,6 +11,7 @@
     { href: 'articles.html', icon: 'fa-newspaper', label: 'All Articles', key: 'articles' },
     { href: 'add-article.html', icon: 'fa-pen-to-square', label: 'Add / Edit Article', key: 'add-article' },
     { href: 'jobs.html', icon: 'fa-briefcase', label: 'Job Notifications', key: 'jobs' },
+    { href: 'forms.html', icon: 'fa-file-pdf', label: 'E - Service Forms', key: 'forms' },
     { href: 'categories.html', icon: 'fa-tags', label: 'Categories', key: 'categories' },
     { group: 'Portal Updates' },
     { href: 'notifications.html', icon: 'fa-bell', label: 'Results, Admit & Alerts', key: 'notifications' },

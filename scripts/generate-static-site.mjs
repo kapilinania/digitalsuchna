@@ -251,7 +251,7 @@ async function main() {
   const today = new Date().toISOString().slice(0, 10);
   const sitemapUrls = [
     { loc: `${DOMAIN}/`, lastmod: today, priority: '1.0' },
-    ...['/jobs/', '/results/', '/admit-cards/', '/answer-keys/', '/admissions/', '/syllabus/', '/schemes/', '/news/', '/tools/', '/tools/image-to-pdf/', '/tools/passport-photo-maker/'].map((p) => ({
+    ...['/jobs/', '/results/', '/admit-cards/', '/answer-keys/', '/admissions/', '/syllabus/', '/schemes/', '/news/', '/e-service-form/', '/tools/', '/tools/image-to-pdf/', '/tools/passport-photo-maker/'].map((p) => ({
       loc: `${DOMAIN}${p}`, lastmod: today, priority: '0.8'
     })),
     ...['/about.html', '/contact.html', '/privacy-policy.html', '/disclaimer.html', '/terms.html'].map((p) => ({

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Google Tag Manager / Analytics -->
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NHX3PFTJ"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
+  <title>E - Service Form – Offline Forms View &amp; Download | Digital Suchna</title>
+  <meta name="description" content="View and download verified offline forms and E-Service PDF forms directly on Digital Suchna. Fast, clean, and mobile-friendly access.">
+  <meta name="keywords" content="e-service form, offline form download, rajasthan offline forms, e-mitra forms pdf, government form download, Digital Suchna">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="https://digitalsuchna.com/e-service-form/">
+  <link rel="icon" type="image/png" sizes="48x48" href="../assets/logo/favicon-48x48.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/logo/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../assets/logo/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="../assets/logo/favicon.png">
+  <link rel="shortcut icon" type="image/x-icon" href="../favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/logo/apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <meta name="theme-color" content="#0f2b5b">
+  <meta property="og:site_name" content="Digital Suchna">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="E - Service Form – Offline Forms View &amp; Download | Digital Suchna">
+  <meta property="og:description" content="View and download offline E-Service PDF forms cleanly on desktop and mobile.">
+  <meta property="og:url" content="https://digitalsuchna.com/e-service-form/">
+  <meta property="og:image" content="https://digitalsuchna.com/assets/images/og-image.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261226c">
+  <link rel="stylesheet" href="../assets/css/responsive.css?v=20261226c">
+  <link rel="stylesheet" href="../assets/css/forms.css?v=20261226c">
+</head>
+<body>
+  <div id="ds-header"></div>
+
+  <main id="ds-forms-main" class="esf-main">
+    <!-- Loading placeholder (minimal so default view stays clean with only header & footer) -->
+    <div class="esf-coming-soon-wrap" id="esf-loading">
+      <div class="container">
+        <div class="esf-coming-soon-card">
+          <div class="esf-cs-icon"><i class="fa-solid fa-file-lines"></i></div>
+          <p class="esf-cs-loading-text">Loading E - Service Forms...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Coming Soon State (shown when NO offline forms exist) -->
+    <section class="esf-coming-soon-wrap" id="esf-empty" hidden aria-label="Offline Forms Coming Soon">
+      <div class="container">
+        <div class="esf-coming-soon-card">
+          <div class="esf-cs-icon"><i class="fa-solid fa-file-arrow-down"></i></div>
+          <span class="esf-cs-pill"><i class="fa-regular fa-clock"></i> E - Service Form</span>
+          <h1>Offline Form is Coming Soon</h1>
+          <p>We are preparing verified offline &amp; printable E-Service forms for easy viewing and direct download. Please check back shortly.</p>
+          <a class="btn btn-primary" href="../"><i class="fa-solid fa-house"></i> Back to Home</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Forms Directory State (shown ONLY when 1+ published forms exist) -->
+    <div id="esf-content" hidden>
+      <section class="esf-hero">
+        <div class="container esf-hero-inner">
+          <div>
+            <span class="esf-hero-eyebrow"><i class="fa-solid fa-file-shield"></i> Verified Printable Forms</span>
+            <h1>E - Service Forms</h1>
+            <p>View online or download official offline forms cleanly on any mobile, tablet, or desktop screen.</p>
+          </div>
+          <div class="esf-hero-stats">
+            <div class="esf-stat-box">
+              <strong id="esf-total-count">0</strong>
+              <span>Available Forms</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="container esf-body">
+        <div class="esf-toolbar" id="esf-toolbar" hidden>
+          <div class="esf-search-wrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input id="esf-search-input" type="search" placeholder="Search form name or description..." aria-label="Search offline forms">
+          </div>
+          <span class="esf-result-count" id="esf-result-count"></span>
+        </div>
+
+        <div class="esf-grid" id="esf-grid" aria-live="polite"></div>
+
+        <div class="esf-no-match" id="esf-no-match" hidden>
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <h3>No matching forms found</h3>
+          <p>Try searching with a different keyword.</p>
+          <button type="button" class="btn btn-outline btn-sm" id="esf-clear-search">Clear Search</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="ds-footer"></div>
+
+  <script>window.DS_BASE_PATH = '../';</script>
+  <script src="../assets/js/config.js?v=20261226c"></script>
+  <script src="../assets/js/themes.js?v=20261226c"></script>
+  <script src="../assets/js/sanitize.js?v=20261226c"></script>
+  <script src="../assets/js/demo-data.js?v=20261226c"></script>
+  <script src="../assets/js/api.js?v=20261226c"></script>
+  <script src="../assets/js/seo.js?v=20261226c"></script>
+  <script src="../assets/js/layout.js?v=20261226c"></script>
+  <script src="../assets/js/forms.js?v=20261226c"></script>
+</body>
+</html>

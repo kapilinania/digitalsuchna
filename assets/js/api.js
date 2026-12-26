@@ -113,7 +113,8 @@
       admitCards: [],
       answerKeys: [],
       admissions: [],
-      articles: []
+      articles: [],
+      forms: []
     };
   }
 
@@ -187,6 +188,11 @@
       (d.admissions || []).forEach(function (a) {
         if ([a.title, a.organization].join(' ').toLowerCase().indexOf(ql) !== -1) {
           items.push({ type: 'Admission', title: a.title, subtitle: a.organization, category: 'Admissions', date: a.releaseDate, url: window.DS_CONFIG.url('admissions/'), isSample: Boolean(a.isSample) });
+        }
+      });
+      (d.forms || []).forEach(function (f) {
+        if ([f.formName, f.description].join(' ').toLowerCase().indexOf(ql) !== -1) {
+          items.push({ type: 'Form', title: f.formName, subtitle: f.description, category: 'E - Service Form', date: f.updatedAt, url: window.DS_CONFIG.url('e-service-form/'), isSample: Boolean(f.isSample) });
         }
       });
       return Promise.resolve({ results: items, isDemo: Boolean(d.isDemo) });

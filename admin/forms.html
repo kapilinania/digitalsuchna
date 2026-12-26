@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>E - Service Forms | Digital Suchna Admin</title>
+  <link rel="icon" type="image/png" sizes="48x48" href="../assets/logo/favicon-48x48.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/logo/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../assets/logo/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="../assets/logo/favicon.png">
+  <link rel="shortcut icon" type="image/x-icon" href="../favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/logo/apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <meta name="theme-color" content="#0b1f3a">
+  <meta name="msapplication-TileColor" content="#0b1f3a">
+  <meta name="msapplication-TileImage" content="../assets/logo/icon-192.png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="assets/css/admin.css?v=20261226b">
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="admin-sidebar" id="ds-admin-sidebar"></aside>
+    <div class="admin-main">
+      <header class="admin-topbar" id="ds-admin-topbar"></header>
+      <main class="admin-content">
+        <div id="admin-config-warning" class="alert alert-warning" hidden>
+          <strong>API Not Connected:</strong> Set <code>API_URL</code> in <code>assets/js/config.js</code> and redeploy Google Apps Script before saving forms.
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 id="form-editor-title"><i class="fa-solid fa-file-circle-plus" style="color:var(--ad-orange);"></i> Add New Offline / E-Service Form</h2>
+            <a class="btn btn-outline btn-sm" href="../e-service-form/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-up-right-from-square"></i> Preview Public Page</a>
+          </div>
+          <div class="card-body">
+            <form id="offline-form-editor">
+              <input type="hidden" id="frm-id">
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="frm-name">Form Name *</label>
+                  <input id="frm-name" class="form-control" required maxlength="160" placeholder="e.g. Caste Certificate Offline Form (OBC / SC / ST)">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="frm-url">Public Form Link (Google Drive / Direct PDF Link) *</label>
+                  <input id="frm-url" type="url" class="form-control" required placeholder="https://drive.google.com/file/d/.../view?usp=sharing">
+                  <div class="form-hint">For Google Drive, set sharing to <strong>Anyone with the link &rarr; Viewer</strong>. View &amp; Download links auto-generate.</div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="frm-desc">Form Description</label>
+                <textarea id="frm-desc" rows="3" class="form-control" maxlength="600" placeholder="Explain who should use this form, required documents, or submission instructions..."></textarea>
+              </div>
+
+              <div id="frm-drive-preview" class="alert alert-info" hidden style="font-size:12.5px;"></div>
+
+              <div class="form-grid-3" style="align-items:start;">
+                <div class="form-group">
+                  <label class="form-label">Display Buttons (Check one or both) *</label>
+                  <div style="display:flex;flex-direction:column;gap:8px;padding:10px 12px;background:#f8fafc;border:1px solid var(--ad-border);border-radius:8px;">
+                    <label class="checkbox-row" style="margin:0;">
+                      <input id="frm-show-view" type="checkbox" checked>
+                      <span><i class="fa-regular fa-eye" style="color:var(--ad-navy);"></i> Enable <strong>View Form</strong> Button</span>
+                    </label>
+                    <label class="checkbox-row" style="margin:0;">
+                      <input id="frm-show-download" type="checkbox" checked>
+                      <span><i class="fa-solid fa-download" style="color:var(--ad-orange);"></i> Enable <strong>Download Form</strong> Button</span>
+                    </label>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="frm-order">Display Order</label>
+                  <input id="frm-order" type="number" min="1" max="9999" class="form-control" value="1">
+                  <div class="form-hint">Smaller number appears first on the page.</div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="frm-status">Status</label>
+                  <select id="frm-status" class="form-control">
+                    <option value="Published">Published (Visible to Users)</option>
+                    <option value="Draft">Draft (Hidden)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+                <button type="submit" class="btn btn-primary" id="frm-save-btn"><i class="fa-solid fa-floppy-disk"></i> Save Form</button>
+                <button type="button" class="btn btn-outline" id="frm-reset-btn"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>All Offline / E-Service Forms (<span id="forms-count">0</span>)</h2>
+            <input id="forms-search" type="search" class="form-control" placeholder="Search forms..." style="max-width:240px;padding:6px 10px;font-size:13px;">
+          </div>
+          <div class="table-wrap">
+            <table class="ad-table">
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Form Name &amp; Description</th>
+                  <th>Buttons Enabled</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="forms-tbody">
+                <tr><td colspan="5" style="text-align:center;padding:22px;color:#64748b;">Loading forms...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../assets/js/config.js?v=20261226b"></script>
+  <script src="../assets/js/themes.js?v=20261226b"></script>
+  <script src="../assets/js/sanitize.js?v=20261226b"></script>
+  <script src="assets/js/admin-api.js?v=20261226b"></script>
+  <script src="assets/js/admin-auth.js?v=20261226b"></script>
+  <script src="assets/js/admin-ui.js?v=20261226b"></script>
+  <script src="assets/js/forms.js?v=20261226c"></script>
+</body>
+</html>

@@ -275,6 +275,7 @@
     admitCards: ADMIT_CARDS,
     answerKeys: ANSWER_KEYS,
     admissions: ADMISSIONS,
-    articles: ARTICLES
+    articles: ARTICLES,
+    forms: []
   };
 })(window);
